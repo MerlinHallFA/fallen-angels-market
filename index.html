@@ -111,7 +111,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #f4cb83!important;outline
 <div id="filters" class="filters"></div><div id="catalogCount" class="muted"></div><div id="products" class="grid" style="margin-top:15px"></div>
 </section>
 <section id="contact" class="page" hidden><div class="sectionhead"><h2>Kontakt</h2></div><div class="panel contactbox sectioncopy"><p>Po złożeniu zamówienia sprzedawca je przyjmie i ustali odbiór w grze. Podaj swoją nazwę gracza i kontakt Discord w formularzu zamówienia.</p><p class="muted">Dane kontaktowe plemienia można uzupełnić po uruchomieniu sklepu.</p></div></section>
-<section id="cart" class="page" hidden><div class="sectionhead"><h2>Twój koszyk</h2><button class="ghost tiny" data-page="catalog">Wróć do oferty</button></div><div class="split"><div id="cartLines"></div><div class="panel stack"><div class="totals"><span>Razem</span><strong id="cartTotal" class="price">0 DD</strong></div><form id="checkout" class="stack"><div><label for="buyer">Nazwa gracza *</label><input id="buyer" maxlength="80" required></div><div><label for="tribe">Plemię</label><input id="tribe" maxlength="80"></div><div><label for="discord">Nazwa Discord</label><input id="discord" maxlength="100"></div><div><label for="server">Serwer / mapa</label><input id="server" maxlength="100"></div><div><label for="note">Uwagi do zamówienia</label><textarea id="note" maxlength="500"></textarea></div><p class="notice">Płatność przy odbiorze.</p><button id="checkoutBtn" class="gold" type="submit">Złóż zamówienie</button></form></div></div></section>
+<section id="cart" class="page" hidden><div class="sectionhead"><h2 id="cartTitle">Twój koszyk</h2><div class="row"><button id="discardOrderEdit" type="button" class="ghost tiny" hidden>Porzuć zmiany</button><button class="ghost tiny" data-page="catalog">Wróć do oferty</button></div></div><p id="orderEditNotice" class="notice" hidden>Edytujesz istniejące zamówienie. Zmiany zostaną zatwierdzone dopiero po zapisaniu. Ceny i dostępność są sprawdzane ponownie.</p><div class="split"><div id="cartLines"></div><div class="panel stack"><div class="totals"><span>Razem</span><strong id="cartTotal" class="price">0 DD</strong></div><form id="checkout" class="stack"><div><label for="buyer">Nazwa gracza *</label><input id="buyer" maxlength="80" required></div><div><label for="tribe">Plemię</label><input id="tribe" maxlength="80"></div><div><label for="discord">Nazwa Discord</label><input id="discord" maxlength="100"></div><div><label for="server">Serwer / mapa</label><input id="server" maxlength="100"></div><div><label for="note">Uwagi do zamówienia</label><textarea id="note" maxlength="500"></textarea></div><p class="notice">Płatność przy odbiorze.</p><button id="checkoutBtn" class="gold" type="submit">Złóż zamówienie</button></form></div></div></section>
 <section id="orders" class="page" hidden><div class="sectionhead"><h2>Moje zamówienia</h2><button class="ghost tiny" id="refreshOrders">Odśwież</button></div><div id="orderList"></div></section>
 <section id="seller" class="page" hidden><div class="sectionhead"><div><div class="eyebrow">Fallen Angels</div><h2>Panel plemienia</h2></div><span id="roleLabel" class="role"></span></div><div class="filters seller-tabs"><button id="tabProducts" class="filter selected">Produkty i warianty</button><button id="tabOrders" class="filter">Zamówienia klientów</button><button id="tabRoles" class="filter" hidden>Uprawnienia</button></div>
 <div id="sellerProducts" class="seller-editor">
@@ -160,7 +160,7 @@ const statNames={health:'HP',weight:'Waga',stamina:'Stamina',melee_damage:'DMG',
 const stages={adult:'Dorosły',egg:'Wyklucie przy odbiorze (imprint kupującego)'};
 const genders={male:'Samiec',female:'Samica'};
 const statuses={pending:'Oczekujące',accepted:'Przyjęte',in_progress:'W realizacji',ready:'Gotowe do odbioru',completed:'Zrealizowane',cancelled:'Anulowane'};
-const state={db:null,session:null,role:'buyer',products:[],variants:[],prices:[],categories:[],links:[],filter:'type:dino',page:'home',sellerTab:'products',cart:[],config:null,editingProduct:null,editingVariant:null,loaded:false,busy:false};
+const state={db:null,session:null,role:'buyer',products:[],variants:[],prices:[],categories:[],links:[],filter:'type:dino',page:'home',sellerTab:'products',cart:[],editOrder:null,myOrders:[],config:null,editingProduct:null,editingVariant:null,loaded:false,busy:false};
 // Lokalny szkic formularza sprzedawcy (oddzielnie dla konta).
 let draftOwner=null;
 let drafts={forms:{},selection:{product:null,variants:{}}};
@@ -231,9 +231,10 @@ function fail(e){console.error(e);showToast(e?.message||String(e),true)}
 function unpack(result){if(result.error)throw result.error;return result.data}
 function connection(text,kind=''){$('connection').textContent=text;$('dot').className='dot '+kind}
 function safeImage(url){try{let u=new URL(url);return u.protocol==='https:'?esc(u.href):''}catch{return ''}}
-function storeCart(){try{localStorage.setItem('fam-cart',JSON.stringify(state.cart))}catch{};updateCartHeader()}
+function storeCart(){if(!state.editOrder)try{localStorage.setItem('fam-cart',JSON.stringify(state.cart))}catch{};updateCartHeader()}
 function loadCart(){try{const data=JSON.parse(localStorage.getItem('fam-cart')||'[]');if(Array.isArray(data))state.cart=data.filter(x=>x&&typeof x.variant_id==='string'&&Number.isInteger(x.quantity)&&x.quantity>=1&&x.quantity<=100).slice(0,50)}catch{}}
 function priceLookup(variantId,o){return pricesFor(variantId).find(p=>p.mutation_tier===o.mutation_tier&&p.mutated_stats_count===o.stats.length&&p.neutered===o.neutered)}
+function availableStock(v){return Number(v.stock||0)+Number(state.editOrder?.reserved?.[v.id]||0)}
 function limited(p,v){return p.product_type==='blueprint'||(p.product_type!=='dino'&&!v.unlimited_stock&&!v.made_to_order)}
 function lineInfo(line){
  const v=variantBy(line.variant_id),p=v&&productBy(v.product_id),o=line.options||{};
@@ -246,10 +247,10 @@ function lineInfo(line){
   valid=!!(v.configurable&&v.base_level>0&&match&&unique&&stats.every(key=>(v.available_mutation_stats||[]).includes(key))&&[0,98,255].includes(tier)&&(tier?stats.length>=1:!stats.length)&&typeof o.neutered==='boolean'&&!(tier===255&&!o.neutered)&&(v.available_life_stages||[]).includes(o.life_stage)&&(o.life_stage==='egg'?o.gender==null:(v.available_genders||[]).includes(o.gender)));
   price=match?Number(match.price_dd):Number(line.expected_unit_price_dd)||0;
   desc=[v.variant_name,'Poziom '+(Number(v.base_level)+tier*stats.length),tier===0?'Bez mutacji':(tier===255?'MAX 255':'Mutacje 98')+' · '+stats.map(x=>statNames[x]||x).join(', '),o.neutered?'Kastrat':'Niekastrat',stages[o.life_stage],genders[o.gender]].filter(Boolean).join(' • ');
- }else{desc=[v.variant_name,v.quality,v.armor!=null?'Pancerz '+v.armor:null,v.weapon_damage!=null?'DMG '+v.weapon_damage:null].filter(Boolean).join(' • ')||'Standardowy';if(limited(p,v)&&v.stock<line.quantity){valid=false;reason='Za mało egzemplarzy';}}
+ }else{desc=[v.variant_name,v.quality,v.armor!=null?'Pancerz '+v.armor:null,v.weapon_damage!=null?'DMG '+v.weapon_damage:null].filter(Boolean).join(' • ')||'Standardowy';if(limited(p,v)&&availableStock(v)<line.quantity){valid=false;reason='Za mało egzemplarzy';}}
  return {name:p.name,desc,valid,price,reason:reason||(valid?'':'Konfiguracja niedostępna'),v,p};
 }
-function updateCartHeader(){let total=state.cart.reduce((sum,l)=>sum+(state.loaded?lineInfo(l).price:Number(l.expected_unit_price_dd)||0)*l.quantity,0);$('cartNav').textContent='Koszyk ('+state.cart.reduce((s,l)=>s+l.quantity,0)+') • '+dd(total)}
+function updateCartHeader(){let total=state.cart.reduce((sum,l)=>sum+(state.loaded?lineInfo(l).price:Number(l.expected_unit_price_dd)||0)*l.quantity,0);$('cartNav').textContent=(state.editOrder?'Edycja #'+state.editOrder.number:'Koszyk')+' ('+state.cart.reduce((s,l)=>s+l.quantity,0)+') • '+dd(total)}
 let offerPinned=false;
 function setOfferOpen(open){const box=$('offerLinks'),toggle=$('offerToggle');if(!open)offerPinned=false;box.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
 function renderOfferMenu(){
@@ -379,6 +380,7 @@ function renderConfig(){
  const c=state.config;if(!c)return;const p=productBy(c.product_id),v=variantBy(c.variant_id);if(!p||!v)return;
  const vs=variantsFor(p.id);let html='<div class="stack"><div><label for="cfgVariant">Wariant / poziom bazowy</label><select id="cfgVariant">'+vs.map(x=>option(x.id,[x.variant_name||'Standardowy',p.product_type==='dino'?'Poziom '+x.base_level:x.quality].filter(Boolean).join(' • '),x.id===v.id)).join('')+'</select></div>';
  if(p.product_type==='dino'){
+  c.stats=c.stats.filter(k=>(v.available_mutation_stats||[]).includes(k));
   const rows=pricesFor(v.id),allowedTiers=[...new Set(rows.map(r=>r.mutation_tier))].sort((a,b)=>a-b);
   if(!allowedTiers.includes(c.tier))c.tier=allowedTiers[0]??0;
   const tierRows=rows.filter(r=>r.mutation_tier===c.tier);
@@ -396,30 +398,102 @@ function renderConfig(){
   if(c.tier===255)html+='<p class="notice">MAX 255 jest dostępny wyłącznie jako kastrat.</p>';
   const baseStats=Object.entries(statNames).filter(([k])=>v[k]!=null);if(baseStats.length)html+='<div class="smallcaps">Statystyki zapisane przez sprzedawcę: '+baseStats.map(([k,n])=>esc(n)+': '+esc(v[k])).join(' • ')+'</div>';
  }else{
-  html+='<p class="muted">'+esc([v.quality,v.armor==null?'':'Pancerz: '+v.armor,v.weapon_damage==null?'':'Obrażenia: '+v.weapon_damage,v.durability==null?'':'Wytrzymałość: '+v.durability].filter(Boolean).join(' • '))+'</p><p class="'+(limited(p,v)&&v.stock<1?'bad':'good')+'">'+(limited(p,v)?'Dostępnych: '+v.stock:v.made_to_order?'Na zamówienie':'Nieograniczona dostępność')+'</p>';
+  html+='<p class="muted">'+esc([v.quality,v.armor==null?'':'Pancerz: '+v.armor,v.weapon_damage==null?'':'Obrażenia: '+v.weapon_damage,v.durability==null?'':'Wytrzymałość: '+v.durability].filter(Boolean).join(' • '))+'</p><p class="'+(limited(p,v)&&availableStock(v)<1?'bad':'good')+'">'+(limited(p,v)?'Dostępnych: '+availableStock(v):v.made_to_order?'Na zamówienie':'Nieograniczona dostępność')+'</p>';
  }
- const limit=limited(p,v)?Math.max(0,Math.min(v.stock,100)):100;
+ const limit=limited(p,v)?Math.max(0,Math.min(availableStock(v),100)):100;
  c.quantity=Math.max(1,Math.min(c.quantity,limit||1));
  const line={variant_id:v.id,quantity:c.quantity,options:p.product_type==='dino'?cfgOptions(c):{}},info=lineInfo(line);
- html+='<div><label for="cfgQty">Liczba sztuk</label><input id="cfgQty" type="number" min="1" max="'+Math.max(1,limit)+'" value="'+c.quantity+'"></div><div class="totals"><div><span class="muted">Cena za sztukę</span><br><span class="price" style="font-size:16px">'+(info.valid?dd(info.price):'Niedostępna')+'</span></div><strong class="price">'+(info.valid?dd(info.price*c.quantity):'—')+'</strong></div><button id="addCart" class="gold" '+(!info.valid?'disabled':'')+'>Dodaj do koszyka</button>'+(!info.valid?'<p class="warn">'+esc(info.reason)+'</p>':'')+'</div>';
+ html+='<div><label for="cfgQty">Liczba sztuk</label><input id="cfgQty" type="number" min="1" max="'+Math.max(1,limit)+'" value="'+c.quantity+'"></div><div class="totals"><div><span class="muted">Cena za sztukę</span><br><span class="price" style="font-size:16px">'+(info.valid?dd(info.price):'Niedostępna')+'</span></div><strong class="price">'+(info.valid?dd(info.price*c.quantity):'—')+'</strong></div><button id="addCart" class="gold" '+(!info.valid?'disabled':'')+'>'+(c.editIndex!=null?'Zapisz pozycję':'Dodaj do koszyka')+'</button>'+(!info.valid?'<p class="warn">'+esc(info.reason)+'</p>':'')+'</div>';
  $('configBody').innerHTML=html;
 }
-$('configBody').addEventListener('change',e=>{const c=state.config;if(!c)return;const t=e.target,v=variantBy(c.variant_id);if(t.id==='cfgVariant'){resetConfig(variantBy(t.value))}else if(t.id==='cfgTier'){c.tier=Number(t.value);const rows=pricesFor(v.id).filter(r=>r.mutation_tier===c.tier).sort((a,b)=>a.mutated_stats_count-b.mutated_stats_count);const first=rows[0];c.stats=(v.available_mutation_stats||[]).slice(0,first?.mutated_stats_count??0);c.neutered=first?.neutered??false}else if(t.dataset.stat){if(t.checked)c.stats=[...new Set([...c.stats,t.dataset.stat])];else c.stats=c.stats.filter(x=>x!==t.dataset.stat)}else if(t.id==='cfgCast')c.neutered=t.value==='true';else if(t.id==='cfgStage')c.stage=t.value;else if(t.id==='cfgGender')c.gender=t.value;else if(t.id==='cfgQty')c.quantity=Math.floor(Number(t.value))||1;renderConfig()});
-$('configBody').addEventListener('click',e=>{if(e.target.id!=='addCart'||!state.config)return;const c=state.config,p=productBy(c.product_id),v=variantBy(c.variant_id);const next={variant_id:v.id,quantity:c.quantity,options:p.product_type==='dino'?cfgOptions(c):{},name:p.name};const info=lineInfo(next);if(!info.valid)return showToast(info.reason,true);next.expected_unit_price_dd=info.price;const old=state.cart.find(l=>l.variant_id===next.variant_id&&JSON.stringify(l.options)===JSON.stringify(next.options));const totalVariant=state.cart.filter(l=>l.variant_id===v.id).reduce((s,l)=>s+l.quantity,0);if(limited(p,v)&&totalVariant+next.quantity>v.stock)return showToast('W koszyku jest już maksymalna dostępna liczba egzemplarzy.',true);if(old&&old.quantity+next.quantity>100)return showToast('Maksymalnie 100 sztuk jednej pozycji.',true);if(!old&&state.cart.length>=50)return showToast('Limit 50 pozycji w koszyku.',true);if(old)old.quantity+=next.quantity;else state.cart.push(next);storeCart();$('configDialog').close();showToast('Dodano do koszyka: '+p.name)});
+$('configBody').addEventListener('change',e=>{const c=state.config;if(!c)return;const t=e.target,v=variantBy(c.variant_id);if(t.id==='cfgVariant'){const editIndex=c.editIndex;resetConfig(variantBy(t.value));if(editIndex!=null)state.config.editIndex=editIndex}else if(t.id==='cfgTier'){c.tier=Number(t.value);const rows=pricesFor(v.id).filter(r=>r.mutation_tier===c.tier).sort((a,b)=>a.mutated_stats_count-b.mutated_stats_count);const first=rows[0];c.stats=(v.available_mutation_stats||[]).slice(0,first?.mutated_stats_count??0);c.neutered=first?.neutered??false}else if(t.dataset.stat){if(t.checked)c.stats=[...new Set([...c.stats,t.dataset.stat])];else c.stats=c.stats.filter(x=>x!==t.dataset.stat)}else if(t.id==='cfgCast')c.neutered=t.value==='true';else if(t.id==='cfgStage')c.stage=t.value;else if(t.id==='cfgGender')c.gender=t.value;else if(t.id==='cfgQty')c.quantity=Math.floor(Number(t.value))||1;renderConfig()});
+$('configBody').addEventListener('click',e=>{
+ if(e.target.id!=='addCart'||!state.config||state.busy)return;
+ const c=state.config,p=productBy(c.product_id),v=variantBy(c.variant_id);
+ const next={variant_id:v.id,quantity:c.quantity,options:p.product_type==='dino'?cfgOptions(c):{},name:p.name};
+ const info=lineInfo(next);if(!info.valid)return showToast(info.reason,true);
+ next.expected_unit_price_dd=info.price;
+ const editIndex=c.editIndex;
+ if(editIndex!=null&&!state.cart[editIndex])return showToast('Pozycja nie jest już dostępna w koszyku.',true);
+ const old=editIndex==null?state.cart.find(l=>l.variant_id===next.variant_id&&JSON.stringify(l.options)===JSON.stringify(next.options)):null;
+ const totalVariant=state.cart.reduce((sum,l,i)=>sum+(i!==editIndex&&l.variant_id===v.id?l.quantity:0),0);
+ if(limited(p,v)&&totalVariant+next.quantity>availableStock(v))return showToast('W koszyku jest już maksymalna dostępna liczba egzemplarzy.',true);
+ if(old&&old.quantity+next.quantity>100)return showToast('Maksymalnie 100 sztuk jednej pozycji.',true);
+ if(editIndex==null&&!old&&state.cart.length>=50)return showToast('Limit 50 pozycji w koszyku.',true);
+ if(editIndex!=null)state.cart[editIndex]=next;else if(old)old.quantity+=next.quantity;else state.cart.push(next);
+ storeCart();$('configDialog').close();state.config=null;
+ if(state.page==='cart')renderCart();
+ showToast(editIndex!=null?'Zapisano konfigurację pozycji.':'Dodano do koszyka: '+p.name);
+});
+function openCartLine(index){
+ const line=state.cart[index],v=line&&variantBy(line.variant_id),p=v&&productBy(v.product_id);
+ if(!p||!v||!p.active||!v.active||isUpcoming(p))return showToast('Ten wariant nie jest dostępny. Usuń pozycję lub wybierz inny z oferty.',true);
+ resetConfig(v);const c=state.config,o=line.options||{};
+ if(p.product_type==='dino'){c.tier=Number(o.mutation_tier);c.stats=Array.isArray(o.stats)?[...o.stats]:[];c.neutered=o.neutered===true;c.stage=o.life_stage;c.gender=o.gender;}
+ c.quantity=line.quantity;c.editIndex=index;
+ $('configTitle').textContent=p.name;renderConfig();$('configDialog').showModal();
+}
+const checkoutFields={buyer:'buyer_name',tribe:'tribe_name',discord:'discord_name',server:'server_name',note:'customer_note'};
+function fillCheckout(values){for(const [id,key] of Object.entries(checkoutFields))$(id).value=values[key]??''}
+function checkoutValues(){return Object.fromEntries(Object.entries(checkoutFields).map(([id,key])=>[key,$(id).value]))}
+function finishOrderEdit(clearFields=false){
+ const edit=state.editOrder;if(!edit)return;
+ state.cart=edit.normalCart;state.editOrder=null;state.config=null;
+ if($('configDialog').open)$('configDialog').close();
+ fillCheckout(clearFields?{}:edit.normalFields);storeCart();renderCart();
+}
+function beginOrderEdit(order){
+ if(!state.session||state.busy||!order||order.buyer_id!==state.session.user.id||order.status!=='pending'||order.payment_status!=='unpaid')return showToast('To zamówienie nie może być edytowane.',true);
+ if(state.editOrder?.id===order.id){setPage('cart');return}
+ if(state.editOrder){if(!confirm('Porzucić niezapisane zmiany innego zamówienia?'))return;finishOrderEdit()}
+ const lines=order.order_items||[];if(!lines.length)return showToast('Brak pozycji zamówienia.',true);
+ const reserved={};for(const l of lines){if(l.variant_id)reserved[l.variant_id]=(reserved[l.variant_id]||0)+Number(l.reserved_stock||0)}
+ state.editOrder={id:order.id,number:order.order_number,revision:order.order_revision,owner:state.session.user.id,normalCart:state.cart,normalFields:checkoutValues(),reserved};
+ state.cart=lines.map(l=>{const o=l.selected_options||{};return {variant_id:l.variant_id,name:l.product_name,quantity:l.quantity,expected_unit_price_dd:Number(l.unit_price_dd),options:o.base_level!=null?{mutation_tier:o.mutation_tier,stats:o.stats||[],neutered:o.neutered,gender:o.gender,life_stage:o.life_stage}:{}}});
+ fillCheckout(order);setPage('cart');
+}
+$('discardOrderEdit').onclick=()=>{if(!state.editOrder||state.busy||!confirm('Porzucić niezapisane zmiany? Zamówienie pozostanie bez zmian.'))return;finishOrderEdit();setPage('orders')};
+function cartStockValid(){
+ const totals=new Map();for(const line of state.cart)totals.set(line.variant_id,(totals.get(line.variant_id)||0)+line.quantity);
+ for(const [id,q] of totals){const v=variantBy(id),p=v&&productBy(v.product_id);if(v&&p&&limited(p,v)&&q>availableStock(v))return false}
+ return true;
+}
+
 function renderCart(){
- const entries=state.cart.map(lineInfo);let total=0;let valid=state.loaded&&state.cart.length>0;
- $('cartLines').innerHTML=state.cart.length?state.cart.map((l,i)=>{const a=entries[i];total+=a.price*l.quantity;valid=valid&&a.valid;return '<article class="line"><div style="flex:1"><h3>'+esc(a.name)+'</h3><p class="muted" style="font-size:12px">'+esc(a.desc||a.reason)+'</p>'+(!a.valid?'<p class="bad">'+esc(a.reason)+'</p>':'')+'<span class="price">'+dd(a.price)+' / szt.</span></div><div class="qty"><input type="number" min="1" max="100" value="'+l.quantity+'" data-quantity="'+i+'" aria-label="Liczba sztuk"><button class="tiny danger" data-remove="'+i+'" aria-label="Usuń">×</button></div><strong class="price">'+dd(a.price*l.quantity)+'</strong></article>'}).join(''):'<div class="empty">Twój koszyk jest pusty.</div>';
+ const editing=state.editOrder;
+ $('cartTitle').textContent=editing?'Edycja zamówienia #'+editing.number:'Twój koszyk';$('orderEditNotice').hidden=!editing;$('discardOrderEdit').hidden=!editing;$('discardOrderEdit').disabled=state.busy;
+ const entries=state.cart.map(lineInfo);let total=0;let valid=state.loaded&&state.cart.length>0&&cartStockValid();
+ $('cartLines').innerHTML=state.cart.length?state.cart.map((l,i)=>{const a=entries[i];total+=a.price*l.quantity;valid=valid&&a.valid;return '<article class="line"><div style="flex:1"><h3>'+esc(a.name)+'</h3><p class="muted" style="font-size:12px">'+esc(a.desc||a.reason)+'</p>'+(!a.valid?'<p class="bad">'+esc(a.reason)+'</p>':'')+'<span class="price">'+dd(a.price)+' / szt.</span>'+(a.v&&a.p?'<div style="margin-top:8px"><button type="button" class="ghost tiny" data-edit-line="'+i+'">Zmień konfigurację</button></div>':'')+'</div><div class="qty"><input type="number" min="1" max="100" value="'+l.quantity+'" data-quantity="'+i+'" aria-label="Liczba sztuk"><button class="tiny danger" data-remove="'+i+'" aria-label="Usuń">×</button></div><strong class="price">'+dd(a.price*l.quantity)+'</strong></article>'}).join(''):'<div class="empty">Twój koszyk jest pusty.</div>';
  $('cartTotal').textContent=dd(total);
  $('checkoutBtn').disabled=!valid||state.busy;
- $('checkoutBtn').textContent=state.session?'Złóż zamówienie':'Zaloguj się, aby zamówić';
+ $('checkoutBtn').textContent=state.session?(editing?'Zapisz zmiany zamówienia':'Złóż zamówienie'):'Zaloguj się, aby zamówić';
+ if(!cartStockValid())$('cartLines').insertAdjacentHTML('beforeend','<p class="bad">Łączna liczba sztuk przekracza dostępny stan magazynowy.</p>');
  updateCartHeader();
 }
-$('cartLines').addEventListener('click',e=>{if(e.target.dataset.remove!=null){state.cart.splice(Number(e.target.dataset.remove),1);storeCart();renderCart()}});
-$('cartLines').addEventListener('change',e=>{if(e.target.dataset.quantity!=null){const l=state.cart[Number(e.target.dataset.quantity)];l.quantity=Math.max(1,Math.min(100,Math.floor(Number(e.target.value))||1));storeCart();renderCart()}});
-$('checkout').addEventListener('submit',async e=>{e.preventDefault();if(!state.session){openAuth();return}if(state.busy||!state.cart.length)return;state.busy=true;renderCart();try{
- await loadData();const items=state.cart.map(l=>{const a=lineInfo(l);if(!a.valid)throw new Error(a.name+': '+a.reason);if(a.price!==Number(l.expected_unit_price_dd)){l.expected_unit_price_dd=a.price;throw new Error('Cena się zmieniła. Sprawdź aktualną kwotę i ponów zamówienie.')}return {variant_id:l.variant_id,quantity:l.quantity,options:l.options||{},expected_unit_price_dd:a.price}});
- const result=unpack(await state.db.rpc('create_order',{p_items:items,p_buyer_name:$('buyer').value.trim(),p_tribe_name:$('tribe').value.trim()||null,p_discord_name:$('discord').value.trim()||null,p_server_name:$('server').value.trim()||null,p_customer_note:$('note').value.trim()||null}));state.cart=[];storeCart();showToast('Złożono zamówienie #'+result.order_number+' • '+dd(result.total_dd));setPage('orders');await loadData();
- }catch(err){storeCart();fail(err)}finally{state.busy=false;renderCart()}});
+$('cartLines').addEventListener('click',e=>{if(state.busy)return;const edit=e.target.closest('[data-edit-line]');if(edit){openCartLine(Number(edit.dataset.editLine));return}if(e.target.dataset.remove!=null){state.cart.splice(Number(e.target.dataset.remove),1);storeCart();renderCart()}});
+$('cartLines').addEventListener('change',e=>{if(state.busy)return;if(e.target.dataset.quantity!=null){const l=state.cart[Number(e.target.dataset.quantity)];l.quantity=Math.max(1,Math.min(100,Math.floor(Number(e.target.value))||1));storeCart();renderCart()}});
+$('checkout').addEventListener('submit',async e=>{
+ e.preventDefault();if(!state.session){openAuth();return}if(state.busy||!state.cart.length)return;
+ const edit=state.editOrder,owner=state.session.user.id;
+ state.busy=true;renderCart();
+ try{
+  await loadData();
+  if(state.session?.user?.id!==owner||state.editOrder!==edit)throw new Error('Zmieniono konto lub zakończono edycję.');
+  if(!cartStockValid())throw new Error('Łączna liczba sztuk przekracza dostępny stan magazynowy.');
+  let changed=false;
+  const items=state.cart.map(l=>{const a=lineInfo(l);if(!a.valid)throw new Error(a.name+': '+a.reason);if(a.price!==Number(l.expected_unit_price_dd)){l.expected_unit_price_dd=a.price;changed=true}
+   return {variant_id:l.variant_id,quantity:l.quantity,options:l.options||{},expected_unit_price_dd:a.price}});
+  if(changed)throw new Error('Cena się zmieniła. Sprawdź aktualną kwotę i ponów zapis.');
+  const args={p_items:items,p_buyer_name:$('buyer').value.trim(),p_tribe_name:$('tribe').value.trim()||null,p_discord_name:$('discord').value.trim()||null,p_server_name:$('server').value.trim()||null,p_customer_note:$('note').value.trim()||null};
+  if(edit){args.p_order_id=edit.id;args.p_order_revision=edit.revision;}
+  const result=unpack(await state.db.rpc(edit?'edit_customer_order':'create_order',args));
+  if(state.session?.user?.id!==owner)return;
+  if(edit){if(state.editOrder===edit)finishOrderEdit();showToast('Zapisano zmiany zamówienia #'+result.order_number+' • '+dd(result.total_dd));}
+  else {state.cart=[];storeCart();showToast('Złożono zamówienie #'+result.order_number+' • '+dd(result.total_dd));}
+  setPage('orders');await loadData();
+ }catch(err){storeCart();fail(err)}finally{state.busy=false;renderCart()}
+});
+
 function authForm(mode='login'){
  const body=$('authBody');$('authTitle').textContent=mode==='signup'?'Utwórz konto':mode==='reset'?'Odzyskaj hasło':mode==='recovery'?'Ustaw nowe hasło':'Zaloguj się';
  body.innerHTML='<form id="authForm" class="stack">'+(mode!=='recovery'?'<div><label for="email">Adres e-mail</label><input id="email" type="email" autocomplete="email" required></div>':'')+(mode!=='reset'?'<div><label for="password">'+(mode==='recovery'?'Nowe hasło':'Hasło')+'</label><input id="password" type="password" minlength="'+(mode==='login'?1:8)+'" autocomplete="'+(mode==='login'?'current-password':'new-password')+'" required></div>':'')+'<button class="gold" type="submit">'+({login:'Zaloguj się',signup:'Zarejestruj',reset:'Wyślij link',recovery:'Zapisz nowe hasło'})[mode]+'</button></form><div class="row" style="margin-top:15px">'+(mode!=='login'?'<button class="ghost tiny" id="showLogin">Logowanie</button>':'<button class="ghost tiny" id="showSignup">Załóż konto</button><button class="ghost tiny" id="showReset">Nie pamiętam hasła</button>')+'</div>';
@@ -440,6 +514,7 @@ $('authNav').onclick=openAuth;
 let authGeneration=0;
 async function syncAuth(session){
  const generation=++authGeneration,oldId=state.session?.user?.id||null,nextId=session?.user?.id||null,sameUser=oldId===nextId&&!!nextId,oldRole=state.role;
+ if(!sameUser){if(state.editOrder)finishOrderEdit(true);state.myOrders=[];}
  state.session=session;
  if(!sameUser){state.role='buyer';setupDraftOwner(nextId);}
  if(session){try{const role=unpack(await state.db.from('user_roles').select('role').eq('user_id',session.user.id).maybeSingle());if(generation!==authGeneration)return;state.role=role?.role||'buyer'}catch(e){fail(e);state.role='buyer'}}
@@ -453,10 +528,27 @@ async function syncAuth(session){
  if(state.page==='orders'&&session)loadOrders(false);
 }
 function orderDetails(i){const o=i.selected_options||{};if(o.base_level!=null)return [i.variant_name,'Poziom '+o.final_level,o.mutation_tier?((o.mutation_tier===255?'MAX ':'Mutacje ')+o.mutation_tier+' ('+(o.stats||[]).map(k=>statNames[k]||k).join(', ')+')'):'Bez mutacji',o.neutered?'Kastrat':'Niekastrat',genders[o.gender],stages[o.life_stage]].filter(Boolean).join(' • ');return [i.variant_name,o.quality,o.armor!=null?'Pancerz '+o.armor:null,o.weapon_damage!=null?'DMG '+o.weapon_damage:null,o.durability!=null?'Wytrzymałość '+o.durability:null].filter(Boolean).join(' • ')}
-async function loadOrders(seller){const container=$(seller?'sellerOrderList':'orderList');if(!state.session||seller&&!isSeller())return;container.textContent='Wczytywanie zamówień…';try{let query=state.db.from('orders').select('*,order_items(*)').order('created_at',{ascending:false});if(!seller)query=query.eq('buyer_id',state.session.user.id);const orders=unpack(await query);container.innerHTML=orders.length?orders.map(o=>{
+async function loadOrders(seller){const container=$(seller?'sellerOrderList':'orderList');if(!state.session||seller&&!isSeller())return;container.textContent='Wczytywanie zamówień…';try{let query=state.db.from('orders').select('*,order_items(*)').order('created_at',{ascending:false});const owner=state.session.user.id;if(!seller)query=query.eq('buyer_id',owner);const orders=unpack(await query);if(state.session?.user?.id!==owner)return;if(!seller)state.myOrders=orders;container.innerHTML=orders.length?orders.map(o=>{
  const terminal=['completed','cancelled'].includes(o.status);const allowed=Object.keys(statuses).filter(k=>k===o.status||(!terminal&&(k==='cancelled'||Object.keys(statuses).indexOf(k)>Object.keys(statuses).indexOf(o.status))));
- return '<article class="order"><div class="order-head"><div><h3>Zamówienie #'+esc(o.order_number)+'</h3><span class="muted">'+esc(new Date(o.created_at).toLocaleString('pl-PL'))+'</span></div><div><span class="tag">'+esc(statuses[o.status]||o.status)+'</span><p class="price">'+dd(o.total_dd)+'</p></div></div>'+(seller?'<p>'+esc([o.buyer_name,o.tribe_name,o.discord_name,o.server_name].filter(Boolean).join(' • '))+'</p>':'')+(o.customer_note?'<p class="notice">'+esc(o.customer_note)+'</p>':'')+(o.order_items||[]).map(i=>'<div class="orderitem"><strong>'+esc(i.product_name)+' × '+i.quantity+'</strong><p class="muted">'+esc(orderDetails(i))+'</p><span class="price">'+dd(i.subtotal_dd)+'</span></div>').join('')+(seller&&!terminal?'<div class="row"><select data-order-status="'+esc(o.id)+'" style="max-width:230px">'+allowed.map(k=>option(k,statuses[k],k===o.status)).join('')+'</select><button class="tiny primary" data-save-order="'+esc(o.id)+'">Zapisz status</button></div>':'')+(seller&&state.role==='admin'&&o.status==='cancelled'?'<div class="row"><button type="button" class="tiny danger" data-delete-order="'+esc(o.id)+'" data-order-number="'+esc(o.order_number)+'">Usuń zamówienie</button></div>':'')+'</article>'
+ return '<article class="order"><div class="order-head"><div><h3>Zamówienie #'+esc(o.order_number)+'</h3><span class="muted">'+esc(new Date(o.created_at).toLocaleString('pl-PL'))+'</span></div><div><span class="tag">'+esc(statuses[o.status]||o.status)+'</span><p class="price">'+dd(o.total_dd)+'</p></div></div>'+(seller?'<p>'+esc([o.buyer_name,o.tribe_name,o.discord_name,o.server_name].filter(Boolean).join(' • '))+'</p>':'')+(o.customer_note?'<p class="notice">'+esc(o.customer_note)+'</p>':'')+(o.order_items||[]).map(i=>'<div class="orderitem"><strong>'+esc(i.product_name)+' × '+i.quantity+'</strong><p class="muted">'+esc(orderDetails(i))+'</p><span class="price">'+dd(i.subtotal_dd)+'</span></div>').join('')+(seller&&!terminal?'<div class="row"><select data-order-status="'+esc(o.id)+'" style="max-width:230px">'+allowed.map(k=>option(k,statuses[k],k===o.status)).join('')+'</select><button class="tiny primary" data-save-order="'+esc(o.id)+'">Zapisz status</button></div>':'')+(!seller&&o.payment_status==='unpaid'&&Number.isInteger(o.order_revision)&&['pending','accepted'].includes(o.status)?'<div class="row">'+(o.status==='pending'?'<button type="button" class="tiny" data-customer-edit="'+esc(o.id)+'">Edytuj zamówienie</button>':'')+'<button type="button" class="tiny danger" data-customer-cancel="'+esc(o.id)+'">Anuluj zamówienie</button></div>':'')+(seller&&state.role==='admin'&&o.status==='cancelled'?'<div class="row"><button type="button" class="tiny danger" data-delete-order="'+esc(o.id)+'" data-order-number="'+esc(o.order_number)+'">Usuń zamówienie</button></div>':'')+'</article>'
  }).join(''):'<div class="empty">Nie ma jeszcze zamówień.</div>'}catch(e){container.textContent='Nie można pobrać zamówień.';fail(e)}}
+$('orderList').addEventListener('click',async e=>{
+ if(!state.session||state.busy)return;
+ const edit=e.target.closest('[data-customer-edit]'),cancel=e.target.closest('[data-customer-cancel]');
+ if(edit){beginOrderEdit(state.myOrders.find(o=>o.id===edit.dataset.customerEdit));return}
+ if(!cancel||cancel.disabled)return;
+ const order=state.myOrders.find(o=>o.id===cancel.dataset.customerCancel);
+ if(!order||order.buyer_id!==state.session.user.id||!['pending','accepted'].includes(order.status)||order.payment_status!=='unpaid')return showToast('To zamówienie nie może być anulowane.',true);
+ if(!confirm('Anulować zamówienie #'+order.order_number+'? Zarezerwowane egzemplarze wrócą do magazynu.'))return;
+ const owner=state.session.user.id;cancel.disabled=true;state.busy=true;
+ try{
+  unpack(await state.db.rpc('cancel_customer_order',{p_order_id:order.id,p_order_revision:order.order_revision}));
+  if(state.session?.user?.id!==owner)return;
+  if(state.editOrder?.id===order.id)finishOrderEdit();
+  showToast('Zamówienie #'+order.order_number+' zostało anulowane.');
+  await loadOrders(false);await loadData();
+ }catch(err){fail(err)}finally{cancel.disabled=false;state.busy=false}
+});
 $('refreshOrders').onclick=()=>loadOrders(false);$('refreshSellerOrders').onclick=()=>loadOrders(true);
 $('sellerOrderList').addEventListener('click',async e=>{const b=e.target.closest('[data-save-order]');if(!b||!isSeller())return;const id=b.dataset.saveOrder,sel=$('sellerOrderList').querySelector('[data-order-status="'+id+'"]');if(!sel)return;if(sel.value==='cancelled'&&!confirm('Anulować zamówienie i zwrócić zarezerwowane egzemplarze do magazynu?'))return;b.disabled=true;try{unpack(await state.db.rpc('update_order_status',{p_order_id:id,p_status:sel.value}));showToast('Zapisano status zamówienia.');await loadOrders(true);await loadData()}catch(err){fail(err)}finally{b.disabled=false}});
 $('sellerOrderList').addEventListener('click',async e=>{
