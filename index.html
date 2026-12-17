@@ -53,6 +53,20 @@ dialog{background:var(--panel);color:var(--text);border:1px solid #485363;border
  .pricing-table td{padding:7px 0;border:0}
  .pricing-table .mobile-price-label{display:block;margin:0 0 6px;font-size:13px;color:#c4cbd5;font-weight:600}
 }
+
+/* Rozróżnienie działów i filtrów — każdy ma własny akcent i symbol. */
+#filters{display:grid;gap:12px;margin:17px 0}
+.department-filters,.category-filters{display:flex;gap:8px;flex-wrap:wrap}
+.department-filters{padding-bottom:12px;border-bottom:1px solid #303846}
+.color-filter{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 13px;border:1px solid #3c4656;background:#171e28;border-radius:8px;color:#e3e7ed;font-size:13px;font-weight:650}
+.color-filter .cat-icon{font-size:19px;line-height:1;color:var(--cat-color);min-width:20px;text-align:center}
+.color-filter:hover,.color-filter.selected{border-color:var(--cat-color);background:color-mix(in srgb,var(--cat-color) 12%,#171e28);color:var(--cat-color);box-shadow:inset 0 -2px 0 var(--cat-color)}
+.color-filter.selected{font-weight:750}
+.category-card{border-top:3px solid var(--cat-color,#e4bb75)}
+.category-card .type-icon{color:var(--cat-color,#e4bb75);font-size:30px}
+.product .upcoming-tag{color:#d5b5fa;border-color:#8055a8;background:#2d203b}
+.product .upcoming-price{color:#c4a4ee;font-size:14px}
+@media(max-width:640px){.color-filter{padding:7px 10px;min-height:38px;font-size:12px}.color-filter .cat-icon{font-size:17px}}
 </style>
 </head>
 <body>
@@ -97,9 +111,30 @@ const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dd=n=>new Intl.NumberFormat('pl-PL',{maximumFractionDigits:2}).format(Number(n)||0)+' DD';
 const typeNames={dino:'Dinozaury',blueprint:'Blueprinty',item:'Gotowe przedmioty',crafting:'Na zamówienie',other:'Pozostałe'};
-const typeIcons={dino:'D',blueprint:'BP',item:'I',crafting:'+',other:'✦'};
+const typeIcons={dino:'🦖',blueprint:'▤',item:'⚒',crafting:'⚙',other:'✦'};
+const catStyle={
+ 'Wszystkie':{icon:'▦',color:'#e4bb75'},'Dinozaury':{icon:'🦖',color:'#81c99b'},
+ 'Blueprinty':{icon:'▤',color:'#b9b8ff'},'Gotowe przedmioty':{icon:'⚒',color:'#f7bc70'},
+ 'Na zamówienie':{icon:'⚙',color:'#8bcbd9'},'Pozostałe':{icon:'✦',color:'#dda9ed'},
+ 'Nowo dodane':{icon:'✧',color:'#f6d477'},'Z mutacjami':{icon:'🧬',color:'#48d6b3'},
+ 'Bitewne':{icon:'🛡',color:'#ef8790'},'Użytkowe':{icon:'⛏',color:'#f2ad62'},
+ 'Latające':{icon:'🪽',color:'#7adcde'},'Wodne':{icon:'≋',color:'#77aef6'},
+ 'Kompani':{icon:'🐾',color:'#ed9bd0'},
+ 'Wkrótce':{icon:'◷',color:'#c6a5f2'},'BP':{icon:'▤',color:'#b9b8ff'},
+ 'Blueprinty siodeł':{icon:'◈',color:'#f0b37b'},'Blueprinty broni':{icon:'⌖',color:'#ef8790'},
+ 'Blueprinty zbroi':{icon:'🛡',color:'#91b5f1'},'Blueprinty narzędzi':{icon:'⛏',color:'#f2ad62'},
+ 'Siodła':{icon:'◈',color:'#f0b37b'},'Broń':{icon:'⌖',color:'#ef8790'},
+ 'Zbroje':{icon:'🛡',color:'#91b5f1'},'Narzędzia':{icon:'⛏',color:'#f2ad62'},'Zasoby':{icon:'◇',color:'#81c99b'}
+};
+const renameCategory=name=>({'Bojowe':'Bitewne','Mutowane':'Z mutacjami'}[name]||name);
+const hiddenCategory=name=>['Hodowlane','Naziemne'].includes(name);
+const categoryStyle=name=>catStyle[renameCategory(name)]||{icon:'◇',color:'#b4c4d6'};
+const newProduct=p=>{const time=Date.parse(p.created_at);return Number.isFinite(time)&&time>=Date.now()-14*24*60*60*1000};
+function productHasCategory(p,name){return state.links.some(l=>l.product_id===p.id&&state.categories.some(c=>c.id===l.category_id&&c.name===name))}
+function isUpcoming(p){return !!p&&productHasCategory(p,'Wkrótce')}
 const statNames={health:'HP',weight:'Waga',stamina:'Stamina',melee_damage:'DMG',food:'Food',oxygen:'Oxygen'};
-const stages={adult:'Dorosły',egg:'Jajo do wyklucia'};
+// Zachowujemy klucz bazy „egg” dla zgodności z istniejącymi zamówieniami.
+const stages={adult:'Dorosły',egg:'Wyklucie przy odbiorze (imprint kupującego)'};
 const genders={male:'Samiec',female:'Samica'};
 const statuses={pending:'Oczekujące',accepted:'Przyjęte',in_progress:'W realizacji',ready:'Gotowe do odbioru',completed:'Zrealizowane',cancelled:'Anulowane'};
 const state={db:null,session:null,role:'buyer',products:[],variants:[],prices:[],categories:[],links:[],filter:'all',page:'home',sellerTab:'products',cart:[],config:null,editingProduct:null,editingVariant:null,loaded:false,busy:false};
@@ -180,11 +215,12 @@ function limited(p,v){return p.product_type==='blueprint'||(p.product_type!=='di
 function lineInfo(line){
  const v=variantBy(line.variant_id),p=v&&productBy(v.product_id),o=line.options||{};
  if(!p||!v||!p.active||!v.active)return {name:line.name||'Produkt',valid:false,price:Number(line.expected_unit_price_dd)||0,reason:'Produkt niedostępny'};
+ if(isUpcoming(p))return {name:p.name,valid:false,price:0,reason:'Produkt zapowiedziany — będzie dostępny wkrótce'};
  let price=Number(v.price_dd),desc=v.variant_name||'Standardowy',valid=true,reason='';
  if(p.product_type==='dino'){
   const stats=Array.isArray(o.stats)?o.stats:[],tier=Number(o.mutation_tier),s={...o,mutation_tier:tier,stats};
   const match=priceLookup(v.id,s);const unique=new Set(stats).size===stats.length;
-  valid=!!(v.configurable&&v.base_level>0&&match&&unique&&stats.every(key=>(v.available_mutation_stats||[]).includes(key))&&[0,98,255].includes(tier)&&(tier?stats.length>=1:!stats.length)&&typeof o.neutered==='boolean'&&!(tier===255&&!o.neutered)&&(v.available_life_stages||[]).includes(o.life_stage)&&(o.life_stage==='egg'?!o.neutered:(v.available_genders||[]).includes(o.gender)));
+  valid=!!(v.configurable&&v.base_level>0&&match&&unique&&stats.every(key=>(v.available_mutation_stats||[]).includes(key))&&[0,98,255].includes(tier)&&(tier?stats.length>=1:!stats.length)&&typeof o.neutered==='boolean'&&!(tier===255&&!o.neutered)&&(v.available_life_stages||[]).includes(o.life_stage)&&(o.life_stage==='egg'?o.gender==null:(v.available_genders||[]).includes(o.gender)));
   price=match?Number(match.price_dd):Number(line.expected_unit_price_dd)||0;
   desc=[v.variant_name,'Poziom '+(Number(v.base_level)+tier*stats.length),tier===0?'Bez mutacji':(tier===255?'MAX 255':'Mutacje 98')+' · '+stats.map(x=>statNames[x]||x).join(', '),o.neutered?'Kastrat':'Niekastrat',stages[o.life_stage],genders[o.gender]].filter(Boolean).join(' • ');
  }else{desc=[v.variant_name,v.quality,v.armor!=null?'Pancerz '+v.armor:null,v.weapon_damage!=null?'DMG '+v.weapon_damage:null].filter(Boolean).join(' • ')||'Standardowy';if(limited(p,v)&&v.stock<line.quantity){valid=false;reason='Za mało egzemplarzy';}}
@@ -193,11 +229,46 @@ function lineInfo(line){
 function updateCartHeader(){let total=state.cart.reduce((sum,l)=>sum+(state.loaded?lineInfo(l).price:Number(l.expected_unit_price_dd)||0)*l.quantity,0);$('cartNav').textContent='Koszyk ('+state.cart.reduce((s,l)=>s+l.quantity,0)+') • '+dd(total)}
 function setPage(page){if(page==='seller'&&!isSeller()){openAuth();return}if(page==='orders'&&!state.session){openAuth();return}if(!$(page))return;state.page=page;document.querySelectorAll('.page').forEach(el=>el.hidden=el.id!==page);document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('current',b.dataset.page===page));if(page==='catalog')renderCatalog();if(page==='cart')renderCart();if(page==='orders')loadOrders(false);if(page==='seller')renderSeller();window.scrollTo({top:0,behavior:'instant'})}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b){if(b.dataset.page==='catalog'&&b.dataset.filter){state.filter=b.dataset.filter;$('search').value=''}setPage(b.dataset.page)}const close=e.target.closest('[data-close]');if(close)$(close.dataset.close).close()});
-function categoryMatches(p,filter){if(filter==='all')return true;if(filter.startsWith('type:'))return p.product_type===filter.slice(5);const id=filter.slice(4),sub=state.categories.filter(c=>c.parent_id===id).map(c=>c.id);return state.links.some(l=>l.product_id===p.id&&(l.category_id===id||sub.includes(l.category_id)))}
+function departmentFor(filter){
+ if(filter==='all')return 'all';
+ if(filter.startsWith('type:')||filter.startsWith('new:')||filter.startsWith('upcoming:'))return filter.split(':')[1]||'all';
+ const c=state.categories.find(c=>c.id===filter.slice(4)),root=state.categories.find(r=>r.id===c?.parent_id);
+ return Object.keys(typeNames).find(k=>typeNames[k]===root?.name)||'all';
+}
+function categoryMatches(p,filter){
+ const dept=departmentFor(filter);
+ if(filter.startsWith('upcoming:'))return isUpcoming(p)&&(dept==='all'||p.product_type===dept);
+ if(isUpcoming(p))return false;
+ if(filter==='all')return true;
+ if(filter.startsWith('new:'))return newProduct(p)&&(dept==='all'||p.product_type===dept);
+ if(filter.startsWith('type:'))return p.product_type===dept;
+ const id=filter.slice(4),sub=state.categories.filter(c=>c.parent_id===id).map(c=>c.id);
+ return state.links.some(l=>l.product_id===p.id&&(l.category_id===id||sub.includes(l.category_id)));
+}
+function categoryButton(key,name,selected){const style=categoryStyle(name);return '<button class="filter color-filter '+(selected?'selected':'')+'" style="--cat-color:'+style.color+'" data-filter-select="'+esc(key)+'" aria-pressed="'+selected+'"><span class="cat-icon" aria-hidden="true">'+esc(style.icon)+'</span>'+esc(renameCategory(name))+'</button>'}
+
 function fromPrice(p){const v=variantsFor(p.id);const numbers=p.product_type==='dino'?v.flatMap(x=>pricesFor(x.id).map(a=>Number(a.price_dd))):v.map(x=>Number(x.price_dd));return numbers.length?Math.min(...numbers):null;}
-function card(p){const amount=fromPrice(p),img=safeImage(p.image_url);return '<article class="product">'+(img?'<img loading="lazy" src="'+img+'" alt="'+esc(p.name)+'">':'<div class="image-empty">'+esc(typeIcons[p.product_type]||'✦')+'</div>')+'<div class="product-body"><span class="tag">'+esc(typeNames[p.product_type])+'</span><h3>'+esc(p.name)+'</h3><p class="desc">'+esc(p.description||'')+'</p><div class="bottom"><span class="price">'+(amount===null?'Brak ceny':'od '+dd(amount))+'</span><button class="tiny" data-product="'+esc(p.id)+'">Wybierz</button></div></div></article>'}
-function renderHome(){$('homeCategories').innerHTML=Object.entries(typeNames).map(([k,n])=>'<button class="category-card" data-page="catalog" data-filter="type:'+k+'"><span class="type-icon">'+esc(typeIcons[k])+'</span><span>'+esc(n)+' →</span></button>').join('');const featured=activeProducts().slice(0,4);$('featured').innerHTML=featured.length?featured.map(card).join(''):'<div class="empty full">Pierwsze oferty pojawią się po dodaniu produktów przez sprzedawców.</div>'}
-function renderCatalog(){const search=$('search').value.toLocaleLowerCase('pl').trim();const items=activeProducts().filter(p=>categoryMatches(p,state.filter)&&(p.name+' '+(p.description||'')).toLocaleLowerCase('pl').includes(search));const filters=[['all','Wszystkie'],...Object.entries(typeNames).map(([k,n])=>['type:'+k,n]),...state.categories.filter(c=>c.parent_id).map(c=>['cat:'+c.id,c.name])];$('filters').innerHTML=filters.map(([k,n])=>'<button class="filter '+(state.filter===k?'selected':'')+'" data-filter-select="'+esc(k)+'">'+esc(n)+'</button>').join('');$('catalogCount').textContent=items.length+' produktów';$('products').innerHTML=items.length?items.map(card).join(''):'<div class="empty full">Brak produktów w tej kategorii.</div>'}
+function card(p){
+ const upcoming=isUpcoming(p),amount=fromPrice(p),img=safeImage(p.image_url);
+ return '<article class="product">'+(img?'<img loading="lazy" src="'+img+'" alt="'+esc(p.name)+'">':'<div class="image-empty">'+esc(typeIcons[p.product_type]||'✦')+'</div>')+'<div class="product-body"><span class="tag '+(upcoming?'upcoming-tag':'')+'">'+esc(upcoming?'Wkrótce':typeNames[p.product_type])+'</span><h3>'+esc(p.name)+'</h3><p class="desc">'+esc(p.description||'')+'</p><div class="bottom">'+(upcoming?'<span class="upcoming-price">Zapowiedź</span><button class="tiny" disabled>Wkrótce</button>':'<span class="price">'+(amount===null?'Brak ceny':'od '+dd(amount))+'</span><button class="tiny" data-product="'+esc(p.id)+'">Wybierz</button>')+'</div></div></article>'
+}
+function renderHome(){
+ $('homeCategories').innerHTML=Object.entries(typeNames).map(([k,n])=>{const sty=categoryStyle(n);return '<button class="category-card" style="--cat-color:'+sty.color+'" data-page="catalog" data-filter="type:'+k+'"><span class="type-icon" aria-hidden="true">'+esc(sty.icon)+'</span><span>'+esc(n)+' →</span></button>'}).join('');
+ const featured=activeProducts().filter(p=>!isUpcoming(p)).slice(0,4);$('featured').innerHTML=featured.length?featured.map(card).join(''):'<div class="empty full">Pierwsze oferty pojawią się po dodaniu produktów przez sprzedawców.</div>'
+}
+function renderCatalog(){
+ const search=$('search').value.toLocaleLowerCase('pl').trim(),dept=departmentFor(state.filter);
+ const items=activeProducts().filter(p=>categoryMatches(p,state.filter)&&(p.name+' '+(p.description||'')).toLocaleLowerCase('pl').includes(search));
+ const main=[['all','Wszystkie'],...Object.entries(typeNames).map(([k,n])=>['type:'+k,n])];
+ const root=state.categories.find(c=>c.name===typeNames[dept==='all'?'dino':dept]&&!c.parent_id);
+ const order=['Z mutacjami','Bitewne','Użytkowe','Latające','Wodne','Kompani'];
+ const rank=c=>{const i=order.indexOf(renameCategory(c.name));return i===-1?100:i};
+ const sub=state.categories.filter(c=>root&&c.parent_id===root.id&&!hiddenCategory(c.name)&&c.name!=='Wkrótce').sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name,'pl'));
+ const filters=[['new:'+dept,'Nowo dodane'],...sub.map(c=>['cat:'+c.id,c.name]),['upcoming:'+dept,'Wkrótce']];
+ const selectedMain=dept==='all'?'all':'type:'+dept;
+ $('filters').innerHTML='<div class="department-filters" aria-label="Działy sklepu">'+main.map(([k,n])=>categoryButton(k,n,k===selectedMain)).join('')+'</div><div class="category-filters" aria-label="Kategorie oferty">'+filters.map(([k,n])=>categoryButton(k,n,k===state.filter)).join('')+'</div>';
+ $('catalogCount').textContent=items.length+' produktów';$('products').innerHTML=items.length?items.map(card).join(''):'<div class="empty full">'+(state.filter.startsWith('upcoming:')?'Nie ma jeszcze zapowiedzi.':'Brak produktów w tej kategorii.')+'</div>'
+}
 $('search').addEventListener('input',renderCatalog);
 document.addEventListener('click',e=>{const f=e.target.closest('[data-filter-select]');if(f){state.filter=f.dataset.filterSelect;renderCatalog()}const p=e.target.closest('[data-product]');if(p)openProduct(p.dataset.product)});
 async function loadData(){
@@ -209,7 +280,7 @@ function resetConfig(v){
  const p=productBy(v.product_id),priceRows=pricesFor(v.id),rows=priceRows.sort((a,b)=>a.mutation_tier-b.mutation_tier||a.mutated_stats_count-b.mutated_stats_count||Number(a.neutered)-Number(b.neutered)),first=rows.find(r=>(r.mutated_stats_count<=(v.available_mutation_stats||[]).length));
  state.config={product_id:p.id,variant_id:v.id,tier:first?.mutation_tier??0,stats:(v.available_mutation_stats||[]).slice(0,first?.mutated_stats_count??0),neutered:first?.neutered??false,stage:(v.available_life_stages||[]).includes('adult')?'adult':(v.available_life_stages||[])[0]??'',gender:(v.available_genders||[])[0]??'',quantity:1};
 }
-function openProduct(id){const p=productBy(id);if(!p||!p.active)return;const vs=variantsFor(id);$('configTitle').textContent=p.name;if(!vs.length){$('configBody').innerHTML='<p class="notice">Brak aktywnych wariantów.</p>';state.config=null}else{resetConfig(vs[0]);renderConfig()}$('configDialog').showModal()}
+function openProduct(id){const p=productBy(id);if(!p||!p.active||isUpcoming(p))return;const vs=variantsFor(id);$('configTitle').textContent=p.name;if(!vs.length){$('configBody').innerHTML='<p class="notice">Brak aktywnych wariantów.</p>';state.config=null}else{resetConfig(vs[0]);renderConfig()}$('configDialog').showModal()}
 function cfgOptions(c){return {mutation_tier:c.tier,stats:c.tier?[...c.stats].sort():[],neutered:c.neutered,gender:c.stage==='egg'?null:c.gender,life_stage:c.stage}}
 function renderConfig(){
  const c=state.config;if(!c)return;const p=productBy(c.product_id),v=variantBy(c.variant_id);if(!p||!v)return;
@@ -220,7 +291,7 @@ function renderConfig(){
   const tierRows=rows.filter(r=>r.mutation_tier===c.tier);
   const casts=[...new Set(tierRows.map(r=>r.neutered))];
   if(!casts.includes(c.neutered))c.neutered=casts[0]??false;
-  const availableStages=(v.available_life_stages||[]).filter(s=>!c.neutered||s!=='egg');
+  const availableStages=v.available_life_stages||[];
   if(!availableStages.includes(c.stage))c.stage=availableStages[0]??'';
   if(!(v.available_genders||[]).includes(c.gender))c.gender=(v.available_genders||[])[0]??'';
   html+='<div><label for="cfgTier">Mutacje</label><select id="cfgTier">'+allowedTiers.map(t=>option(t,t===255?'MAX 255':t===98?'Mutacje 98':'Bez mutacji',t===c.tier)).join('')+'</select></div>';
@@ -228,6 +299,7 @@ function renderConfig(){
   html+='<div class="formgrid"><div><label for="cfgCast">Rozmnażanie</label><select id="cfgCast">'+casts.map(b=>option(String(b),b?'Kastrowany':'Niekastrowany',b===c.neutered)).join('')+'</select></div><div><label for="cfgStage">Forma odbioru</label><select id="cfgStage">'+availableStages.map(s=>option(s,stages[s]||s,s===c.stage)).join('')+'</select></div>';
   if(c.stage!=='egg')html+='<div><label for="cfgGender">Płeć</label><select id="cfgGender">'+(v.available_genders||[]).map(g=>option(g,genders[g],g===c.gender)).join('')+'</select></div>';
   html+='<div><label>Poziom końcowy</label><strong style="font-size:24px;color:var(--gold)">'+(Number(v.base_level)+c.tier*(c.tier?c.stats.length:0))+'</strong></div></div>';
+  if(c.stage==='egg')html+='<p class="notice">Sprzedawca wykluwa stworzenie podczas odbioru. Kupujący przejmuje je i sam wykonuje imprint. Jajo nie jest przedmiotem sprzedaży.'+(c.neutered?' Kastrację należy uzgodnić przy odbiorze i potwierdzić przed zakończeniem transakcji.':'')+'</p>';
   if(c.tier===255)html+='<p class="notice">MAX 255 jest dostępny wyłącznie jako kastrat.</p>';
   const baseStats=Object.entries(statNames).filter(([k])=>v[k]!=null);if(baseStats.length)html+='<div class="smallcaps">Statystyki zapisane przez sprzedawcę: '+baseStats.map(([k,n])=>esc(n)+': '+esc(v[k])).join(' • ')+'</div>';
  }else{
@@ -298,12 +370,12 @@ function sellerTab(tab){state.sellerTab=tab;for(const t of ['products','orders',
 $('tabProducts').onclick=()=>sellerTab('products');$('tabOrders').onclick=()=>sellerTab('orders');$('tabRoles').onclick=()=>sellerTab('roles');
 function renderSeller(){if(!isSeller())return;$('roleLabel').textContent=state.role==='admin'?'Administrator':'Sprzedawca';$('tabRoles').hidden=state.role!=='admin';$('editProduct').innerHTML=option('','+ Nowy produkt',!state.editingProduct)+state.products.map(p=>option(p.id,p.name+(p.active?'':' (ukryty)'),state.editingProduct===p.id)).join('');editProduct(state.editingProduct);sellerTab(state.sellerTab==='roles'&&state.role!=='admin'?'products':state.sellerTab)}
 function editProduct(id){const p=productBy(id);state.editingProduct=p?.id||null;$('editProduct').value=p?.id||'';$('pName').value=p?.name||'';$('pType').value=p?.product_type||'dino';$('pType').disabled=!!p;$('pDesc').value=p?.description||'';$('pImage').value=p?.image_url||'';$('pActive').checked=p?.active??true;renderEditCategories();const remembered=p?drafts.selection.variants[p.id]:null;state.editingVariant=remembered&&variantBy(remembered)?.product_id===p?.id?remembered:null;restoreEditorForm($('productForm'),productDraftKey());renderVariantForm();rememberEditorSelection()}
-function renderEditCategories(){const checkedIds=state.links.filter(l=>l.product_id===state.editingProduct).map(l=>l.category_id);$('editCategories').innerHTML=state.categories.map(c=>'<label class="check"><input type="checkbox" class="categoryCheck" value="'+esc(c.id)+'"'+checked(checkedIds.includes(c.id))+'>'+esc(c.name)+'</label>').join('')}
+function renderEditCategories(){const checkedIds=state.links.filter(l=>l.product_id===state.editingProduct).map(l=>l.category_id);$('editCategories').innerHTML=state.categories.filter(c=>!hiddenCategory(c.name)).map(c=>'<label class="check"><input type="checkbox" class="categoryCheck" value="'+esc(c.id)+'"'+checked(checkedIds.includes(c.id))+'>'+esc(renameCategory(c.name))+'</label>').join('')+'<div class="smallcaps full">Zaznacz „Wkrótce”, aby pokazać zapowiedź bez możliwości zamówienia. Odznacz, gdy produkt będzie gotowy do sprzedaży.</div>'}
 $('editProduct').onchange=e=>editProduct(e.target.value);
 $('productForm').onsubmit=async e=>{e.preventDefault();if(!isSeller())return;const draftKey=productDraftKey();const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;try{const db=state.db;const payload={name:$('pName').value.trim(),product_type:$('pType').value,description:$('pDesc').value.trim()||null,image_url:$('pImage').value.trim()||null,active:$('pActive').checked};if(!payload.name)throw new Error('Podaj nazwę produktu.');if(payload.image_url&&!safeImage(payload.image_url))throw new Error('Podaj adres HTTPS lub pozostaw puste.');let id=state.editingProduct;const chosen=[...document.querySelectorAll('.categoryCheck:checked')].map(x=>x.value);const root=state.categories.find(c=>c.name===typeNames[payload.product_type]);if(root&&!chosen.includes(root.id))chosen.push(root.id);
  if(id){const updated={...payload};delete updated.product_type;unpack(await db.from('products').update(updated).eq('id',id).select('id').single())}else{id=unpack(await db.from('products').insert(payload).select('id').single()).id;state.editingProduct=id;moveDraft(draftKey,productDraftKey());rememberEditorSelection()}
  if(chosen.length)unpack(await db.from('product_categories').upsert(chosen.map(category_id=>({product_id:id,category_id})),{onConflict:'product_id,category_id',ignoreDuplicates:true}));
- const removed=state.links.filter(l=>l.product_id===id&&!chosen.includes(l.category_id)).map(l=>l.category_id);if(removed.length)unpack(await db.from('product_categories').delete().eq('product_id',id).in('category_id',removed));
+ const removed=state.links.filter(l=>l.product_id===id&&!chosen.includes(l.category_id)&&!hiddenCategory(state.categories.find(c=>c.id===l.category_id)?.name)).map(l=>l.category_id);if(removed.length)unpack(await db.from('product_categories').delete().eq('product_id',id).in('category_id',removed));
  clearDraft(draftKey,productDraftKey());await loadData();renderSeller();showToast('Zapisano produkt. Teraz dodaj jego wariant.');
  }catch(err){fail(err)}finally{btn.disabled=false}};
 function renderVariantForm(){
@@ -311,7 +383,7 @@ function renderVariantForm(){
  const variants=variantsFor(p.id,false),v=variantBy(state.editingVariant);const isDino=p.product_type==='dino';
  let html='<div class="stack"><div><label for="editVariant">Wariant</label><select id="editVariant">'+option('','+ Dodaj wariant',!v)+variants.map(x=>option(x.id,(x.variant_name||'Standardowy')+(isDino?' • '+(x.base_level??''):'')+(x.active?'':' (ukryty)'),v?.id===x.id)).join('')+'</select></div><form id="variantForm" class="formgrid"><div class="full"><label for="vName">Nazwa wariantu</label><input id="vName" maxlength="100" value="'+esc(v?.variant_name||'')+'" placeholder="Standardowy, R, Tek…"></div>';
  if(isDino){
-  html+='<div class="full"><label for="vBase">Poziom bazowy bez mutacji *</label><input id="vBase" type="number" min="1" max="2000000" required value="'+esc(v?.base_level??'')+'"></div><div class="full"><label>Dostępne mutowane statystyki</label><div class="checks">'+Object.entries(statNames).map(([k,n])=>'<label class="check"><input type="checkbox" class="statCheck" value="'+k+'"'+checked(v?(v.available_mutation_stats||[]).includes(k):['health','weight','stamina','melee_damage'].includes(k))+'>'+n+'</label>').join('')+'</div></div><div class="full"><label>Dostępne płcie</label><div class="checks">'+Object.entries(genders).map(([k,n])=>'<label class="check"><input type="checkbox" class="genderCheck" value="'+k+'"'+checked(v?(v.available_genders||[]).includes(k):true)+'>'+n+'</label>').join('')+'</div></div><div class="full"><label>Formy odbioru</label><div class="checks">'+Object.entries(stages).map(([k,n])=>'<label class="check"><input type="checkbox" class="stageCheck" value="'+k+'"'+checked(v?(v.available_life_stages||[]).includes(k):true)+'>'+n+'</label>').join('')+'</div><small class="muted">Jajko dostępne wyłącznie w ofercie niekastrowanej. Bez dopłaty za płeć lub formę odbioru.</small></div><div class="full form-section price-section"><h3>Cennik sprzedaży (DD)</h3><p>Wpisz pełną cenę za jedną sztukę wybranej konfiguracji — nie samą dopłatę.</p><div class="notice">Puste pole = konfiguracja niedostępna. Wpisane 0 = darmowa oferta.</div><div class="pricing-group"><h4>Bez mutacji (0 punktów)</h4><div class="base-prices">';
+  html+='<div class="full"><label for="vBase">Poziom bazowy bez mutacji *</label><input id="vBase" type="number" min="1" max="2000000" required value="'+esc(v?.base_level??'')+'"></div><div class="full"><label>Dostępne mutowane statystyki</label><div class="checks">'+Object.entries(statNames).map(([k,n])=>'<label class="check"><input type="checkbox" class="statCheck" value="'+k+'"'+checked(v?(v.available_mutation_stats||[]).includes(k):['health','weight','stamina','melee_damage'].includes(k))+'>'+n+'</label>').join('')+'</div></div><div class="full"><label>Dostępne płcie</label><div class="checks">'+Object.entries(genders).map(([k,n])=>'<label class="check"><input type="checkbox" class="genderCheck" value="'+k+'"'+checked(v?(v.available_genders||[]).includes(k):true)+'>'+n+'</label>').join('')+'</div></div><div class="full"><label>Formy odbioru</label><div class="checks">'+Object.entries(stages).map(([k,n])=>'<label class="check"><input type="checkbox" class="stageCheck" value="'+k+'"'+checked(v?(v.available_life_stages||[]).includes(k):true)+'>'+n+'</label>').join('')+'</div><small class="muted">Przy wykluciu sprzedawca wykluwa stworzenie w obecności kupującego, który je przejmuje i wykonuje imprint. Nie sprzedajemy jaj. Ta forma może dotyczyć również kastrata (w tym MAX 255); kastrację należy uzgodnić przy odbiorze i potwierdzić przed zakończeniem transakcji. Bez dopłaty za płeć lub formę odbioru.</small></div><div class="full form-section price-section"><h3>Cennik sprzedaży (DD)</h3><p>Wpisz pełną cenę za jedną sztukę wybranej konfiguracji — nie samą dopłatę.</p><div class="notice">Puste pole = konfiguracja niedostępna. Wpisane 0 = darmowa oferta.</div><div class="pricing-group"><h4>Bez mutacji (0 punktów)</h4><div class="base-prices">';
   const allPrices=state.prices.filter(r=>r.variant_id===v?.id);
   function priceField(t,n,b){const r=allPrices.find(r=>r.mutation_tier===t&&r.mutated_stats_count===n&&r.neutered===b);const label=t===0?'Bez mutacji':t===255?'MAX 255':'Mutacje 98';return '<div class="money-field"><input class="priceInput" type="number" min="0" max="9999999999.99" step="0.01" inputmode="decimal" placeholder="Brak ceny" data-tier="'+t+'" data-count="'+n+'" data-cast="'+b+'" value="'+esc(r?.active?r.price_dd:'')+'" aria-label="'+label+', '+n+' stat., '+(b?'kastrowany':'niekastrowany')+'"><span class="dd-label">DD</span></div>'}
   html+='<div class="base-price"><label>Kastrowany</label>'+priceField(0,0,true)+'</div><div class="base-price"><label>Niekastrowany</label>'+priceField(0,0,false)+'</div></div></div><div class="pricing-group"><h4>Dinozaury z mutacjami</h4><div id="priceAvailable"></div><table class="pricing-table"><thead><tr><th>Liczba statystyk</th><th>Mutacje 98<span>Kastrowany</span></th><th>Mutacje 98<span>Niekastrowany</span></th><th class="max-head">MAX 255<span>Tylko kastrowany</span></th></tr></thead><tbody>';
@@ -345,7 +417,7 @@ function numOrNull(id){const v=$(id).value;return v===''?null:Number(v)}
 async function saveVariant(e){e.preventDefault();if(!isSeller())return;const draftKey=variantDraftKey();const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;try{
  const p=productBy(state.editingProduct),dino=p.product_type==='dino',active=$('vActive').checked;let id=state.editingVariant;let payload={product_id:p.id,variant_name:$('vName').value.trim()||'Standardowy',active:id?active:false};let prices=[];
  if(dino){const stats=checkedValues('.statCheck'),gs=checkedValues('.genderCheck'),ls=checkedValues('.stageCheck');if(!ls.length||(!gs.length&&ls.includes('adult')))throw new Error('Wybierz dostępne formy odbioru i płcie.');payload={...payload,configurable:true,base_level:Number($('vBase').value),mutation_tier:0,neutered:null,gender:null,life_stage:null,mutation_count:0,available_mutation_stats:stats,available_genders:gs,available_life_stages:ls,unlimited_stock:true,made_to_order:false,stock:0,price_dd:0};for(const k of Object.keys(statNames))payload[k]=numOrNull('base_'+k);
- prices=[...document.querySelectorAll('.priceInput')].map(x=>{const n=Number(x.dataset.count),v=x.value,cast=x.dataset.cast==='true';if(v!==''&&n>stats.length)throw new Error('Nie można ustawić ceny dla większej liczby mutacji niż dostępne statystyki.');if(v!==''&&cast&&!ls.includes('adult'))throw new Error('Kastraty wymagają dostępnej formy dorosłej.');return {mutation_tier:Number(x.dataset.tier),mutated_stats_count:n,neutered:cast,price_dd:v===''?0:Number(v),active:v!==''}});
+ prices=[...document.querySelectorAll('.priceInput')].map(x=>{const n=Number(x.dataset.count),v=x.value,cast=x.dataset.cast==='true';if(v!==''&&n>stats.length)throw new Error('Nie można ustawić ceny dla większej liczby mutacji niż dostępne statystyki.');return {mutation_tier:Number(x.dataset.tier),mutated_stats_count:n,neutered:cast,price_dd:v===''?0:Number(v),active:v!==''}});
  if(active&&!prices.some(x=>x.active))throw new Error('Ustaw co najmniej jedną cenę aktywnego wariantu.');
  }else{payload={...payload,configurable:false,price_dd:Number($('vPrice').value),quality:$('vQuality').value.trim()||null,armor:numOrNull('vArmor'),weapon_damage:numOrNull('vDamage'),durability:numOrNull('vDurability'),stock:Number($('vStock').value),unlimited_stock:p.product_type==='blueprint'?false:!!$('vUnlimited')?.checked,made_to_order:p.product_type==='blueprint'?false:!!$('vCrafting')?.checked};}
  const db=state.db;
