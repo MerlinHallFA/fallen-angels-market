@@ -54,37 +54,60 @@ dialog{background:var(--panel);color:var(--text);border:1px solid #485363;border
  .pricing-table .mobile-price-label{display:block;margin:0 0 6px;font-size:13px;color:#c4cbd5;font-weight:600}
 }
 
-/* Rozróżnienie działów i filtrów — każdy ma własny akcent i symbol. */
+/* Menu działów i czytelna nawigacja katalogu. */
 #filters{display:grid;gap:12px;margin:17px 0}
-.department-filters,.category-filters{display:flex;gap:8px;flex-wrap:wrap}
-.department-filters{padding-bottom:12px;border-bottom:1px solid #303846}
-.color-filter{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 13px;border:1px solid #3c4656;background:#171e28;border-radius:8px;color:#e3e7ed;font-size:13px;font-weight:650}
+.category-filters{display:flex;gap:10px;flex-wrap:wrap}
+.offer-menu{position:relative;display:flex;align-items:center}
+.nav #offerToggle{display:flex;align-items:center;gap:7px;min-height:44px}
+.offer-chevron{font-size:11px;transition:transform .15s}
+#offerToggle[aria-expanded=true] .offer-chevron{transform:rotate(180deg)}
+.offer-links{position:absolute;z-index:20;top:100%;left:0;min-width:240px;padding:8px;display:grid;gap:4px;background:#141a23;border:1px solid #485466;border-radius:12px;box-shadow:0 12px 35px #000a}
+.nav .offer-links button{display:flex;align-items:center;min-height:44px;gap:12px;text-align:left;width:100%;padding:11px 12px;border:1px solid transparent;border-radius:8px;color:#e3e7ed;background:transparent;font-size:15px}
+.nav .offer-links button:hover,.nav .offer-links button.current{border-color:var(--cat-color);background:#222a36;color:var(--cat-color)}
+.offer-links .cat-icon{font-size:21px;color:var(--cat-color);width:25px;text-align:center;flex:none}
+button:focus-visible,a:focus-visible{outline:3px solid #f4cb83!important;outline-offset:3px}
+#catalog .sectionhead{margin:8px 0 18px;align-items:center}
+.catalog-path{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+.catalog-path button{min-height:44px;color:#c5cfdb}
+#homeCategories{scroll-margin-top:160px}
+.catalog-path span{color:var(--muted)}
+#catalogTitle{font-size:clamp(34px,4vw,48px);color:var(--text);margin:0}
+#catalog .search{max-width:390px;min-width:0;flex:0 1 390px}
+#catalogCount{font-size:15px;margin-top:22px}
+.product-body .desc:empty{display:none}
+.product-body .base-level{font-size:13px;font-weight:650;color:#c7d7e5}
+.product-body .bottom button{min-height:44px}
+@media(min-width:1200px){.wrap{max-width:1450px}}
+@media(max-width:850px){.offer-links{left:50%;transform:translateX(-50%)}}
+@media(max-width:640px){.catalog-path{margin-bottom:8px}.catalog-path button{padding:9px 10px}.catalog-path span{font-size:12px}#catalog .search{flex:1 0 100%;max-width:none}.category-filters{gap:7px}}
+@media(max-width:500px){.nav .offer-links button{font-size:15px;min-height:46px}.header .nav>button{min-height:44px}.offer-links{min-width:min(240px,85vw)}}
+.color-filter{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 15px;border:1px solid #485365;background:#171e28;border-radius:9px;color:#e3e7ed;font-size:15px;font-weight:700}
 .color-filter .cat-icon{font-size:19px;line-height:1;color:var(--cat-color);min-width:20px;text-align:center}
 .color-filter:hover,.color-filter.selected{border-color:var(--cat-color);background:color-mix(in srgb,var(--cat-color) 12%,#171e28);color:var(--cat-color);box-shadow:inset 0 -2px 0 var(--cat-color)}
-.color-filter.selected{font-weight:750}
+.color-filter.selected{font-weight:800;border-color:var(--cat-color);background:color-mix(in srgb,var(--cat-color) 20%,#171e28);box-shadow:inset 0 -3px 0 var(--cat-color)}
 .category-card{border-top:3px solid var(--cat-color,#e4bb75)}
 .category-card .type-icon{color:var(--cat-color,#e4bb75);font-size:30px}
 .product .upcoming-tag{color:#d5b5fa;border-color:#8055a8;background:#2d203b}
 .product .upcoming-price{color:#c4a4ee;font-size:14px}
-@media(max-width:640px){.color-filter{padding:7px 10px;min-height:38px;font-size:12px}.color-filter .cat-icon{font-size:17px}}
+@media(max-width:640px){.color-filter{padding:9px 11px;min-height:44px;font-size:13px}.color-filter .cat-icon{font-size:18px}}
 </style>
 </head>
 <body>
 <header><div class="header">
 <button class="brand" data-page="home"><b>FALLEN ANGELS</b><small>MARKET • RELIKTY MROKU</small></button>
-<nav class="nav" aria-label="Menu główne"><button data-page="home">Strona główna</button><button data-page="catalog">Oferta</button><button data-page="contact">Kontakt</button></nav>
+<nav class="nav" aria-label="Menu główne"><button data-page="home">Strona główna</button><div class="offer-menu" id="offerMenu"><button type="button" id="offerToggle" aria-expanded="false" aria-controls="offerLinks">Oferta <span class="offer-chevron" aria-hidden="true">▾</span></button><div class="offer-links" id="offerLinks" hidden></div></div><button data-page="contact">Kontakt</button></nav>
 <div class="actions"><button id="sellerNav" data-page="seller" hidden>Panel plemienia</button><button id="ordersNav" data-page="orders" hidden>Moje zamówienia</button><button id="authNav">Zaloguj</button><button id="cartNav" class="primary" data-page="cart">Koszyk • 0 DD</button></div>
 </div></header>
 <main class="wrap">
 <div class="statusbar"><i id="dot" class="dot"></i><span id="connection">Łączenie z bazą produktów…</span></div>
 <section id="home" class="page">
-<div class="hero"><div class="eyebrow">ARK: Survival Ascended</div><h1>Relikty<br>Mroku</h1><p>Dinozaury, linie hodowlane, blueprinty i uzbrojenie Fallen Angels — plemienia obecnego na serwerze niemal od samego początku. Wybierz dostępne warianty i złóż zamówienie.</p><div class="actions"><button data-page="catalog" class="gold">Przeglądaj ofertę</button></div></div>
+<div class="hero"><div class="eyebrow">ARK: Survival Ascended</div><h1>Relikty<br>Mroku</h1><p>Dinozaury, linie hodowlane, blueprinty i uzbrojenie Fallen Angels — plemienia obecnego na serwerze niemal od samego początku. Wybierz dostępne warianty i złóż zamówienie.</p><div class="actions"><button data-scroll-departments class="gold">Przeglądaj ofertę</button></div></div>
 <div class="sectionhead"><h2>Wybierz dział</h2><span class="muted">Waluta: Dododolce (DD)</span></div>
 <div id="homeCategories" class="grid"></div>
-<div class="sectionhead"><h2>Najnowsza oferta</h2><button class="ghost tiny" data-page="catalog">Zobacz wszystko</button></div><div class="grid" id="featured"></div>
+<div class="sectionhead"><h2>Najnowsza oferta</h2><button class="ghost tiny" data-scroll-departments>Wybierz dział</button></div><div class="grid" id="featured"></div>
 </section>
 <section id="catalog" class="page" hidden>
-<div class="sectionhead"><div><div class="eyebrow">Market</div><h2>Oferta plemienia</h2></div><input class="search" id="search" type="search" placeholder="Szukaj dinozaura lub przedmiotu…" aria-label="Szukaj produktów"></div>
+<div class="catalog-path"><button class="ghost tiny" data-scroll-departments>← Wybierz inny dział</button><span>Oferta / <span id="catalogPath">Dinozaury</span></span></div><div class="sectionhead"><h2 id="catalogTitle">Dinozaury</h2><input class="search" id="search" type="search" placeholder="Szukaj dinozaura…" aria-label="Szukaj produktów"></div>
 <div id="filters" class="filters"></div><div id="catalogCount" class="muted"></div><div id="products" class="grid" style="margin-top:15px"></div>
 </section>
 <section id="contact" class="page" hidden><div class="sectionhead"><h2>Kontakt</h2></div><div class="panel contactbox sectioncopy"><p>Po złożeniu zamówienia sprzedawca je przyjmie i ustali odbiór w grze. Podaj swoją nazwę gracza i kontakt Discord w formularzu zamówienia.</p><p class="muted">Dane kontaktowe plemienia można uzupełnić po uruchomieniu sklepu.</p></div></section>
@@ -137,7 +160,7 @@ const statNames={health:'HP',weight:'Waga',stamina:'Stamina',melee_damage:'DMG',
 const stages={adult:'Dorosły',egg:'Wyklucie przy odbiorze (imprint kupującego)'};
 const genders={male:'Samiec',female:'Samica'};
 const statuses={pending:'Oczekujące',accepted:'Przyjęte',in_progress:'W realizacji',ready:'Gotowe do odbioru',completed:'Zrealizowane',cancelled:'Anulowane'};
-const state={db:null,session:null,role:'buyer',products:[],variants:[],prices:[],categories:[],links:[],filter:'all',page:'home',sellerTab:'products',cart:[],config:null,editingProduct:null,editingVariant:null,loaded:false,busy:false};
+const state={db:null,session:null,role:'buyer',products:[],variants:[],prices:[],categories:[],links:[],filter:'type:dino',page:'home',sellerTab:'products',cart:[],config:null,editingProduct:null,editingVariant:null,loaded:false,busy:false};
 // Lokalny szkic formularza sprzedawcy (oddzielnie dla konta).
 let draftOwner=null;
 let drafts={forms:{},selection:{product:null,variants:{}}};
@@ -227,50 +250,120 @@ function lineInfo(line){
  return {name:p.name,desc,valid,price,reason:reason||(valid?'':'Konfiguracja niedostępna'),v,p};
 }
 function updateCartHeader(){let total=state.cart.reduce((sum,l)=>sum+(state.loaded?lineInfo(l).price:Number(l.expected_unit_price_dd)||0)*l.quantity,0);$('cartNav').textContent='Koszyk ('+state.cart.reduce((s,l)=>s+l.quantity,0)+') • '+dd(total)}
-function setPage(page){if(page==='seller'&&!isSeller()){openAuth();return}if(page==='orders'&&!state.session){openAuth();return}if(!$(page))return;state.page=page;document.querySelectorAll('.page').forEach(el=>el.hidden=el.id!==page);document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('current',b.dataset.page===page));if(page==='catalog')renderCatalog();if(page==='cart')renderCart();if(page==='orders')loadOrders(false);if(page==='seller')renderSeller();window.scrollTo({top:0,behavior:'instant'})}
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b){if(b.dataset.page==='catalog'&&b.dataset.filter){state.filter=b.dataset.filter;$('search').value=''}setPage(b.dataset.page)}const close=e.target.closest('[data-close]');if(close)$(close.dataset.close).close()});
+let offerPinned=false;
+function setOfferOpen(open){const box=$('offerLinks'),toggle=$('offerToggle');if(!open)offerPinned=false;box.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
+function renderOfferMenu(){
+ $('offerLinks').innerHTML=Object.entries(typeNames).map(([k,n])=>{const style=categoryStyle(n);return '<button type="button" style="--cat-color:'+style.color+'" data-page="catalog" data-filter="type:'+k+'" data-menu-dept="'+k+'"><span class="cat-icon" aria-hidden="true">'+esc(style.icon)+'</span>'+esc(n)+'</button>'}).join('');
+ syncNavigation();
+}
+function syncNavigation(){
+ document.querySelectorAll('.nav > button[data-page]').forEach(b=>b.classList.toggle('current',b.dataset.page===state.page));
+ $('offerToggle').classList.toggle('current',state.page==='catalog');
+ document.querySelectorAll('[data-menu-dept]').forEach(b=>{const current=state.page==='catalog'&&b.dataset.menuDept===departmentFor(state.filter);b.classList.toggle('current',current);if(current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+}
+function setPage(page){
+ if(page==='seller'&&!isSeller()){openAuth();return}if(page==='orders'&&!state.session){openAuth();return}if(!$(page))return;
+ state.page=page;document.querySelectorAll('.page').forEach(el=>el.hidden=el.id!==page);setOfferOpen(false);
+ if(page==='catalog')renderCatalog();else syncNavigation();
+ if(page==='cart')renderCart();if(page==='orders')loadOrders(false);if(page==='seller')renderSeller();window.scrollTo({top:0,behavior:'instant'})
+}
+function openDepartment(dept){if(!Object.prototype.hasOwnProperty.call(typeNames,dept))return;state.filter='type:'+dept;$('search').value='';setPage('catalog');$('filters').querySelector('button')?.focus({preventScroll:true})}
+function showDepartments(){setPage('home');$('homeCategories').scrollIntoView({block:'start',behavior:'smooth'});$('homeCategories').querySelector('button')?.focus({preventScroll:true})}
+$('offerMenu').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')setOfferOpen(true)});
+$('offerMenu').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!offerPinned)setOfferOpen(false)});
+$('offerMenu').addEventListener('focusout',e=>{if(!$('offerMenu').contains(e.relatedTarget))setOfferOpen(false)});
+$('offerToggle').addEventListener('click',()=>{if(!$('offerLinks').hidden&&offerPinned)setOfferOpen(false);else{setOfferOpen(true);offerPinned=true}});
+$('offerMenu').addEventListener('keydown',e=>{
+ const buttons=[...$('offerLinks').querySelectorAll('button')];if(e.key==='Escape'){e.preventDefault();setOfferOpen(false);$('offerToggle').focus();return}
+ if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;e.preventDefault();setOfferOpen(true);offerPinned=true;
+ const current=buttons.indexOf(document.activeElement);
+ const i=e.key==='Home'?0:e.key==='End'?buttons.length-1:e.key==='ArrowDown'?(current+1)%buttons.length:(current<0?buttons.length-1:(current+buttons.length-1)%buttons.length);
+ buttons[i]?.focus();
+});
+document.addEventListener('click',e=>{
+ if(!$('offerMenu').contains(e.target))setOfferOpen(false);
+ const scroll=e.target.closest('[data-scroll-departments]');if(scroll){showDepartments();return}
+ const b=e.target.closest('button[data-page]');
+ if(b){if(b.dataset.page==='catalog'&&b.dataset.filter?.startsWith('type:'))openDepartment(b.dataset.filter.slice(5));else setPage(b.dataset.page)}
+ const close=e.target.closest('[data-close]');if(close)$(close.dataset.close).close()
+});
+// Directional focus for browsers which expose a controller or keyboard as arrows.
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)||document.querySelector('dialog[open]'))return;
+ const el=document.activeElement;if(!el?.matches('button,a[href]')||el.closest('#offerMenu'))return;
+ const rect=el.getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+rect.height/2,dx=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0,dy=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;
+ const candidates=[...document.querySelectorAll('header button:not(:disabled),main .page:not([hidden]) button:not(:disabled),main .page:not([hidden]) a[href]')].filter(b=>b!==el&&b.getClientRects().length&&!b.closest('[hidden]'));
+ let best=null,score=Infinity;for(const b of candidates){const r=b.getBoundingClientRect(),xx=r.left+r.width/2-x,yy=r.top+r.height/2-y,forward=dx*xx+dy*yy,side=Math.abs(dy*xx-dx*yy);if(forward<=2)continue;const n=forward+side*2.5;if(n<score){score=n;best=b}}
+ if(best){e.preventDefault();best.focus()}
+});
+const fixedDepartments={
+ dino:['Z mutacjami','Bitewne','Użytkowe','Latające','Wodne','Kompani'],
+ blueprint:['Blueprinty siodeł','Blueprinty broni','Blueprinty zbroi','Blueprinty narzędzi'],
+ item:['Siodła','Broń','Zbroje','Narzędzia'],
+ crafting:[],other:[]
+};
+function categoryRoot(dept){return state.categories.find(c=>c.name===typeNames[dept]&&!c.parent_id)}
+function departmentCategories(dept){
+ const root=categoryRoot(dept),defaults=fixedDepartments[dept]||[];
+ const actual=state.categories.filter(c=>root&&c.parent_id===root.id&&!hiddenCategory(c.name)&&c.name!=='Wkrótce').map(c=>renameCategory(c.name));
+ return [...new Set([...(dept==='dino'||actual.length===0?defaults:[]),...actual])];
+}
 function departmentFor(filter){
  if(filter==='all')return 'all';
- if(filter.startsWith('type:')||filter.startsWith('new:')||filter.startsWith('upcoming:'))return filter.split(':')[1]||'all';
- const c=state.categories.find(c=>c.id===filter.slice(4)),root=state.categories.find(r=>r.id===c?.parent_id);
- return Object.keys(typeNames).find(k=>typeNames[k]===root?.name)||'all';
+ if(/^(type|new|upcoming|facet):/.test(filter)){const dept=filter.split(':')[1];return Object.prototype.hasOwnProperty.call(typeNames,dept)?dept:'all'}
+ let c=state.categories.find(c=>c.id===filter.slice(4));const seen=new Set();
+ while(c?.parent_id&&!seen.has(c.id)){seen.add(c.id);c=state.categories.find(r=>r.id===c.parent_id)}
+ return Object.keys(typeNames).find(k=>typeNames[k]===c?.name)||'all';
+}
+function categoryTreeMatches(p,ids){
+ const idSet=new Set(ids);let added=true;while(added){added=false;for(const c of state.categories)if(idSet.has(c.parent_id)&&!idSet.has(c.id)){idSet.add(c.id);added=true}}
+ return state.links.some(l=>l.product_id===p.id&&idSet.has(l.category_id));
 }
 function categoryMatches(p,filter){
  const dept=departmentFor(filter);
- if(filter.startsWith('upcoming:'))return isUpcoming(p)&&(dept==='all'||p.product_type===dept);
+ if(dept!=='all'&&p.product_type!==dept)return false;
+ if(filter.startsWith('upcoming:'))return isUpcoming(p);
  if(isUpcoming(p))return false;
  if(filter==='all')return true;
- if(filter.startsWith('new:'))return newProduct(p)&&(dept==='all'||p.product_type===dept);
- if(filter.startsWith('type:'))return p.product_type===dept;
- const id=filter.slice(4),sub=state.categories.filter(c=>c.parent_id===id).map(c=>c.id);
- return state.links.some(l=>l.product_id===p.id&&(l.category_id===id||sub.includes(l.category_id)));
+ if(filter.startsWith('new:'))return newProduct(p);
+ if(filter.startsWith('type:'))return true;
+ if(filter.startsWith('facet:')){
+  const name=filter.split(':').slice(2).join(':'),root=categoryRoot(dept);
+  const ids=state.categories.filter(c=>root&&c.parent_id===root.id&&renameCategory(c.name)===name&&!hiddenCategory(c.name)).map(c=>c.id);
+  return categoryTreeMatches(p,ids);
+ }
+ if(filter.startsWith('cat:'))return categoryTreeMatches(p,[filter.slice(4)]);
+ return false;
 }
 function categoryButton(key,name,selected){const style=categoryStyle(name);return '<button class="filter color-filter '+(selected?'selected':'')+'" style="--cat-color:'+style.color+'" data-filter-select="'+esc(key)+'" aria-pressed="'+selected+'"><span class="cat-icon" aria-hidden="true">'+esc(style.icon)+'</span>'+esc(renameCategory(name))+'</button>'}
 
 function fromPrice(p){const v=variantsFor(p.id);const numbers=p.product_type==='dino'?v.flatMap(x=>pricesFor(x.id).map(a=>Number(a.price_dd))):v.map(x=>Number(x.price_dd));return numbers.length?Math.min(...numbers):null;}
 function card(p){
  const upcoming=isUpcoming(p),amount=fromPrice(p),img=safeImage(p.image_url);
- return '<article class="product">'+(img?'<img loading="lazy" src="'+img+'" alt="'+esc(p.name)+'">':'<div class="image-empty">'+esc(typeIcons[p.product_type]||'✦')+'</div>')+'<div class="product-body"><span class="tag '+(upcoming?'upcoming-tag':'')+'">'+esc(upcoming?'Wkrótce':typeNames[p.product_type])+'</span><h3>'+esc(p.name)+'</h3><p class="desc">'+esc(p.description||'')+'</p><div class="bottom">'+(upcoming?'<span class="upcoming-price">Zapowiedź</span><button class="tiny" disabled>Wkrótce</button>':'<span class="price">'+(amount===null?'Brak ceny':'od '+dd(amount))+'</span><button class="tiny" data-product="'+esc(p.id)+'">Wybierz</button>')+'</div></div></article>'
+ const levels=p.product_type==='dino'?[...new Set(variantsFor(p.id).map(v=>v.base_level).filter(n=>Number.isFinite(n)&&n>0))].sort((a,b)=>a-b):[];
+ const levelText=levels.length?'Poziom bazowy: '+(levels.length===1?levels[0]:levels[0]+'–'+levels[levels.length-1]):'';
+ return '<article class="product">'+(img?'<img loading="lazy" src="'+img+'" alt="'+esc(p.name)+'">':'<div class="image-empty">'+esc(typeIcons[p.product_type]||'✦')+'</div>')+'<div class="product-body"><span class="tag '+(upcoming?'upcoming-tag':'')+'">'+esc(upcoming?'Wkrótce':typeNames[p.product_type])+'</span><h3>'+esc(p.name)+'</h3>'+(levelText?'<div class="base-level">'+esc(levelText)+'</div>':'')+'<p class="desc">'+esc(p.description||'')+'</p><div class="bottom">'+(upcoming?'<span class="upcoming-price">Zapowiedź</span><button class="tiny" disabled>Wkrótce</button>':'<span class="price">'+(amount===null?'Brak ceny':'od '+dd(amount))+'</span><button class="tiny" data-product="'+esc(p.id)+'">Wybierz</button>')+'</div></div></article>'
 }
 function renderHome(){
  $('homeCategories').innerHTML=Object.entries(typeNames).map(([k,n])=>{const sty=categoryStyle(n);return '<button class="category-card" style="--cat-color:'+sty.color+'" data-page="catalog" data-filter="type:'+k+'"><span class="type-icon" aria-hidden="true">'+esc(sty.icon)+'</span><span>'+esc(n)+' →</span></button>'}).join('');
  const featured=activeProducts().filter(p=>!isUpcoming(p)).slice(0,4);$('featured').innerHTML=featured.length?featured.map(card).join(''):'<div class="empty full">Pierwsze oferty pojawią się po dodaniu produktów przez sprzedawców.</div>'
 }
 function renderCatalog(){
- const search=$('search').value.toLocaleLowerCase('pl').trim(),dept=departmentFor(state.filter);
+ let dept=departmentFor(state.filter);
+ if(dept==='all'){dept='dino';state.filter='type:dino'}
+ const name=typeNames[dept],search=$('search').value.toLocaleLowerCase('pl').trim();
+ $('catalogTitle').textContent=name;$('catalogPath').textContent=name;
+ $('search').placeholder=({dino:'Szukaj dinozaura…',blueprint:'Szukaj blueprintu…',item:'Szukaj przedmiotu…',crafting:'Szukaj produktu na zamówienie…',other:'Szukaj produktu…'})[dept];
+ const filters=[['type:'+dept,'Wszystkie'],['new:'+dept,'Nowo dodane'],...departmentCategories(dept).map(n=>['facet:'+dept+':'+n,n]),['upcoming:'+dept,'Wkrótce']];
  const items=activeProducts().filter(p=>categoryMatches(p,state.filter)&&(p.name+' '+(p.description||'')).toLocaleLowerCase('pl').includes(search));
- const main=[['all','Wszystkie'],...Object.entries(typeNames).map(([k,n])=>['type:'+k,n])];
- const root=state.categories.find(c=>c.name===typeNames[dept==='all'?'dino':dept]&&!c.parent_id);
- const order=['Z mutacjami','Bitewne','Użytkowe','Latające','Wodne','Kompani'];
- const rank=c=>{const i=order.indexOf(renameCategory(c.name));return i===-1?100:i};
- const sub=state.categories.filter(c=>root&&c.parent_id===root.id&&!hiddenCategory(c.name)&&c.name!=='Wkrótce').sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name,'pl'));
- const filters=[['new:'+dept,'Nowo dodane'],...sub.map(c=>['cat:'+c.id,c.name]),['upcoming:'+dept,'Wkrótce']];
- const selectedMain=dept==='all'?'all':'type:'+dept;
- $('filters').innerHTML='<div class="department-filters" aria-label="Działy sklepu">'+main.map(([k,n])=>categoryButton(k,n,k===selectedMain)).join('')+'</div><div class="category-filters" aria-label="Kategorie oferty">'+filters.map(([k,n])=>categoryButton(k,n,k===state.filter)).join('')+'</div>';
- $('catalogCount').textContent=items.length+' produktów';$('products').innerHTML=items.length?items.map(card).join(''):'<div class="empty full">'+(state.filter.startsWith('upcoming:')?'Nie ma jeszcze zapowiedzi.':'Brak produktów w tej kategorii.')+'</div>'
+ $('filters').innerHTML='<div class="category-filters" aria-label="Kategorie: '+esc(name)+'">'+filters.map(([k,n])=>categoryButton(k,n,k===state.filter)).join('')+'</div>';
+ const count=items.length;
+ $('catalogCount').textContent=count+' '+(count===1?'produkt':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'produkty':'produktów');
+ $('products').innerHTML=items.length?items.map(card).join(''):'<div class="empty full">'+(state.filter.startsWith('upcoming:')?'Nie ma jeszcze zapowiedzi.':'Brak produktów w tej kategorii.')+'</div>';
+ syncNavigation();
 }
 $('search').addEventListener('input',renderCatalog);
-document.addEventListener('click',e=>{const f=e.target.closest('[data-filter-select]');if(f){state.filter=f.dataset.filterSelect;renderCatalog()}const p=e.target.closest('[data-product]');if(p)openProduct(p.dataset.product)});
+document.addEventListener('click',e=>{const f=e.target.closest('[data-filter-select]');if(f){state.filter=f.dataset.filterSelect;renderCatalog();[...$('filters').querySelectorAll('[data-filter-select]')].find(b=>b.dataset.filterSelect===state.filter)?.focus()}const p=e.target.closest('[data-product]');if(p)openProduct(p.dataset.product)});
 async function loadData(){
  if(!state.db)return;const db=state.db;
  const results=await Promise.all([db.from('products').select('*').order('created_at',{ascending:false}),db.from('product_variants').select('*'),db.from('dino_prices').select('*'),db.from('categories').select('*').order('name'),db.from('product_categories').select('*')]);
@@ -429,7 +522,7 @@ async function saveVariant(e){e.preventDefault();if(!isSeller())return;const dra
 async function loadRoles(){if(state.role!=='admin')return;$('roleList').textContent='Wczytywanie…';try{const rows=unpack(await state.db.from('user_roles').select('*').order('created_at'));$('roleList').innerHTML=rows.map(r=>'<div class="line"><div style="overflow-wrap:anywhere"><strong>'+esc(r.user_id)+'</strong><div class="muted">'+esc(r.role)+'</div></div>'+(r.user_id===state.session.user.id?'<span class="role">Twoje konto</span>':'<select style="max-width:145px" data-role-select="'+esc(r.user_id)+'">'+['buyer','seller','admin'].map(t=>option(t,({buyer:'Kupujący',seller:'Sprzedawca',admin:'Administrator'})[t],t===r.role)).join('')+'</select><button class="tiny" data-role-save="'+esc(r.user_id)+'">Zapisz</button>')+'</div>').join('')}catch(e){fail(e)}}
 $('roleList').addEventListener('click',async e=>{const b=e.target.closest('[data-role-save]');if(!b||state.role!=='admin')return;const id=b.dataset.roleSave,role=$('roleList').querySelector('[data-role-select="'+id+'"]').value;if(role==='admin'&&!confirm('Nadać pełne uprawnienia administratora?'))return;b.disabled=true;try{unpack(await state.db.from('user_roles').update({role}).eq('user_id',id).select('user_id').single());showToast('Zapisano uprawnienia.');await loadRoles()}catch(err){fail(err)}finally{b.disabled=false}});
 async function init(){
- loadCart();renderHome();updateCartHeader();
+ loadCart();renderOfferMenu();renderHome();renderCatalog();updateCartHeader();
  try{if(!window.FAM_CONFIG?.url||!window.FAM_CONFIG?.key||!window.supabase?.createClient)throw new Error('Sprawdź plik config.js i dostępność biblioteki Supabase.');
  state.db=window.supabase.createClient(window.FAM_CONFIG.url,window.FAM_CONFIG.key);
  state.db.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{syncAuth(session);if(event==='PASSWORD_RECOVERY'){authForm('recovery');if(!$('authDialog').open)$('authDialog').showModal()}},0)});
