@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fallen Angels Market | Relikty Mroku</title>
+
+<style>
+:root {
+    --gold: #c9a45c;
+    --red: #a51d2d;
+    --blue: #659bc9;
+    --dark: #090a0e;
+    --panel: #15161d;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--dark);
+    color: #eeeeee;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #101015;
+    border-bottom: 2px solid var(--red);
+    padding: 20px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.logo {
+    color: var(--gold);
+    font-family: Georgia, serif;
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.logo small {
+    display: block;
+    color: var(--blue);
+    font-size: 12px;
+    margin-top: 6px;
+    letter-spacing: 4px;
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+}
+
+nav a {
+    color: #dddddd;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: var(--gold);
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+}
+
+button, .button {
+    display: inline-block;
+    background: var(--red);
+    color: white;
+    padding: 12px 20px;
+    border: 1px solid #bc3445;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+button:hover, .button:hover {
+    background: #c1283b;
+}
+
+.secondary {
+    background: #171922;
+    border-color: #42566b;
+}
+
+.hero {
+    min-height: 460px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 20px;
+    background:
+        radial-gradient(ellipse at 50% 100%,
+        #461019, transparent 65%),
+        linear-gradient(120deg,
+        #08090d, #17141e, #08090d);
+    border-bottom: 1px solid #493328;
+}
+
+.hero h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(32px, 6vw, 65px);
+    color: var(--gold);
+    letter-spacing: 4px;
+    margin: 15px 0;
+}
+
+.hero h2 {
+    color: var(--blue);
+    font-size: 18px;
+    letter-spacing: 7px;
+}
+
+.hero p {
+    color: #bcbcc5;
+    max-width: 650px;
+    line-height: 1.8;
+    margin-bottom: 30px;
+}
+
+section {
+    padding: 55px 6%;
+}
+
+.section-title {
+    text-align: center;
+    font-family: Georgia, serif;
+    color: var(--gold);
+    font-size: 30px;
+    letter-spacing: 3px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #999ba6;
+    margin-bottom: 35px;
+}
+
+.categories {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(210px, 1fr));
+    gap: 20px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.category {
+    background: linear-gradient(
+        145deg, #1d1e27, #101116);
+    border: 1px solid #39343b;
+    border-radius: 8px;
+    padding: 30px 20px;
+    text-align: center;
+    transition: 0.25s;
+}
+
+.category:hover {
+    border-color: var(--gold);
+    transform: translateY(-4px);
+}
+
+.category .symbol {
+    font-size: 42px;
+}
+
+.category h3 {
+    color: var(--gold);
+}
+
+.category p {
+    color: #aaaab5;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.info {
+    max-width: 850px;
+    margin: auto;
+    text-align: center;
+    line-height: 1.8;
+    color: #bcbcc5;
+}
+
+footer {
+    background: #101015;
+    border-top: 1px solid #493328;
+    text-align: center;
+    padding: 30px;
+    color: #888894;
+    font-size: 13px;
+}
+
+.notice {
+    text-align: center;
+    color: var(--blue);
+    margin-top: 25px;
+    font-size: 14px;
+}
+
+@media (max-width: 700px) {
+    header {
+        justify-content: center;
+        text-align: center;
+    }
+
+    nav {
+        justify-content: center;
+    }
+
+    .hero {
+        min-height: 380px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        FALLEN ANGELS
+        <small>MARKET • RELIKTY MROKU</small>
+    </div>
+
+    <nav>
+        <a href="#home">Strona główna</a>
+        <a href="#oferta">Oferta</a>
+        <a href="#kontakt">Kontakt</a>
+        <a href="#onas">O nas</a>
+    </nav>
+
+    <div class="actions">
+        <button class="secondary"
+        onclick="alert('Logowanie w przygotowaniu')">
+            Zaloguj się
+        </button>
+
+        <button
+        onclick="alert('Koszyk w przygotowaniu')">
+            🛒 0 DD
+        </button>
+    </div>
+</header>
+
+<main>
+
+<section class="hero" id="home">
+    <h2>ARK: SURVIVAL ASCENDED</h2>
+
+    <h1>FALLEN ANGELS MARKET</h1>
+
+    <h2>RELIKTY MROKU</h2>
+
+    <p>
+        Odkryj świat niezwykłych stworzeń,
+        potężnego uzbrojenia i cennych blueprintów.
+        Przygotuj się na kolejne wyzwania
+        z Fallen Angels.
+    </p>
+
+    <a class="button" href="#oferta">
+        Przeglądaj ofertę
+    </a>
+</section>
+
+<section id="oferta">
+
+    <h2 class="section-title">NASZA OFERTA</h2>
+
+    <p class="subtitle">
+        Wybierz kategorię i odkryj nasze relikty.
+    </p>
+
+    <div class="categories">
+
+        <article class="category">
+            <div class="symbol">🦖</div>
+            <h3>Dinozaury</h3>
+            <p>
+                Stworzenia bojowe, latające,
+                użytkowe, wodne i mutowane.
+            </p>
+            <button onclick="comingSoon()">
+                Zobacz ofertę
+            </button>
+        </article>
+
+        <article class="category">
+            <div class="symbol">📜</div>
+            <h3>Blueprinty</h3>
+            <p>
+                Schematy siodeł, broni,
+                zbroi i narzędzi.
+            </p>
+            <button onclick="comingSoon()">
+                Zobacz ofertę
+            </button>
+        </article>
+
+        <article class="category">
+            <div class="symbol">⚔️</div>
+            <h3>Broń i narzędzia</h3>
+            <p>
+                Gotowe uzbrojenie
+                i wyposażenie użytkowe.
+            </p>
+            <button onclick="comingSoon()">
+                Zobacz ofertę
+            </button>
+        </article>
+
+        <article class="category">
+            <div class="symbol">🛡️</div>
+            <h3>Siodła i zbroje</h3>
+            <p>
+                Gotowe wyposażenie dla
+                graczy i ich stworzeń.
+            </p>
+            <button onclick="comingSoon()">
+                Zobacz ofertę
+            </button>
+        </article>
+
+        <article class="category">
+            <div class="symbol">🔨</div>
+            <h3>Na zamówienie</h3>
+            <p>
+                Przedmioty wykonywane
+                na indywidualne zamówienie.
+            </p>
+            <button onclick="comingSoon()">
+                Zobacz ofertę
+            </button>
+        </article>
+
+        <article class="category">
+            <div class="symbol">💎</div>
+            <h3>Pozostałe</h3>
+            <p>
+                Inne przedmioty,
+                zasoby i wyjątkowe oferty.
+            </p>
+            <button onclick="comingSoon()">
+                Zobacz ofertę
+            </button>
+        </article>
+
+    </div>
+
+    <p class="notice">
+        Waluta sklepu: Dododolce (DD)
+    </p>
+
+</section>
+
+<section id="onas">
+    <h2 class="section-title">O NAS</h2>
+    <div class="info">
+        Fallen Angels to plemię działające
+        w świecie ARK: Survival Ascended.
+        Relikty Mroku to miejsce, w którym
+        gracze będą mogli znaleźć stworzenia,
+        wyposażenie oraz wyjątkowe przedmioty.
+    </div>
+</section>
+
+<section id="kontakt">
+    <h2 class="section-title">KONTAKT</h2>
+    <div class="info">
+        Informacje kontaktowe oraz zasady
+        realizacji zamówień pojawią się wkrótce.
+    </div>
+</section>
+
+</main>
+
+<footer>
+    © 2026 Fallen Angels Market | Relikty Mroku
+    <br><br>
+    Nieoficjalny sklep społeczności
+    ARK: Survival Ascended.
+</footer>
+
+<script>
+function comingSoon() {
+    alert('Katalog produktów jest w przygotowaniu.');
+}
+</script>
+
+</body>
+</html>
