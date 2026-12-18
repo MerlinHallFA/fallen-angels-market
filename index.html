@@ -803,7 +803,7 @@ function card(p,upcomingView=false,filter=''){
  badges+='</div>';
  if(!upcoming&&pending.length)badges+=mutationCardLabels(p).map(label=>'<span class="mutation-upcoming-label">'+esc(label)+'</span>').join('');
  let bottom=upcoming||preview?'<span class="upcoming-price">Zapowiedź</span>'+(clickable?'<span class="muted preview-link">Zobacz szczegóły</span>':'<button class="tiny" disabled>Wkrótce</button>'):'<span class="price">'+(amount===null?'Brak ceny':'od '+dd(amount))+'</span>';
- if(!upcoming&&pending.length)bottom+=saleAvailabilityLabel(p);
+ if(!upcoming&&p.product_type==='dino')bottom+=saleAvailabilityLabel(p);
  return '<article class="product'+(upcoming?' product-upcoming':'')+(clickable?' product-interactive':'')+'" data-product-category="'+esc(productAccentName(p,filter))+'" style="--product-category-color:'+categoryStyle(productAccentName(p,filter)).color+'"><div class="product-media"><div class="product-picture">'+picture+'</div></div><div class="product-body">'+badges+'<h3>'+esc(p.name)+'</h3>'+(levelText?'<div class="base-level">'+esc(levelText)+'</div>':'')+'<p class="desc">'+esc(p.description||'')+'</p><div class="bottom">'+bottom+'</div></div>'+action+'</article>';
 }
 function renderHome(){
