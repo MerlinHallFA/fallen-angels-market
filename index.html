@@ -163,7 +163,7 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 
 /* Dostępność oddzielna dla poszczególnych poziomów mutacji. */
 .mutation-upcoming-label{display:block;color:#ffd9c2;background:#472a20;border:1px solid #ff8a4c;border-radius:6px;padding:4px 7px;font-size:12px;font-weight:700;line-height:1.35;align-self:flex-start}
-.base-available{font-size:11px;color:#a8daad;line-height:1.3}.product-body .bottom:has(.base-available){flex-wrap:wrap;gap:4px 9px}.preview-link{font-size:12px;color:#ffb98e}
+.base-available{font-size:11px;color:#a8daad;line-height:1.3}.base-available.available-mutations{flex:1 0 100%;min-width:0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}.available-mutations strong{color:#c1e9c5;font-weight:800}.product-body .bottom:has(.base-available){flex-wrap:wrap;gap:4px 9px}.preview-link{font-size:12px;color:#ffb98e}
 .mutation-preview-notice{margin:0;background:#36251e;border:1px solid #ff8a4c;color:#ffe0cc;border-radius:8px;padding:12px;line-height:1.5}
 .mutation-publish-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;padding:12px;background:#30231d;border:1px solid #ff8a4c;border-radius:8px;margin:0 0 12px}.mutation-publish-options .muted{grid-column:1/-1;color:#e8c3ad}.mutation-publish-options .check{margin:0;align-items:center;font-weight:700}
 @media(max-width:600px){.mutation-publish-options{grid-template-columns:1fr}}
@@ -723,7 +723,27 @@ function catalogPrice(p,preview=false){
  const variants=variantsFor(p.id);
  return minCatalogPrice(p.product_type==='dino'?variants.flatMap(v=>pricesFor(v.id).filter(r=>isUpcoming(p)||fullTierUpcoming(v,r.mutation_tier)||pendingMutationStats(v,r.mutation_tier).length>0&&r.mutated_stats_count>0&&r.mutated_stats_count<=(v.available_mutation_stats||[]).length).map(r=>r.price_dd)):variants.map(v=>v.price_dd));
 }
-function hasAvailableBase(p){return !isUpcoming(p)&&p.product_type==='dino'&&variantsFor(p.id).some(v=>pricesFor(v.id).some(r=>r.mutation_tier===0))}
+function hasAvailableBase(p){return !isUpcoming(p)&&p.product_type==='dino'&&variantsFor(p.id).some(v=>pricesFor(v.id).some(r=>r.mutation_tier===0&&minCatalogPrice([r.price_dd])!==null))}
+function availableMutationStatsByTier(p){
+ if(isUpcoming(p)||p.product_type!=='dino')return [];
+ const variants=variantsFor(p.id);
+ return [98,255].flatMap(tier=>{
+  const stats=new Set();
+  for(const v of variants){
+   if(!pricesFor(v.id).some(r=>r.mutation_tier===tier&&priceRowCanSell(v,r)&&minCatalogPrice([r.price_dd])!==null))continue;
+   const pending=new Set(pendingMutationStats(v,tier));
+   for(const key of v.available_mutation_stats||[])if(!pending.has(key)&&Object.hasOwn(statNames,key))stats.add(key);
+  }
+  const names=dinoStatMeta.filter(([key])=>stats.has(key)).map(([key])=>statNames[key]);
+  return names.length?[{tier,names}]:[];
+ });
+}
+function saleAvailabilityLabel(p){
+ const base=hasAvailableBase(p),mutations=availableMutationStatsByTier(p);
+ if(!mutations.length)return base?'<span class="base-available">Bez mutacji w sprzedaży</span>':'';
+ const details=[...(base?['bez mutacji']:[]),...mutations.map(({tier,names})=>'+'+tier+': '+names.join(', '))];
+ return '<span class="base-available available-mutations"><strong>W sprzedaży:</strong> '+esc(details.join(' · '))+'</span>';
+}
 
 function productAccentName(p,filter=''){
  const dept=p.product_type, typeName=typeNames[dept]||'Pozostałe';
@@ -774,7 +794,7 @@ function card(p,upcomingView=false,filter=''){
  badges+='</div>';
  if(!upcoming&&pending.length)badges+=mutationCardLabels(p).map(label=>'<span class="mutation-upcoming-label">'+esc(label)+'</span>').join('');
  let bottom=upcoming||preview?'<span class="upcoming-price">Zapowiedź</span>'+(clickable?'<span class="muted preview-link">Zobacz szczegóły</span>':'<button class="tiny" disabled>Wkrótce</button>'):'<span class="price">'+(amount===null?'Brak ceny':'od '+dd(amount))+'</span>';
- if(!upcoming&&pending.length&&hasAvailableBase(p))bottom+='<span class="base-available">Bez mutacji w sprzedaży</span>';
+ if(!upcoming&&pending.length)bottom+=saleAvailabilityLabel(p);
  return '<article class="product'+(upcoming?' product-upcoming':'')+(clickable?' product-interactive':'')+'" data-product-category="'+esc(productAccentName(p,filter))+'" style="--product-category-color:'+categoryStyle(productAccentName(p,filter)).color+'"><div class="product-media"><div class="product-picture">'+picture+'</div></div><div class="product-body">'+badges+'<h3>'+esc(p.name)+'</h3>'+(levelText?'<div class="base-level">'+esc(levelText)+'</div>':'')+'<p class="desc">'+esc(p.description||'')+'</p><div class="bottom">'+bottom+'</div></div>'+action+'</article>';
 }
 function renderHome(){
