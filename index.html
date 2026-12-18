@@ -87,8 +87,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #f4cb83!important;outline
 .color-filter.selected{font-weight:800;border-color:var(--cat-color);background:color-mix(in srgb,var(--cat-color) 20%,#171e28);box-shadow:inset 0 -3px 0 var(--cat-color)}
 .category-card{border-top:3px solid var(--cat-color,#e4bb75)}
 .category-card .type-icon{color:var(--cat-color,#e4bb75);font-size:30px}
-.product .upcoming-tag{color:#d5b5fa;border-color:#8055a8;background:#2d203b}
-.product .upcoming-price{color:#c4a4ee;font-size:14px}
+.product .upcoming-tag{color:#ffd1b6;border-color:#ff8a4c;background:#472a20}
+.product .upcoming-price{color:#ffac7b;font-size:14px}
 @media(max-width:640px){.color-filter{padding:9px 11px;min-height:44px;font-size:13px}.color-filter .cat-icon{font-size:18px}}
 
  /* Oprawa Fallen Angels: stal, lodowy błękit i żar. Kolory działów pozostają bez zmian. */
@@ -162,10 +162,10 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 
 
 /* Dostępność oddzielna dla poszczególnych poziomów mutacji. */
-.mutation-upcoming-label{display:block;color:#d4b8ff;background:#31233d;border:1px solid #6f4a8f;border-radius:6px;padding:4px 7px;font-size:12px;font-weight:700;line-height:1.35;align-self:flex-start}
-.base-available{font-size:11px;color:#a8daad;line-height:1.3}.product-body .bottom:has(.base-available){flex-wrap:wrap;gap:4px 9px}.preview-link{font-size:12px;color:#d5b5fa}
-.mutation-preview-notice{margin:0;background:#2c213a;border:1px solid #8055a8;color:#e5d0ff;border-radius:8px;padding:12px;line-height:1.5}
-.mutation-publish-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;padding:12px;background:#231d30;border:1px solid #70528c;border-radius:8px;margin:0 0 12px}.mutation-publish-options .muted{grid-column:1/-1;color:#d0bddf}.mutation-publish-options .check{margin:0;align-items:center;font-weight:700}
+.mutation-upcoming-label{display:block;color:#ffd9c2;background:#472a20;border:1px solid #ff8a4c;border-radius:6px;padding:4px 7px;font-size:12px;font-weight:700;line-height:1.35;align-self:flex-start}
+.base-available{font-size:11px;color:#a8daad;line-height:1.3}.product-body .bottom:has(.base-available){flex-wrap:wrap;gap:4px 9px}.preview-link{font-size:12px;color:#ffb98e}
+.mutation-preview-notice{margin:0;background:#36251e;border:1px solid #ff8a4c;color:#ffe0cc;border-radius:8px;padding:12px;line-height:1.5}
+.mutation-publish-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;padding:12px;background:#30231d;border:1px solid #ff8a4c;border-radius:8px;margin:0 0 12px}.mutation-publish-options .muted{grid-column:1/-1;color:#e8c3ad}.mutation-publish-options .check{margin:0;align-items:center;font-weight:700}
 @media(max-width:600px){.mutation-publish-options{grid-template-columns:1fr}}
 
 /* Tematyczne ilustracje kategorii – widoczne wyłącznie po najechaniu myszą. */
@@ -231,6 +231,11 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
  box-shadow:0 0 0 1px var(--product-category-color),0 6px 25px #0008,0 0 16px color-mix(in srgb,var(--product-category-color) 50%,transparent)
 }
 @media (prefers-reduced-motion:reduce){.color-filter{transition:none!important}}
+
+
+ /* Główna kategoria użytkowa dinozaura, niezależna od wybranego aktualnie filtra. */
+ .product-tag-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+ .product .main-category-tag{color:var(--primary-category-color);border-color:var(--primary-category-color);background:color-mix(in srgb,var(--primary-category-color) 12%,var(--panel));font-weight:750;max-width:100%;overflow-wrap:anywhere}
 
 </style>
 </head>
@@ -565,9 +570,17 @@ function productAccentName(p,filter=''){
  if(filter.startsWith('cat:')&&categoryMatches(p,filter)){
   const category=state.categories.find(c=>c.id===filter.slice(4));if(category)return renameCategory(category.name);
  }
+ return primaryProductCategory(p);
+}
+function primaryProductCategory(p){
+ const dept=p.product_type,typeName=typeNames[dept]||'Pozostałe',root=categoryRoot(dept);
+ if(!root)return typeName;
  const names=departmentCategories(dept);
  const ordered=[...names.filter(name=>name!=='Z mutacjami'),...names.filter(name=>name==='Z mutacjami')];
- return ordered.find(name=>categoryMatches(p,'facet:'+dept+':'+name))||typeName;
+ return ordered.find(name=>{
+  const ids=state.categories.filter(c=>c.parent_id===root.id&&!hiddenCategory(c.name)&&renameCategory(c.name)===name).map(c=>c.id);
+  return categoryTreeMatches(p,ids);
+ })||typeName;
 }
 function card(p,upcomingView=false,filter=''){
  const upcoming=isUpcoming(p),pending=productUpcomingTiers(p),amount=fromPrice(p),img=safeImage(p.image_url);
@@ -577,6 +590,10 @@ function card(p,upcomingView=false,filter=''){
  const picture=img?'<img loading="lazy" src="'+img+'" alt="'+esc(p.name)+'">':'<div class="image-empty" aria-hidden="true">'+esc(typeIcons[p.product_type]||'✦')+'</div>';
  const action=clickable?'<button type="button" class="product-hit" data-product="'+esc(p.id)+'"'+(preview?' data-product-preview="true"':'')+' aria-label="'+(preview?'Podgląd: ':'Otwórz konfigurację: ')+esc(p.name)+'"></button>':'';
  let badges='<span class="tag '+(upcoming||preview?'upcoming-tag':'')+'">'+esc(upcoming?'Wkrótce':preview?'Mutacje wkrótce':typeNames[p.product_type])+'</span>';
+ const primary=primaryProductCategory(p);
+ if(p.product_type==='dino'&&primary!==typeNames.dino){
+  badges='<div class="product-tag-row">'+badges+'<span class="tag main-category-tag" style="--primary-category-color:'+categoryStyle(primary).color+'">'+esc(primary)+'</span></div>';
+ }
  if(!upcoming&&pending.length)badges+='<span class="mutation-upcoming-label">'+esc('Mutacje '+pending.join(' i '))+' — wkrótce</span>';
  let bottom=upcoming||preview?'<span class="upcoming-price">Zapowiedź</span>'+(clickable?'<span class="muted preview-link">Zobacz szczegóły</span>':'<button class="tiny" disabled>Wkrótce</button>'):'<span class="price">'+(amount===null?'Brak ceny':'od '+dd(amount))+'</span>';
  if(!upcoming&&pending.length&&hasAvailableBase(p))bottom+='<span class="base-available">Bez mutacji w sprzedaży</span>';
