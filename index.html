@@ -282,26 +282,22 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 @media(prefers-reduced-motion:reduce){.dino-stat,.product .product-category-tag{transition:none!important}}
 
 /* Stalowo-ognisty panel wyszukiwania Fallen Angels. */
-.catalog-tools{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,.82fr);align-items:start;gap:14px;padding:14px 16px;background:linear-gradient(115deg,#182731,#101b25);border:1px solid #405667;border-radius:12px;box-shadow:0 6px 24px #0002;margin-bottom:16px}
+.catalog-tools{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.12fr) minmax(0,.94fr);align-items:start;gap:14px;padding:14px 16px;background:linear-gradient(115deg,#182731,#101b25);border:1px solid #405667;border-radius:12px;box-shadow:0 6px 24px #0002;margin-bottom:16px}
 .catalog-tools>div{min-width:0}
-.catalog-tools label{font-size:12px;color:#c0d0dc;margin-bottom:7px;letter-spacing:.025em;font-weight:750}
+.catalog-tools label,.catalog-budget-label{font-size:12px;color:#c0d0dc;margin-bottom:7px;letter-spacing:.025em;font-weight:750}
 .catalog-search-field{position:relative;display:flex;align-items:center}
 .catalog-magnifier{position:absolute;left:15px;top:50%;width:13px;height:13px;border:2px solid #8bcde9;border-radius:50%;transform:translateY(-65%);pointer-events:none}
 .catalog-magnifier:after{content:"";position:absolute;bottom:-5px;right:-4px;width:7px;height:2px;border-radius:2px;background:#8bcde9;transform:rotate(45deg)}
 #catalog .catalog-search-field .search{width:100%;max-width:none;min-width:0;flex:1;padding:12px 12px 12px 39px;min-height:45px;border-color:#435f70;background:#0d1822;border-radius:8px}
 .catalog-tools select{height:45px;padding:0 12px;font-weight:650;background:#0d1822;border-color:#435f70}
-.catalog-budget-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.catalog-budget-heading label{margin-bottom:4px}
-#catalogPriceValue{color:#ffc996;font-weight:850;font-size:13px;white-space:nowrap;line-height:1.35}
-#catalogPriceLimit{display:block;width:100%;height:26px;margin:3px 0 0;padding:0;border:0;border-radius:0;appearance:none;background:transparent;cursor:pointer;accent-color:#ff9b60;--range-fill:100%}
-#catalogPriceLimit::-webkit-slider-runnable-track{height:6px;border-radius:8px;background:linear-gradient(90deg,#ed9b59 0%,#ed9b59 var(--range-fill),#3b4e5e var(--range-fill),#3b4e5e 100%)}
-#catalogPriceLimit::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border-radius:50%;background:#ffbb83;border:2px solid #ffe2c9;margin-top:-6.5px;box-shadow:0 0 9px #f28a4b99}
-#catalogPriceLimit::-moz-range-track{height:6px;border-radius:8px;background:#3b4e5e}
-#catalogPriceLimit::-moz-range-progress{height:6px;border-radius:8px;background:#ed9b59}
-#catalogPriceLimit::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#ffbb83;border:2px solid #ffe2c9;box-shadow:0 0 9px #f28a4b99}
-#catalogPriceLimit:disabled{opacity:.42;cursor:default}
-#catalogPriceLimit:focus-visible{outline:2px solid #8bcde9;outline-offset:3px;border-radius:6px}
-.catalog-budget-scale{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#9eb0bd;line-height:1;margin-top:1px}
+.catalog-budget-label{display:block}
+.catalog-price-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.catalog-price-range .catalog-price-field{min-width:0;display:flex;align-items:center;gap:7px;height:45px;padding:0 10px;margin:0;color:#a8becd;background:#0d1822;border:1px solid #435f70;border-radius:8px;font-size:12px;font-weight:750;cursor:text}
+.catalog-price-field:focus-within{border-color:#ffbb83;box-shadow:0 0 0 1px #ffbb83}
+.catalog-price-field:has(input[aria-invalid="true"]){border-color:#ed8790}
+.catalog-price-field input{min-width:0;width:100%;flex:1;padding:0;border:0!important;border-radius:0;background:transparent!important;height:100%;color:#eaf2f8;font-size:15px;font-weight:700;appearance:textfield;outline:0!important;box-shadow:none!important;text-align:right;font-variant-numeric:tabular-nums}
+.catalog-price-field input::-webkit-outer-spin-button,.catalog-price-field input::-webkit-inner-spin-button{appearance:none;margin:0}
+.catalog-price-error{display:block;color:#ffb1b1;font-size:11px;line-height:1.35;margin-top:6px}
 @media(max-width:850px){.catalog-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-search-control{grid-column:1/-1}}
 @media(max-width:500px){.catalog-tools{grid-template-columns:1fr;padding:12px;gap:11px}.catalog-search-control{grid-column:auto}.catalog-tools label{margin-bottom:5px}}
 
@@ -324,8 +320,8 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 <section id="catalog" class="page" hidden>
 <div class="catalog-path"><button class="ghost tiny" data-scroll-departments>← Wybierz inny relikt</button><span>Oferta / <span id="catalogPath">Dinozaury</span></span></div><div class="sectionhead"><h2 id="catalogTitle">Dinozaury</h2></div>
 <div class="catalog-tools" role="group" aria-label="Wyszukiwanie i sortowanie oferty">
- <div class="catalog-search-control"><label for="search">Szukaj w katalogu</label><div class="catalog-search-field"><span class="catalog-magnifier" aria-hidden="true"></span><input class="search" id="search" type="search" placeholder="Nazwa, kategoria lub DLC…" autocomplete="off"></div></div>
- <div class="catalog-budget-control"><div class="catalog-budget-heading"><label for="catalogPriceLimit" id="catalogPriceLabel">Cena maksymalna</label><output id="catalogPriceValue" for="catalogPriceLimit">Dowolna</output></div><input id="catalogPriceLimit" type="range" min="0" max="0" step="1" value="0" aria-valuetext="Dowolna" disabled><div class="catalog-budget-scale"><span>0 DD</span><span>Bez limitu</span></div></div>
+ <div class="catalog-search-control"><label for="search">Szukaj w katalogu</label><div class="catalog-search-field"><span class="catalog-magnifier" aria-hidden="true"></span><input class="search" id="search" type="search" autocomplete="off"></div></div>
+ <div class="catalog-budget-control" role="group" aria-labelledby="catalogPriceLabel"><div class="catalog-budget-label" id="catalogPriceLabel">Cena (DD)</div><div class="catalog-price-range"><label class="catalog-price-field" for="catalogPriceMin"><span>Od</span><input id="catalogPriceMin" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off" aria-label="Cena od w DD" aria-describedby="catalogPriceError"></label><label class="catalog-price-field" for="catalogPriceMax"><span>Do</span><input id="catalogPriceMax" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off" aria-label="Cena do w DD" aria-describedby="catalogPriceError"></label></div><small class="catalog-price-error" id="catalogPriceError" role="status" hidden></small></div>
  <div class="catalog-sort-control"><label for="catalogSort">Sortuj według</label><select id="catalogSort"><option value="az">Nazwa: A–Z (z rodzinami)</option><option value="za">Nazwa: Z–A (z rodzinami)</option><option value="priceAsc">Cena: od najniższej</option><option value="priceDesc">Cena: od najwyższej</option><option value="newest">Najnowsze</option></select></div>
 </div>
 <div id="filters" class="filters"></div><div id="catalogCount" class="muted" aria-live="polite"></div><div id="products" class="grid" style="margin-top:15px"></div>
@@ -416,8 +412,8 @@ const catStyle={
  'Blueprinty':{icon:'▤',color:'#b9b8ff'},'Gotowe przedmioty':{icon:'⚒',color:'#f7bc70'},
  'Na zamówienie':{icon:'⚙',color:'#8bcbd9'},'Pozostałe':{icon:'✦',color:'#dda9ed'},
  'Nowo dodane':{icon:'✧',color:'#a5ef5e'},'Z mutacjami':{icon:'🧬',color:'#6bd9e8'},
- 'Bitewne':{icon:'🛡',color:'#ef8790'},'Użytkowe':{icon:'⛏',color:'#f3cf83'},
- 'Latające':{icon:'🪽',color:'#e4e6f8'},'Wodne':{icon:'≋',color:'#7ed4f3'},
+ 'Bitewne':{icon:'🛡',color:'#ef8790'},'Użytkowe':{icon:'🧰',color:'#f3cf83'},
+ 'Latające':{icon:'🪽',color:'#e4e6f8'},'Szybujące':{icon:'🪂',color:'#59c7b1'},'Wodne':{icon:'≋',color:'#7ed4f3'},
  'Kompani':{icon:'🐾',color:'#ab7df6'},
  'Wkrótce':{icon:'◷',color:'#ff8a4c'},'BP':{icon:'▤',color:'#b9b8ff'},
  'Blueprinty siodeł':{icon:'◈',color:'#f0b37b'},'Blueprinty broni':{icon:'⌖',color:'#ef8790'},
@@ -469,7 +465,7 @@ const statNames={health:'HP',weight:'Waga',stamina:'Stamina',melee_damage:'DMG',
 const stages={adult:'Dorosły',egg:'Wyklucie przy odbiorze (imprint kupującego)'};
 const genders={male:'Samiec',female:'Samica'};
 const statuses={pending:'Oczekujące',accepted:'Przyjęte',in_progress:'W realizacji',ready:'Gotowe do odbioru',completed:'Zrealizowane',cancelled:'Anulowane'};
-const state={db:null,session:null,role:'buyer',products:[],variants:[],prices:[],categories:[],links:[],filter:'type:dino',catalogPriceLimit:null,catalogPriceScope:'',catalogPriceSteps:[null],catalogSort:'az',page:'home',sellerTab:'products',cart:[],editOrder:null,myOrders:[],sellerOrders:[],config:null,editingProduct:null,editingVariant:null,loaded:false,busy:false};
+const state={db:null,session:null,role:'buyer',products:[],variants:[],prices:[],categories:[],links:[],filter:'type:dino',catalogPriceScope:'',catalogSort:'az',page:'home',sellerTab:'products',cart:[],editOrder:null,myOrders:[],sellerOrders:[],config:null,editingProduct:null,editingVariant:null,loaded:false,busy:false};
 // Lokalny szkic formularza sprzedawcy (oddzielnie dla konta).
 let draftOwner=null;
 let drafts={forms:{},selection:{product:null,variants:{}}};
@@ -586,7 +582,7 @@ function setPage(page){
  if(page==='catalog')renderCatalog();else syncNavigation();
  if(page==='cart')renderCart();if(page==='orders')loadOrders(false);if(page==='seller')renderSeller();window.scrollTo({top:0,behavior:'instant'})
 }
-function openDepartment(dept){if(!Object.prototype.hasOwnProperty.call(typeNames,dept))return;state.filter='type:'+dept;state.catalogPriceLimit=null;$('search').value='';setPage('catalog');$('filters').querySelector('button')?.focus({preventScroll:true})}
+function openDepartment(dept){if(!Object.prototype.hasOwnProperty.call(typeNames,dept))return;state.filter='type:'+dept;clearCatalogBudget();$('search').value='';setPage('catalog');$('filters').querySelector('button')?.focus({preventScroll:true})}
 function showDepartments(){setPage('home');$('homeCategories').scrollIntoView({block:'start',behavior:'smooth'});$('homeCategories').querySelector('button')?.focus({preventScroll:true})}
 $('offerMenu').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')setOfferOpen(true)});
 $('offerMenu').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!offerPinned)setOfferOpen(false)});
@@ -616,7 +612,7 @@ document.addEventListener('keydown',e=>{
  if(best){e.preventDefault();best.focus()}
 });
 const fixedDepartments={
- dino:['Z mutacjami','Bitewne','Użytkowe','Latające','Wodne','Kompani'],
+ dino:['Z mutacjami','Bitewne','Użytkowe','Latające','Szybujące','Wodne','Kompani'],
  blueprint:['Blueprinty siodeł','Blueprinty broni','Blueprinty zbroi','Blueprinty narzędzi'],
  item:['Siodła','Broń','Zbroje','Narzędzia'],
  crafting:[],other:[]
@@ -732,24 +728,32 @@ function catalogSearchText(p){
  }
  return normalizeCatalogText([p.name,p.fam_catalog_family,p.description,typeNames[p.product_type],p.product_type==='dino'?'Dinozaur stworzenie':'',p.dlc,p.expansion,...labels,...variantsFor(p.id).flatMap(v=>[v.variant_name,v.quality,v.dlc,v.expansion,v.description])].filter(x=>x!=null).join(' '));
 }
-function syncCatalogBudget(dept,preview,pool){
+function clearCatalogBudget(){
+ $('catalogPriceMin').value='';$('catalogPriceMax').value='';
+}
+function readCatalogBound(input){
+ const value=String(input.value??'').trim();
+ if(input.validity?.badInput)return {value:null,invalid:true};
+ if(value==='')return {value:null,invalid:false};
+ const n=Number(value);
+ return {value:n,invalid:!Number.isFinite(n)||n<0||input.validity?.stepMismatch===true};
+}
+function syncCatalogBudget(dept,preview){
  const scope=dept+':'+(preview?'preview':'sale');
- if(state.catalogPriceScope!==scope){state.catalogPriceScope=scope;state.catalogPriceLimit=null}
- const amounts=pool.map(x=>x.price).filter(price=>price!==null);
- const steps=amounts.length?[...new Set([0,...amounts])].sort((a,b)=>a-b).concat([null]):[null];
- state.catalogPriceSteps=steps;
- if(state.catalogPriceLimit!==null){
-  const valid=steps.filter(x=>x!==null&&x<=state.catalogPriceLimit);
-  state.catalogPriceLimit=valid.length?valid[valid.length-1]:null;
+ if(state.catalogPriceScope!==scope){
+  if(state.catalogPriceScope)clearCatalogBudget();
+  state.catalogPriceScope=scope;
  }
- const slider=$('catalogPriceLimit'),idx=steps.indexOf(state.catalogPriceLimit);
- slider.min=0;slider.max=steps.length-1;slider.step=1;slider.value=String(Math.max(0,idx));slider.disabled=steps.length===1;
- const value=state.catalogPriceLimit===null?'Dowolna':dd(state.catalogPriceLimit);
- $('catalogPriceValue').textContent=value;
- $('catalogPriceLabel').textContent=preview?'Cena planowana do':'Cena maksymalna';
- slider.setAttribute?.('aria-valuetext',value);
- slider.style?.setProperty?.('--range-fill',steps.length>1?100*idx/(steps.length-1)+'%':'100%');
+ const minInput=$('catalogPriceMin'),maxInput=$('catalogPriceMax');
+ const lo=readCatalogBound(minInput),hi=readCatalogBound(maxInput);
+ const reversed=!lo.invalid&&!hi.invalid&&lo.value!==null&&hi.value!==null&&lo.value>hi.value;
+ const error=lo.invalid||hi.invalid?'Wpisz poprawną, nieujemną cenę (do dwóch miejsc po przecinku).':reversed?'Cena od nie może być wyższa niż cena do.':'';
+ minInput.setAttribute('aria-invalid',String(lo.invalid||reversed));
+ maxInput.setAttribute('aria-invalid',String(hi.invalid||reversed));
+ $('catalogPriceError').textContent=error;$('catalogPriceError').hidden=!error;
+ $('catalogPriceLabel').textContent=preview?'Cena planowana (DD)':'Cena (DD)';
  $('catalogSort').value=state.catalogSort;
+ return {min:lo.value,max:hi.value,error};
 }
 function compareCatalogItems(a,b,mode){
  const cmp=(x,y)=>String(x||'').localeCompare(String(y||''),'pl',{sensitivity:'base',numeric:true});
@@ -775,24 +779,25 @@ function renderCatalog(){
  if(dept==='all'){dept='dino';state.filter='type:dino'}
  const name=typeNames[dept],search=normalizeCatalogText($('search').value).trim().split(/\s+/).filter(Boolean),preview=state.filter.startsWith('upcoming:');
  $('catalogTitle').textContent=name;$('catalogPath').textContent=name;
- $('search').placeholder=dept==='dino'?'Nazwa stworzenia, kategoria lub DLC…':'Nazwa produktu, typ lub opis…';
  const filters=[['type:'+dept,'Wszystkie'],['new:'+dept,'Nowo dodane'],...departmentCategories(dept).map(n=>['facet:'+dept+':'+n,n]),['upcoming:'+dept,'Wkrótce']];
  const pool=activeProducts().filter(p=>p.product_type===dept&&(preview?(isUpcoming(p)||productUpcomingTiers(p).length>0):!isUpcoming(p))).map(p=>({p,price:catalogPrice(p,preview)}));
- syncCatalogBudget(dept,preview,pool);
+ const budget=syncCatalogBudget(dept,preview);
+ const hasBudget=budget.min!==null||budget.max!==null;
  const items=pool.filter(({p,price})=>{
-  if(!categoryMatches(p,state.filter)||(state.catalogPriceLimit!==null&&(price===null||price>state.catalogPriceLimit)))return false;
+  if(!categoryMatches(p,state.filter)||budget.error||hasBudget&&(price===null||budget.min!==null&&price<budget.min||budget.max!==null&&price>budget.max))return false;
   const hay=search.length?catalogSearchText(p):'';
   return search.every(term=>hay.includes(term));
  }).sort((a,b)=>compareCatalogItems(a,b,state.catalogSort)).map(x=>x.p);
  $('filters').innerHTML='<div class="category-filters" aria-label="Kategorie: '+esc(name)+'">'+filters.map(([k,n])=>categoryButton(k,n,k===state.filter)).join('')+'</div>';
  const count=items.length;
  $('catalogCount').textContent=count+' '+(count===1?'produkt':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'produkty':'produktów');
- const limited=search.length>0||state.catalogPriceLimit!==null;
- $('products').innerHTML=items.length?items.map(p=>card(p,preview,state.filter)).join(''):'<div class="empty full">'+(limited?'Brak produktów pasujących do wyszukiwania lub ceny.':preview?'Nie ma jeszcze zapowiedzi.':'Brak produktów w tej kategorii.')+'</div>';
+ const limited=search.length>0||hasBudget;
+ $('products').innerHTML=items.length?items.map(p=>card(p,preview,state.filter)).join(''):'<div class="empty full">'+(budget.error?'Popraw zakres cen.':limited?'Brak produktów pasujących do wyszukiwania lub ceny.':preview?'Nie ma jeszcze zapowiedzi.':'Brak produktów w tej kategorii.')+'</div>';
  syncNavigation();
 }
 $('search').addEventListener('input',renderCatalog);
-$('catalogPriceLimit').addEventListener('input',e=>{const index=Number(e.target.value);if(Number.isInteger(index)&&index>=0&&index<state.catalogPriceSteps.length){state.catalogPriceLimit=state.catalogPriceSteps[index];renderCatalog()}});
+$('catalogPriceMin').addEventListener('input',renderCatalog);
+$('catalogPriceMax').addEventListener('input',renderCatalog);
 $('catalogSort').addEventListener('change',e=>{if(['az','za','priceAsc','priceDesc','newest'].includes(e.target.value)){state.catalogSort=e.target.value;renderCatalog()}});
 document.addEventListener('click',e=>{const f=e.target.closest('[data-filter-select]');if(f){state.filter=f.dataset.filterSelect;renderCatalog();[...$('filters').querySelectorAll('[data-filter-select]')].find(b=>b.dataset.filterSelect===state.filter)?.focus()}const p=e.target.closest('[data-product]');if(p)openProduct(p.dataset.product,p.dataset.productPreview==='true')});
 async function loadData(){
