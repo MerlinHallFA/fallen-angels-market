@@ -111,8 +111,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #f4cb83!important;outline
 <div id="filters" class="filters"></div><div id="catalogCount" class="muted"></div><div id="products" class="grid" style="margin-top:15px"></div>
 </section>
 <section id="contact" class="page" hidden><div class="sectionhead"><h2>Kontakt</h2></div><div class="panel contactbox sectioncopy"><p>Po złożeniu zamówienia sprzedawca je przyjmie i ustali odbiór w grze. Podaj swoją nazwę gracza i kontakt Discord w formularzu zamówienia.</p><p class="muted">Dane kontaktowe plemienia można uzupełnić po uruchomieniu sklepu.</p></div></section>
-<section id="cart" class="page" hidden><div class="sectionhead"><h2 id="cartTitle">Twój koszyk</h2><div class="row"><button id="discardOrderEdit" type="button" class="ghost tiny" hidden>Porzuć zmiany</button><button class="ghost tiny" data-page="catalog">Wróć do oferty</button></div></div><p id="orderEditNotice" class="notice" hidden>Edytujesz istniejące zamówienie. Zmiany zostaną zatwierdzone dopiero po zapisaniu. Ceny i dostępność są sprawdzane ponownie.</p><div class="split"><div id="cartLines"></div><div class="panel stack"><div class="totals"><span>Razem</span><strong id="cartTotal" class="price">0 DD</strong></div><form id="checkout" class="stack"><div><label for="buyer">Nazwa gracza *</label><input id="buyer" maxlength="80" required></div><div><label for="tribe">Plemię</label><input id="tribe" maxlength="80"></div><div><label for="discord">Nazwa Discord</label><input id="discord" maxlength="100"></div><div><label for="server">Serwer / mapa</label><input id="server" maxlength="100"></div><div><label for="note">Uwagi do zamówienia</label><textarea id="note" maxlength="500"></textarea></div><p class="notice">Płatność przy odbiorze.</p><button id="checkoutBtn" class="gold" type="submit">Złóż zamówienie</button></form></div></div></section>
-<section id="orders" class="page" hidden><div class="sectionhead"><h2>Moje zamówienia</h2><button class="ghost tiny" id="refreshOrders">Odśwież</button></div><div class="panel stack" style="margin-bottom:20px"><form id="recoverOrderForm" class="stack"><div><label for="recoverOrderCode">Odzyskaj zamówienie z innego urządzenia</label><input id="recoverOrderCode" maxlength="100" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Prywatny kod dostępu" required></div><div><button id="recoverOrderBtn" type="submit" class="primary">Odzyskaj zamówienie</button></div><small class="muted">Kod daje dostęp do zamówienia. Zachowaj go dla siebie.</small></form></div><div id="orderList"></div></section>
+<section id="cart" class="page" hidden><div class="sectionhead"><h2 id="cartTitle">Twój koszyk</h2><div class="row"><button id="discardOrderEdit" type="button" class="ghost tiny" hidden>Porzuć zmiany</button><button class="ghost tiny" data-page="catalog">Wróć do oferty</button></div></div><p id="orderEditNotice" class="notice" hidden>Edytujesz istniejące zamówienie. Zmiany zostaną zatwierdzone dopiero po zapisaniu. Ceny i dostępność są sprawdzane ponownie.</p><div class="split"><div id="cartLines"></div><div class="panel stack"><div class="totals"><span>Razem</span><strong id="cartTotal" class="price">0 DD</strong></div><form id="checkout" class="stack"><div><label for="buyer">Nazwa gracza *</label><input id="buyer" maxlength="80" required></div><div><label for="tribe">Plemię</label><input id="tribe" maxlength="80"></div><div><label for="discord">Nazwa Discord</label><input id="discord" maxlength="100"></div><div><label for="server">Serwer / mapa</label><input id="server" maxlength="100"></div><div><label for="note">Uwagi do zamówienia</label><textarea id="note" maxlength="500"></textarea></div><div id="discordCheckoutBox" class="stack" style="border-top:1px solid var(--line);padding-top:12px"><label class="check"><input id="discordOrderOptIn" type="checkbox" autocomplete="off"> Powiadamiaj mnie na Discordzie o statusie zamówienia</label><div class="row"><small class="muted" id="discordCheckoutStatus">Discord niepołączony</small><button type="button" class="ghost tiny" id="manageDiscordCheckout">Połącz Discord</button></div></div><p class="notice">Płatność przy odbiorze.</p><button id="checkoutBtn" class="gold" type="submit">Złóż zamówienie</button></form></div></div></section>
+<section id="orders" class="page" hidden><div class="sectionhead"><h2>Moje zamówienia</h2><div class="row"><button class="ghost tiny" id="manageDiscordOrders">Powiadomienia Discord</button><button class="ghost tiny" id="refreshOrders">Odśwież</button></div></div><div class="panel stack" style="margin-bottom:20px"><form id="recoverOrderForm" class="stack"><div><label for="recoverOrderCode">Odzyskaj zamówienie z innego urządzenia</label><input id="recoverOrderCode" maxlength="100" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Prywatny kod dostępu" required></div><div><button id="recoverOrderBtn" type="submit" class="primary">Odzyskaj zamówienie</button></div><small class="muted">Kod daje dostęp do zamówienia. Zachowaj go dla siebie.</small></form></div><div id="orderList"></div></section>
 <section id="seller" class="page" hidden><div class="sectionhead"><div><div class="eyebrow">Fallen Angels</div><h2>Panel plemienia</h2></div><span id="roleLabel" class="role"></span></div><div class="filters seller-tabs"><button id="tabProducts" class="filter selected">Produkty i warianty</button><button id="tabOrders" class="filter">Zamówienia klientów</button><button id="tabRoles" class="filter" hidden>Uprawnienia</button></div>
 <div id="sellerProducts" class="seller-editor">
 <div class="panel stack"><h3>Produkt</h3><label for="editProduct">Wybierz produkt do edycji</label><select id="editProduct"></select><form id="productForm" class="formgrid"><div><label for="pName">Nazwa produktu *</label><input id="pName" maxlength="100" required placeholder="np. Rex"></div><div><label for="pType">Rodzaj *</label><select id="pType"><option value="dino">Dinozaur</option><option value="blueprint">Blueprint</option><option value="item">Gotowy przedmiot</option><option value="crafting">Na zamówienie</option><option value="other">Pozostałe</option></select></div><div class="full"><label for="pDesc">Opis</label><textarea id="pDesc" maxlength="3000"></textarea></div><div class="full"><label for="pImage">Adres zdjęcia (HTTPS)</label><input id="pImage" type="url" placeholder="https://…"><small class="muted">Możesz wkleić publiczny adres swojego zdjęcia. Bez adresu karta będzie bez fotografii.</small></div><div class="full"><label>Kategorie</label><div id="editCategories" class="checks"></div></div><label class="check full"><input id="pActive" type="checkbox" checked> Widoczny w katalogu</label><button class="gold full" type="submit">Zapisz produkt</button></form></div>
@@ -127,6 +127,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #f4cb83!important;outline
 <dialog id="authDialog"><div class="dialog-header"><h2 id="authTitle">Twoje konto</h2><button class="ghost" data-close="authDialog" aria-label="Zamknij">✕</button></div><div id="authBody"></div></dialog>
 <dialog id="guestCodeDialog"><div class="dialog-header"><h2 id="guestCodeTitle">Kod dostępu</h2><button class="ghost" data-close="guestCodeDialog" aria-label="Zamknij">✕</button></div><div class="stack"><p>Zachowaj ten prywatny kod. Umożliwi Ci odzyskanie zamówienia na innym urządzeniu lub po wyczyszczeniu danych przeglądarki.</p><input id="guestAccessCode" readonly autocomplete="off" spellcheck="false" aria-label="Prywatny kod dostępu"><button type="button" class="gold" id="copyGuestCode">Kopiuj kod</button><button type="button" class="ghost" data-close="guestCodeDialog">Gotowe</button><small class="muted">Nie udostępniaj kodu innym osobom.</small></div></dialog>
 <dialog id="captchaDialog" aria-labelledby="captchaTitle" style="width:min(440px,94vw)"><div class="stack"><h2 id="captchaTitle" style="font-size:26px;margin:0">Weryfikacja bezpieczeństwa</h2><p class="muted" id="captchaStatus" role="status" style="margin:0">Sprawdzanie połączenia…</p><div id="captchaWidget" style="display:flex;justify-content:center;min-height:75px"></div><button id="captchaCancel" type="button" class="ghost">Anuluj</button></div></dialog>
+<dialog id="discordProfileDialog" aria-labelledby="discordProfileTitle" style="width:min(590px,94vw)"><div class="dialog-header"><h2 id="discordProfileTitle">Powiadomienia Discord</h2><button class="ghost" data-close="discordProfileDialog" aria-label="Zamknij">✕</button></div><div class="stack"><p id="discordProfileInfo">Discord niepołączony</p><p class="muted">Tylko statusy zamówień, które wybierzesz. Bez reklam i informacji o nowych produktach.</p><p id="discordProfileFeedback" class="notice" role="status" hidden></p><button id="discordConnectBtn" type="button" class="primary">Połącz konto Discord</button><form id="discordProfileRecoverForm" class="stack"><div><label for="discordProfileRecoveryInput">Masz kod powiadomień z innego urządzenia?</label><input id="discordProfileRecoveryInput" placeholder="Prywatny kod powiadomień" maxlength="150" autocomplete="off" spellcheck="false" required></div><button id="discordProfileRecoverBtn" type="submit" class="ghost">Odzyskaj połączenie</button></form><div id="discordVerifiedControls" class="stack" hidden><div id="discordProfileCodeBox" class="stack" hidden><p>Zapisz prywatny kod powiadomień. Dzięki niemu nie musisz ponownie autoryzować Discorda na innym urządzeniu.</p><input id="discordProfileCode" aria-label="Prywatny kod powiadomień" readonly autocomplete="off" spellcheck="false"><button id="copyDiscordProfileCode" type="button" class="gold">Kopiuj kod powiadomień</button></div><button id="rotateDiscordProfileCode" type="button" class="ghost">Wygeneruj nowy kod powiadomień</button><small class="muted">Nowy kod unieważni poprzedni.</small><button id="disconnectDiscordProfile" type="button" class="danger">Wyłącz wszystkie powiadomienia i odłącz Discord</button><small class="muted">Odłączenie unieważni kod oraz połączenia na innych urządzeniach.</small></div></div></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
@@ -438,6 +439,128 @@ function openCartLine(index){
  c.quantity=line.quantity;c.editIndex=index;
  $('configTitle').textContent=p.name;renderConfig();$('configDialog').showModal();
 }
+const DISCORD_APP_ID='1583243608746889280';
+const DISCORD_CALLBACK='https://ornoksmafsbvuaiqxypl.supabase.co/functions/v1/fam-discord-connect';
+const DISCORD_INSTALL_URL='https://discord.com/oauth2/authorize?client_id='+DISCORD_APP_ID+'&integration_type=1&scope=applications.commands';
+const DISCORD_RESUME_KEY='fam-discord-oauth-resume-v1';
+let discordProfile={connected:false},discordProfileOwner=null,discordProfileBusy=false,discordProfileRevision=0,discordCodeMemory='';
+function discordStorageKey(){return 'fam-discord-recovery:'+window.FAM_CONFIG?.url+':'+state.session?.user?.id}
+function savedDiscordCode(){
+ try{const item=JSON.parse(localStorage.getItem(discordStorageKey())||'null');return item?.username===discordProfile.username&&/^[A-F0-9]{64}$/.test(item.code)?item.code:''}catch{return ''}
+}
+function saveDiscordCode(code){discordCodeMemory=code;try{localStorage.setItem(discordStorageKey(),JSON.stringify({username:discordProfile.username,code}))}catch{}}
+function renderDiscordProfile(codeOverride=''){
+ const linked=!!discordProfile.connected,code=linked?(codeOverride||discordCodeMemory||savedDiscordCode()):'';
+ $('discordCheckoutStatus').textContent=linked?'Połączono: '+discordProfile.username:'Discord niepołączony';
+ $('manageDiscordCheckout').textContent=linked?'Ustawienia powiadomień':'Połącz Discord';
+ $('discordProfileInfo').textContent=linked?'Połączono z kontem Discord: '+discordProfile.username:'Discord niepołączony';
+ $('discordConnectBtn').hidden=linked;$('discordProfileRecoverForm').hidden=linked;$('discordVerifiedControls').hidden=!linked;
+ $('discordProfileCodeBox').hidden=!code;$('discordProfileCode').value=code;
+ for(const id of ['discordConnectBtn','discordProfileRecoverBtn','rotateDiscordProfileCode','disconnectDiscordProfile'])$(id).disabled=discordProfileBusy;
+}
+function discordFeedback(message,error=false){
+ const el=$('discordProfileFeedback');el.textContent=message;el.className=error?'notice bad':'notice';el.hidden=!message;
+}
+async function refreshDiscordProfile(){
+ const owner=state.session?.user?.id||null;
+ if(owner!==discordProfileOwner){discordProfileOwner=owner;discordProfile={connected:false};discordCodeMemory='';discordProfileRevision++;renderDiscordProfile()}
+ if(!owner)return discordProfile;
+ const revision=++discordProfileRevision;
+ try{
+  const result=unpack(await state.db.rpc('fam_get_discord_profile'));
+  if(state.session?.user?.id===owner&&revision===discordProfileRevision){if(discordProfile.username!==result?.username||!result?.connected)discordCodeMemory='';discordProfile=result||{connected:false};renderDiscordProfile()}
+ }catch{if(state.session?.user?.id===owner&&revision===discordProfileRevision){discordProfile={connected:false};discordCodeMemory='';renderDiscordProfile()}}
+ return discordProfile;
+}
+function openDiscordSettings(message=''){
+ discordFeedback(message);renderDiscordProfile();const dialog=$('discordProfileDialog');
+ if(!dialog.open)dialog.showModal();
+ refreshDiscordProfile();
+}
+$('manageDiscordCheckout').onclick=()=>openDiscordSettings();
+$('manageDiscordOrders').onclick=()=>openDiscordSettings();
+$('discordOrderOptIn').onchange=()=>{if($('discordOrderOptIn').checked&&!discordProfile.connected)openDiscordSettings()};
+$('discordConnectBtn').onclick=async()=>{
+ if(discordProfileBusy||state.busy||authBusy)return;
+ if(state.editOrder)return discordFeedback('Zakończ lub porzuć edycję zamówienia przed połączeniem Discorda.',true);
+ discordProfileBusy=true;discordFeedback('Przygotowywanie bezpiecznego połączenia…');renderDiscordProfile();
+ try{
+  const session=await ensureGuestSession(),owner=session.user.id;
+  const response=unpack(await state.db.rpc('fam_start_discord_connection'));
+  if(!/^[a-f0-9]{64}$/.test(response?.state||'')||state.session?.user?.id!==owner)throw new Error('Nie udało się rozpocząć połączenia.');
+  const cartPage=state.page==='cart';
+  // Dane formularza zostają wyłącznie w tej karcie przeglądarki do powrotu z Discorda.
+  try{sessionStorage.setItem(DISCORD_RESUME_KEY,JSON.stringify({owner,page:cartPage?'cart':'orders',
+    fields:cartPage?checkoutValues():null,cart:cartPage?state.cart:null,optIn:cartPage&&$('discordOrderOptIn').checked}))}
+  catch{throw new Error('Przeglądarka blokuje zapis sesji. Umożliw zapis danych przed połączeniem Discorda.')}
+  const url=new URL('https://discord.com/oauth2/authorize');
+  url.search=new URLSearchParams({client_id:DISCORD_APP_ID,response_type:'code',redirect_uri:DISCORD_CALLBACK,
+    scope:'identify applications.commands',integration_type:'1',prompt:'consent',state:response.state}).toString();
+  location.assign(url.href);
+ }catch(err){discordFeedback(err.message||'Nie udało się rozpocząć autoryzacji.',true)}
+ finally{discordProfileBusy=false;renderDiscordProfile()}
+};
+$('discordProfileRecoverForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(discordProfileBusy||state.busy||authBusy)return;
+ const code=$('discordProfileRecoveryInput').value.replace(/[\s-]/g,'').toUpperCase();
+ if(!/^[A-F0-9]{64}$/.test(code))return discordFeedback('Sprawdź prywatny kod powiadomień.',true);
+ discordProfileBusy=true;renderDiscordProfile();
+ try{
+  const session=await ensureGuestSession(),owner=session.user.id;
+  const result=unpack(await state.db.rpc('fam_recover_discord_profile',{p_code:code}));
+  if(state.session?.user?.id!==owner)return;
+  discordProfileRevision++;discordProfileOwner=owner;discordProfile=result;saveDiscordCode(code);$('discordProfileRecoveryInput').value='';
+  renderDiscordProfile(code);discordFeedback('Odzyskano połączenie Discord.');
+ }catch(err){discordFeedback(err.message||'Nie udało się odzyskać połączenia.',true)}
+ finally{discordProfileBusy=false;renderDiscordProfile()}
+});
+$('copyDiscordProfileCode').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('discordProfileCode').value);discordFeedback('Skopiowano kod powiadomień.')}
+ catch{$('discordProfileCode').select();discordFeedback('Zaznaczony kod możesz skopiować ręcznie.')}
+};
+$('rotateDiscordProfileCode').onclick=async()=>{
+ if(discordProfileBusy||!state.session||!confirm('Wygenerować nowy kod? Poprzedni przestanie działać.'))return;
+ discordProfileBusy=true;renderDiscordProfile();
+ try{const owner=state.session.user.id,result=unpack(await state.db.rpc('fam_rotate_discord_profile_code'));
+  if(state.session?.user?.id!==owner)return;discordProfileRevision++;discordProfile=result;saveDiscordCode(result.recovery_code);renderDiscordProfile(result.recovery_code);discordFeedback('Wygenerowano nowy kod. Zachowaj go dla siebie.')}
+ catch(err){discordFeedback(err.message||'Nie udało się wygenerować kodu.',true)}
+ finally{discordProfileBusy=false;renderDiscordProfile()}
+};
+$('disconnectDiscordProfile').onclick=async()=>{
+ if(discordProfileBusy||!state.session||!confirm('Wyłączyć wszystkie powiadomienia i odłączyć Discord na wszystkich urządzeniach?'))return;
+ discordProfileBusy=true;renderDiscordProfile();
+ try{const owner=state.session.user.id,result=unpack(await state.db.rpc('fam_disconnect_discord_profile'));
+  if(state.session?.user?.id!==owner)return;try{localStorage.removeItem(discordStorageKey())}catch{}
+  discordProfileRevision++;discordCodeMemory='';discordProfile=result;$('discordOrderOptIn').checked=false;discordFeedback('Odłączono Discord. Wszystkie powiadomienia zostały wyłączone.');if(state.page==='orders')await loadOrders(false)}
+ catch(err){discordFeedback(err.message||'Nie udało się odłączyć Discorda.',true)}
+ finally{discordProfileBusy=false;renderDiscordProfile()}
+};
+function takeDiscordReturn(){
+ const hash=location.hash||'',match=hash.match(/^#fam-discord-(result|error)=([a-z0-9_]+)$/);
+ if(!match)return null;
+ history.replaceState(null,'',location.pathname+location.search);
+ return {kind:match[1],value:match[2]};
+}
+async function finishDiscordReturn(response){
+ let resume=null;try{resume=JSON.parse(sessionStorage.getItem(DISCORD_RESUME_KEY)||'null');sessionStorage.removeItem(DISCORD_RESUME_KEY)}catch{}
+ const owner=state.session?.user?.id||null;
+ if(!owner||resume?.owner!==owner){setPage('orders');showToast('Brak pierwotnej sesji połączenia. Spróbuj w tej samej przeglądarce.',true);return}
+ if(resume.page==='cart'&&!state.editOrder){
+  if(Array.isArray(resume.cart)){state.cart=resume.cart;storeCart()}
+  if(resume.fields)fillCheckout(resume.fields);
+  $('discordOrderOptIn').checked=!!resume.optIn;setPage('cart');
+ }else setPage('orders');
+ if(response.kind!=='result'|| !/^[a-f0-9]{64}$/.test(response.value)){
+  openDiscordSettings('Nie ukończono połączenia Discord. Spróbuj ponownie.');return;
+ }
+ try{
+  const result=unpack(await state.db.rpc('fam_finish_discord_connection',{p_result:response.value}));
+  if(state.session?.user?.id!==owner)return;
+  discordProfileRevision++;discordProfileOwner=owner;discordProfile=result;saveDiscordCode(result.recovery_code);
+  renderDiscordProfile(result.recovery_code);discordFeedback('Połączono Discord. Zachowaj prywatny kod.');
+  if(!$('discordProfileDialog').open)$('discordProfileDialog').showModal();
+ }catch(err){openDiscordSettings(err.message||'Nie udało się ukończyć połączenia.')}
+}
 const checkoutFields={buyer:'buyer_name',tribe:'tribe_name',discord:'discord_name',server:'server_name',note:'customer_note'};
 function fillCheckout(values){for(const [id,key] of Object.entries(checkoutFields))$(id).value=values[key]??''}
 function checkoutValues(){return Object.fromEntries(Object.entries(checkoutFields).map(([id,key])=>[key,$(id).value]))}
@@ -466,6 +589,7 @@ function cartStockValid(){
 
 function renderCart(){
  const editing=state.editOrder;
+ $('discordCheckoutBox').hidden=!!editing;
  $('cartTitle').textContent=editing?'Edycja zamówienia '+editing.label:'Twój koszyk';$('orderEditNotice').hidden=!editing;$('discardOrderEdit').hidden=!editing;$('discardOrderEdit').disabled=state.busy;
  const entries=state.cart.map(lineInfo);let total=0;let valid=state.loaded&&state.cart.length>0&&cartStockValid();
  $('cartLines').innerHTML=state.cart.length?state.cart.map((l,i)=>{const a=entries[i];total+=a.price*l.quantity;valid=valid&&a.valid;return '<article class="line"><div style="flex:1"><h3>'+esc(a.name)+'</h3><p class="muted" style="font-size:12px">'+esc(a.desc||a.reason)+'</p>'+(!a.valid?'<p class="bad">'+esc(a.reason)+'</p>':'')+'<span class="price">'+dd(a.price)+' / szt.</span>'+(a.v&&a.p?'<div style="margin-top:8px"><button type="button" class="ghost tiny" data-edit-line="'+i+'">Zmień konfigurację</button></div>':'')+'</div><div class="qty"><input type="number" min="1" max="100" value="'+l.quantity+'" data-quantity="'+i+'" aria-label="Liczba sztuk"><button class="tiny danger" data-remove="'+i+'" aria-label="Usuń">×</button></div><strong class="price">'+dd(a.price*l.quantity)+'</strong></article>'}).join(''):'<div class="empty">Twój koszyk jest pusty.</div>';
@@ -589,6 +713,8 @@ $('checkout').addEventListener('submit',async e=>{
  state.busy=true;renderCart();
  try{
   const owner=(await ensureGuestSession()).user.id;
+  const wantsDiscord=!edit&&$('discordOrderOptIn').checked;
+  if(wantsDiscord){const profile=await refreshDiscordProfile();if(!profile.connected){openDiscordSettings('Połącz Discord, aby otrzymywać powiadomienia.');return}}
   await loadData();
   if(state.session?.user?.id!==owner||state.editOrder!==edit)throw new Error('Zmieniono konto lub zakończono edycję.');
   if(!cartStockValid())throw new Error('Łączna liczba sztuk przekracza dostępny stan magazynowy.');
@@ -597,11 +723,11 @@ $('checkout').addEventListener('submit',async e=>{
    return {variant_id:l.variant_id,quantity:l.quantity,options:l.options||{},expected_unit_price_dd:a.price}});
   if(changed)throw new Error('Cena się zmieniła. Sprawdź aktualną kwotę i ponów zapis.');
   const args={p_items:items,p_buyer_name:$('buyer').value.trim(),p_tribe_name:$('tribe').value.trim()||null,p_discord_name:$('discord').value.trim()||null,p_server_name:$('server').value.trim()||null,p_customer_note:$('note').value.trim()||null};
-  if(edit){args.p_order_id=edit.id;args.p_order_revision=edit.revision;}
-  const result=unpack(await state.db.rpc(edit?'edit_customer_order':'create_customer_order',args));
+  if(edit){args.p_order_id=edit.id;args.p_order_revision=edit.revision;}else if(wantsDiscord)args.p_discord_notifications=true;
+  const result=unpack(await state.db.rpc(edit?'edit_customer_order':wantsDiscord?'create_customer_order_with_notifications':'create_customer_order',args));
   if(state.session?.user?.id!==owner)return;
   if(edit){if(state.editOrder===edit)finishOrderEdit();showToast('Zapisano zmiany zamówienia '+edit.label+' • '+dd(result.total_dd));}
-  else {state.cart=[];storeCart();showToast('Złożono zamówienie '+playerOrderLabel(result)+' • '+dd(result.total_dd));}
+  else {state.cart=[];$('discordOrderOptIn').checked=false;storeCart();showToast('Złożono zamówienie '+playerOrderLabel(result)+' • '+dd(result.total_dd));}
   setPage('orders');if(!edit&&result.access_code){saveOrderCode(result.order_id,result.access_code);showOrderCode(result,result.access_code)}await loadData();
  }catch(err){storeCart();fail(err)}finally{state.busy=false;renderCart()}
 });
@@ -628,7 +754,7 @@ $('authNav').onclick=openAuth;
 let authGeneration=0;
 async function syncAuth(session){
  const generation=++authGeneration,oldId=state.session?.user?.id||null,nextId=session?.user?.id||null,sameUser=oldId===nextId&&!!nextId,oldRole=state.role;
- if(!sameUser){if(state.editOrder)finishOrderEdit(true);state.myOrders=[];}
+ if(!sameUser){if(state.editOrder)finishOrderEdit(true);state.myOrders=[];discordProfile={connected:false};discordProfileOwner=nextId;discordCodeMemory='';discordProfileRevision++;renderDiscordProfile();}
  state.session=session;
  if(!sameUser){state.role='buyer';setupDraftOwner(nextId);}
  if(session&&!session.user.is_anonymous){try{const role=unpack(await state.db.from('user_roles').select('role').eq('user_id',session.user.id).maybeSingle());if(generation!==authGeneration)return;state.role=role?.role||'buyer'}catch(e){fail(e);state.role='buyer'}}
@@ -640,14 +766,29 @@ async function syncAuth(session){
  if(generation!==authGeneration)return;
  if(state.page==='seller'&&isSeller()&&(!sameUser||oldRole!==state.role))renderSeller();
  if(state.page==='orders')loadOrders(false);
+ if(!sameUser&&session)refreshDiscordProfile();
 }
 function orderDetails(i){const o=i.selected_options||{};if(o.base_level!=null)return [i.variant_name,'Poziom '+o.final_level,o.mutation_tier?((o.mutation_tier===255?'MAX ':'Mutacje ')+o.mutation_tier+' ('+(o.stats||[]).map(k=>statNames[k]||k).join(', ')+')'):'Bez mutacji',o.neutered?'Kastrat':'Niekastrat',genders[o.gender],stages[o.life_stage]].filter(Boolean).join(' • ');return [i.variant_name,o.quality,o.armor!=null?'Pancerz '+o.armor:null,o.weapon_damage!=null?'DMG '+o.weapon_damage:null,o.durability!=null?'Wytrzymałość '+o.durability:null].filter(Boolean).join(' • ')}
 async function loadOrders(seller,quiet=false){const container=$(seller?'sellerOrderList':'orderList');if(seller&&!isSeller())return;if(!state.session){state.myOrders=[];container.innerHTML='<div class="empty">Nie masz jeszcze zamówień w tej przeglądarce.</div>';return}if(!quiet)container.textContent='Wczytywanie zamówień…';try{const owner=state.session.user.id;const orders=unpack(await (seller?state.db.from('orders').select('*,order_items(*)').order('created_at',{ascending:false}):state.db.rpc('get_my_orders')));if(state.session?.user?.id!==owner)return;if(!seller)state.myOrders=orders;container.innerHTML=orders.length?orders.map(o=>{
  const terminal=['completed','cancelled'].includes(o.status);const allowed=Object.keys(statuses).filter(k=>k===o.status||(!terminal&&(k==='cancelled'||Object.keys(statuses).indexOf(k)>Object.keys(statuses).indexOf(o.status))));
- return '<article class="order"><div class="order-head"><div><h3>Zamówienie '+esc(playerOrderLabel(o))+'</h3><span class="muted">'+esc(new Date(o.created_at).toLocaleString('pl-PL'))+'</span></div><div><span class="tag">'+esc(statuses[o.status]||o.status)+'</span><p class="price">'+dd(o.total_dd)+'</p></div></div>'+(seller?'<p>'+esc([o.buyer_name,o.tribe_name,o.discord_name,o.server_name].filter(Boolean).join(' • '))+'</p>':'')+(o.customer_note?'<p class="notice">'+esc(o.customer_note)+'</p>':'')+(o.order_items||[]).map(i=>'<div class="orderitem"><strong>'+esc(i.product_name)+' × '+i.quantity+'</strong><p class="muted">'+esc(orderDetails(i))+'</p><span class="price">'+dd(i.subtotal_dd)+'</span></div>').join('')+(seller&&!terminal?'<div class="row"><select data-order-status="'+esc(o.id)+'" style="max-width:230px">'+allowed.map(k=>option(k,statuses[k],k===o.status)).join('')+'</select><button class="tiny primary" data-save-order="'+esc(o.id)+'">Zapisz status</button></div>':'')+(!seller&&o.payment_status==='unpaid'&&Number.isInteger(o.order_revision)&&['pending','accepted'].includes(o.status)?'<div class="row">'+(o.status==='pending'?'<button type="button" class="tiny" data-customer-edit="'+esc(o.id)+'">Edytuj zamówienie</button>':'')+'<button type="button" class="tiny danger" data-customer-cancel="'+esc(o.id)+'">Anuluj zamówienie</button></div>':'')+(seller&&state.role==='admin'&&o.status==='cancelled'?'<div class="row"><button type="button" class="tiny danger" data-delete-order="'+esc(o.id)+'" data-order-number="'+esc(playerOrderNumber(o))+'" data-order-player="'+esc(playerOrderName(o))+'">Usuń zamówienie</button></div>':'') +(!seller&&o.guest_order&&savedOrderCode(o.id)?'<div class="row"><button type="button" class="ghost tiny" data-guest-code="'+esc(o.id)+'">Pokaż kod dostępu</button></div>':'')+'</article>'
+ return '<article class="order"><div class="order-head"><div><h3>Zamówienie '+esc(playerOrderLabel(o))+'</h3><span class="muted">'+esc(new Date(o.created_at).toLocaleString('pl-PL'))+'</span></div><div><span class="tag">'+esc(statuses[o.status]||o.status)+'</span><p class="price">'+dd(o.total_dd)+'</p></div></div>'+(seller?'<p>'+esc([o.buyer_name,o.tribe_name,o.discord_name,o.server_name].filter(Boolean).join(' • '))+'</p>':'')+(o.customer_note?'<p class="notice">'+esc(o.customer_note)+'</p>':'')+(o.order_items||[]).map(i=>'<div class="orderitem"><strong>'+esc(i.product_name)+' × '+i.quantity+'</strong><p class="muted">'+esc(orderDetails(i))+'</p><span class="price">'+dd(i.subtotal_dd)+'</span></div>').join('')+(seller&&!terminal?'<div class="row"><select data-order-status="'+esc(o.id)+'" style="max-width:230px">'+allowed.map(k=>option(k,statuses[k],k===o.status)).join('')+'</select><button class="tiny primary" data-save-order="'+esc(o.id)+'">Zapisz status</button></div>':'')+(!seller&&o.payment_status==='unpaid'&&Number.isInteger(o.order_revision)&&['pending','accepted'].includes(o.status)?'<div class="row">'+(o.status==='pending'?'<button type="button" class="tiny" data-customer-edit="'+esc(o.id)+'">Edytuj zamówienie</button>':'')+'<button type="button" class="tiny danger" data-customer-cancel="'+esc(o.id)+'">Anuluj zamówienie</button></div>':'')+(!seller&&(o.discord_notifications_enabled||!terminal)?'<div class="row"><small class="muted">'+(o.discord_notifications_enabled?'Powiadomienia Discord: włączone':'Powiadomienia Discord: wyłączone')+'</small><button type="button" class="ghost tiny" data-discord-order="'+esc(o.id)+'" data-discord-enabled="'+String(!!o.discord_notifications_enabled)+'">'+(o.discord_notifications_enabled?'Wyłącz':'Włącz')+'</button></div>':'')+(!seller&&o.discord_notification_failed?'<p class="notice">Nie udało się dostarczyć powiadomienia na Discordzie. Sprawdź, czy <a href="'+esc(DISCORD_INSTALL_URL)+'" target="_blank" rel="noopener noreferrer">aplikacja jest dodana do Twojego konta</a> i czy możesz odbierać wiadomości prywatne.</p>':'')+(seller&&state.role==='admin'&&o.status==='cancelled'?'<div class="row"><button type="button" class="tiny danger" data-delete-order="'+esc(o.id)+'" data-order-number="'+esc(playerOrderNumber(o))+'" data-order-player="'+esc(playerOrderName(o))+'">Usuń zamówienie</button></div>':'') +(!seller&&o.guest_order&&savedOrderCode(o.id)?'<div class="row"><button type="button" class="ghost tiny" data-guest-code="'+esc(o.id)+'">Pokaż kod dostępu</button></div>':'')+'</article>'
  }).join(''):'<div class="empty">Nie ma jeszcze zamówień.</div>'}catch(e){if(!quiet){container.textContent='Nie można pobrać zamówień.';fail(e)}}}
 $('orderList').addEventListener('click',async e=>{
  if(!state.session||state.busy)return;
+ const notification=e.target.closest('[data-discord-order]');
+ if(notification){
+  const order=state.myOrders.find(o=>o.id===notification.dataset.discordOrder);
+  if(!order||notification.disabled)return;
+  const enable=!order.discord_notifications_enabled;
+  state.busy=true;notification.disabled=true;
+  try{
+   if(enable&&!(await refreshDiscordProfile()).connected){openDiscordSettings('Połącz Discord, a następnie włącz powiadomienia dla tego zamówienia.');return}
+   unpack(await state.db.rpc('fam_set_order_discord_notifications',{p_order_id:order.id,p_enabled:enable}));
+   showToast(enable?'Włączono powiadomienia dla zamówienia '+playerOrderLabel(order):'Wyłączono powiadomienia dla zamówienia '+playerOrderLabel(order));
+   await loadOrders(false);
+  }catch(err){fail(err)}finally{state.busy=false;notification.disabled=false}
+  return;
+ }
  const access=e.target.closest('[data-guest-code]');
  if(access){const order=state.myOrders.find(o=>o.id===access.dataset.guestCode),code=order&&savedOrderCode(order.id);if(code)showOrderCode(order,code);return}
  const edit=e.target.closest('[data-customer-edit]'),cancel=e.target.closest('[data-customer-cancel]');
@@ -742,13 +883,14 @@ async function saveVariant(e){e.preventDefault();if(!isSeller())return;const dra
 async function loadRoles(){if(state.role!=='admin')return;$('roleList').textContent='Wczytywanie…';try{const rows=unpack(await state.db.from('user_roles').select('*').order('created_at'));$('roleList').innerHTML=rows.map(r=>'<div class="line"><div style="overflow-wrap:anywhere"><strong>'+esc(r.user_id)+'</strong><div class="muted">'+esc(r.role)+'</div></div>'+(r.user_id===state.session.user.id?'<span class="role">Twoje konto</span>':'<select style="max-width:145px" data-role-select="'+esc(r.user_id)+'">'+['buyer','seller','admin'].map(t=>option(t,({buyer:'Kupujący',seller:'Sprzedawca',admin:'Administrator'})[t],t===r.role)).join('')+'</select><button class="tiny" data-role-save="'+esc(r.user_id)+'">Zapisz</button>')+'</div>').join('')}catch(e){fail(e)}}
 $('roleList').addEventListener('click',async e=>{const b=e.target.closest('[data-role-save]');if(!b||state.role!=='admin')return;const id=b.dataset.roleSave,role=$('roleList').querySelector('[data-role-select="'+id+'"]').value;if(role==='admin'&&!confirm('Nadać pełne uprawnienia administratora?'))return;b.disabled=true;try{unpack(await state.db.from('user_roles').update({role}).eq('user_id',id).select('user_id').single());showToast('Zapisano uprawnienia.');await loadRoles()}catch(err){fail(err)}finally{b.disabled=false}});
 async function init(){
- loadCart();renderOfferMenu();renderHome();renderCatalog();updateCartHeader();
+ loadCart();renderOfferMenu();renderHome();renderCatalog();updateCartHeader();$('discordOrderOptIn').checked=false;renderDiscordProfile();
+ let discordReturn=takeDiscordReturn();
  try{if(!window.FAM_CONFIG?.url||!window.FAM_CONFIG?.key||!window.supabase?.createClient)throw new Error('Sprawdź plik config.js i dostępność biblioteki Supabase.');
  state.db=window.supabase.createClient(window.FAM_CONFIG.url,window.FAM_CONFIG.key);
- const refreshVisibleOrders=()=>{if(state.page==='orders'&&state.session&&!state.busy&&!document.hidden&&!$('guestCodeDialog').open)loadOrders(false,true)};
+ const refreshVisibleOrders=()=>{if(state.page==='orders'&&state.session&&!state.busy&&!document.hidden&&!$('guestCodeDialog').open&&!$('discordProfileDialog').open)loadOrders(false,true)};
  document.addEventListener('visibilitychange',refreshVisibleOrders);
  setInterval(refreshVisibleOrders,30000);
- state.db.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{syncAuth(session);if(event==='PASSWORD_RECOVERY'){authForm('recovery');if(!$('authDialog').open)$('authDialog').showModal()}},0)});
+ state.db.auth.onAuthStateChange((event,session)=>{setTimeout(async()=>{await syncAuth(session);if(discordReturn){const response=discordReturn;discordReturn=null;await finishDiscordReturn(response)}if(event==='PASSWORD_RECOVERY'){authForm('recovery');if(!$('authDialog').open)$('authDialog').showModal()}},0)});
  }catch(e){connection('Brak połączenia — sprawdź konfigurację','err');fail(e)}
 }
 init();
