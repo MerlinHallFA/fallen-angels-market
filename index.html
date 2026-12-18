@@ -147,7 +147,7 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 }
 @media (hover:hover) and (pointer:fine){
  /* Zostaw miejsce dla skrzydeł nawet przy kilku kartach w rzędzie. Układ dotykowy bez zmian. */
- #products,#featured{column-gap:calc(var(--wing-out) + 14px);row-gap:44px;padding-inline:max(0px,calc(var(--wing-out) - 3vw));padding-block:clamp(14px,3vw,42px) 8px}
+ #products,#featured .featured-grid{column-gap:calc(var(--wing-out) + 14px);row-gap:44px;padding-inline:max(0px,calc(var(--wing-out) - 3vw));padding-block:clamp(14px,3vw,42px) 8px}
  .product-interactive{overflow:visible}
  .product-interactive .product-media::before,.product-interactive .product-media::after{content:"";position:absolute;top:44%;width:min(112%,var(--wing-size));height:auto;aspect-ratio:1/1;z-index:0;background:var(--fam-hover-wing) no-repeat center/contain;opacity:0;pointer-events:none;transform-origin:center center;transition:transform .56s cubic-bezier(.15,.83,.3,1),opacity .28s ease;filter:drop-shadow(0 0 3px #ffc477) drop-shadow(0 0 9px #f66328)}
  /* Każde skrzydło ma nasadę schowaną pod zdjęciem, a pióra wychodzą na zewnątrz. Odbicie względem środka własnego elementu, nie krawędzi karty. */
@@ -189,15 +189,15 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 
 /* Mniejsze karty: 250 px maksymalnej szerokości, zdjęcie niższe o 20%. */
 @media(min-width:501px){
- #products,#featured{grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr))}
- #products>.product-interactive,#featured>.product-interactive{width:100%;max-width:250px;min-width:0;justify-self:start}
+ #products,#featured .featured-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr))}
+ #products>.product-interactive,#featured .featured-grid>.product-interactive{width:100%;max-width:250px;min-width:0;justify-self:start}
  #products .product-picture>img,#products .product-picture>.image-empty,#featured .product-picture>img,#featured .product-picture>.image-empty{height:128px}
  #products .product-body,#featured .product-body{padding:12px;gap:6px}
  #products .product-body h3,#featured .product-body h3{font-size:18px}
 }
 /* Wąskie ekrany: nie rezerwuj przestrzeni na skrzydła, gdy nie ma obsługi hover. */
 @media (hover:hover) and (pointer:fine) and (max-width:500px){
- #products,#featured{column-gap:12px;row-gap:18px;padding-inline:0;padding-block:0}
+ #products,#featured .featured-grid{column-gap:12px;row-gap:18px;padding-inline:0;padding-block:0}
  .product-interactive .product-media::before,.product-interactive .product-media::after{display:none}
 }
 
@@ -355,6 +355,18 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 .saddle-roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:9px;max-height:640px;overflow:auto;padding:3px}.saddle-roster-row{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid #415562;background:#11202c;border-radius:10px;min-width:0}.saddle-roster-image{flex:0 0 56px;height:56px;display:grid;place-items:center;overflow:hidden;border-radius:7px;background:#0b1720}.saddle-roster-image img{width:100%;height:100%;object-fit:contain}.saddle-roster-image .saddle-image-empty{font-size:21px}.saddle-roster-name{flex:1;min-width:0;display:grid;gap:5px;overflow-wrap:anywhere}.saddle-roster-name strong{font-size:14px}.saddle-roster-actions{display:grid;gap:5px;max-width:45%}.saddle-roster-actions button{white-space:normal;overflow-wrap:anywhere;font-size:12px}.saddle-roster-name small{font-size:11px}
 @media(max-width:480px){#products.saddle-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.saddle-card-info{padding:8px}.saddle-card-info strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.saddle-card,.saddle-card-img img{transition:none!important;transform:none!important}}
+
+ /* Najnowsza oferta: osobna sekcja każdej kategorii, bez mieszania typów. */
+ #featured.featured-departments{display:flex;flex-direction:column;gap:clamp(28px,4vw,48px);min-width:0;margin-top:24px}
+ .featured-department{min-width:0}
+ .featured-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid color-mix(in srgb,var(--featured-color) 45%,transparent);padding:0 0 12px}
+ .featured-heading h3{display:flex;align-items:center;gap:10px;font-size:clamp(20px,2.4vw,27px);line-height:1.2;font-weight:800;margin:0;color:var(--featured-color)}
+ .featured-icon{display:inline-grid;place-items:center;min-width:32px;font-size:24px;color:var(--featured-color)}
+ .featured-link{color:var(--featured-color);border-color:color-mix(in srgb,var(--featured-color) 55%,transparent);white-space:normal}
+ .featured-link:hover,.featured-link:focus-visible{border-color:var(--featured-color);box-shadow:0 0 12px color-mix(in srgb,var(--featured-color) 36%,transparent)}
+ #featured .featured-grid{margin-top:16px;align-items:stretch}
+ @media(max-width:500px){#featured.featured-departments{gap:26px;margin-top:18px}.featured-heading{gap:8px}.featured-heading h3{font-size:19px}.featured-icon{font-size:20px;min-width:23px}.featured-link{font-size:12px;padding:8px 10px}#featured .featured-grid{margin-top:12px}}
+
 </style>
 </head>
 <body>
@@ -369,7 +381,7 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 <div class="hero"><div class="hero-art"><img id="heroBanner" alt="Fallen Angels Market — Relikty Mroku" width="1536" height="1024"></div><div class="hero-copy"><div><h1 class="hero-title">Relikty Mroku</h1><p id="heroDescription">Dinozaury, linie hodowlane, blueprinty i uzbrojenie Fallen Angels — plemienia obecnego na serwerze niemal od samego początku. Wybierz dostępne warianty i złóż zamówienie.</p></div><div class="actions"><span class="fire-button-frame"><canvas id="heroFire" class="hero-fire" width="240" height="100" aria-hidden="true"></canvas><button data-scroll-departments class="gold hero-cta">Przeglądaj ofertę</button></span></div></div></div>
 <div class="sectionhead"><h2>Wybierz relikt</h2><span class="muted">Waluta: Dodolce (DD)</span></div>
 <div id="homeCategories" class="grid"></div>
-<div class="sectionhead"><h2>Najnowsza oferta</h2><button class="ghost tiny" data-scroll-departments>Wybierz relikt</button></div><div class="grid" id="featured"></div>
+<div class="sectionhead"><h2>Najnowsza oferta</h2><button class="ghost tiny" data-scroll-departments>Wybierz relikt</button></div><div id="featured" class="featured-departments"></div>
 </section>
 <section id="catalog" class="page" hidden>
 <div class="catalog-path"><button class="ghost tiny" data-scroll-departments>← Wybierz inny relikt</button><span>Oferta / <span id="catalogPath">Dinozaury</span></span></div><div class="sectionhead"><h2 id="catalogTitle">Dinozaury</h2></div>
@@ -460,6 +472,9 @@ const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dd=n=>new Intl.NumberFormat('pl-PL',{maximumFractionDigits:2}).format(Number(n)||0)+' DD';
 const typeNames={dino:'Dinozaury',blueprint:'Blueprinty',item:'Gotowe przedmioty',crafting:'Na zamówienie',other:'Pozostałe'};
+const publicDepartment=type=>type==='crafting'?'item':type;
+const publicDepartments=Object.entries(typeNames).filter(([type])=>type!=='crafting');
+const publicTypeName=type=>typeNames[publicDepartment(type)]||'Pozostałe';
 const typeIcons={dino:'🦖',blueprint:'▤',item:'⚒',crafting:'⚙',other:'✦'};
 const catStyle={
  'Wszystkie':{icon:'▦',color:'#9caabd'},'Dinozaury':{icon:'🦖',color:'#81c99b'},
@@ -640,7 +655,8 @@ function rememberBrowsingView(){
 }
 function validSavedFilter(value){
  if(typeof value!=='string'||value.length>240)return 'type:dino';
- const [mode,dept,...rest]=value.split(':');
+ const [mode,rawDept,...rest]=value.split(':'),dept=publicDepartment(rawDept);
+ if(rawDept!==dept)value=[mode,dept,...rest].join(':');
  if(!Object.hasOwn(typeNames,dept))return 'type:dino';
  if(mode==='upcoming'&&['blueprint','item'].includes(dept)||mode==='service'&&dept==='item')return 'type:'+dept;
  if(['type','new','upcoming'].includes(mode)&&rest.length===0)return value;
@@ -681,7 +697,7 @@ window.addEventListener?.('pagehide',rememberBrowsingView);
 let offerPinned=false;
 function setOfferOpen(open){const box=$('offerLinks'),toggle=$('offerToggle');if(!open)offerPinned=false;box.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
 function renderOfferMenu(){
- $('offerLinks').innerHTML=Object.entries(typeNames).map(([k,n])=>{const style=categoryStyle(n);return '<button type="button" style="--cat-color:'+style.color+'" data-page="catalog" data-filter="type:'+k+'" data-menu-dept="'+k+'"><span class="cat-icon" aria-hidden="true">'+esc(style.icon)+'</span>'+esc(n)+'</button>'}).join('');
+ $('offerLinks').innerHTML=publicDepartments.map(([k,n])=>{const style=categoryStyle(n);return '<button type="button" style="--cat-color:'+style.color+'" data-page="catalog" data-filter="type:'+k+'" data-menu-dept="'+k+'"><span class="cat-icon" aria-hidden="true">'+esc(style.icon)+'</span>'+esc(n)+'</button>'}).join('');
  syncNavigation();
 }
 function syncNavigation(){
@@ -696,7 +712,7 @@ function setPage(page){
  if(page==='catalog')renderCatalog();else syncNavigation();
  if(page==='cart')renderCart();if(page==='orders')loadOrders(false);if(page==='seller')renderSeller();window.scrollTo({top:0,behavior:'instant'});rememberBrowsingView()
 }
-function openDepartment(dept){if(!Object.prototype.hasOwnProperty.call(typeNames,dept))return;state.filter='type:'+dept;clearCatalogBudget();$('search').value='';setPage('catalog');$('filters').querySelector('button')?.focus({preventScroll:true})}
+function openDepartment(dept){dept=publicDepartment(dept);if(!Object.prototype.hasOwnProperty.call(typeNames,dept))return;state.filter='type:'+dept;clearCatalogBudget();$('search').value='';setPage('catalog');$('filters').querySelector('button')?.focus({preventScroll:true})}
 function showDepartments(){setPage('home');$('homeCategories').scrollIntoView({block:'start',behavior:'smooth'});$('homeCategories').querySelector('button')?.focus({preventScroll:true})}
 $('offerMenu').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')setOfferOpen(true)});
 $('offerMenu').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!offerPinned)setOfferOpen(false)});
@@ -732,17 +748,19 @@ const fixedDepartments={
  crafting:[],other:[]
 };
 function categoryRoot(dept){return state.categories.find(c=>c.name===typeNames[dept]&&!c.parent_id)}
+function publicCategoryRoots(dept){return (dept==='item'?[categoryRoot('item'),categoryRoot('crafting')]:[categoryRoot(dept)]).filter(Boolean);}
+function publicChildCategories(dept){const roots=new Set(publicCategoryRoots(dept).map(c=>c.id));return state.categories.filter(c=>roots.has(c.parent_id)&&!hiddenCategory(c.name)&&!['Wkrótce','Na zamówienie','Usługi wykonania','Wszystkie','Nowo dodane'].includes(c.name));}
 function departmentCategories(dept){
- const root=categoryRoot(dept),defaults=fixedDepartments[dept]||[];
- const actual=state.categories.filter(c=>root&&c.parent_id===root.id&&!hiddenCategory(c.name)&&c.name!=='Wkrótce').map(c=>renameCategory(c.name));
+ const defaults=fixedDepartments[dept]||[];
+ const actual=publicChildCategories(dept).map(c=>renameCategory(c.name));
  return [...new Set([...(dept==='dino'||actual.length===0?defaults:dept==='item'?['Siodła']:[]),...actual])];
 }
-function departmentFor(filter){
+function departmentFor(filter,mergeLegacy=true){
  if(filter==='all')return 'all';
- if(/^(type|new|upcoming|facet|service):/.test(filter)){const dept=filter.split(':')[1];return Object.prototype.hasOwnProperty.call(typeNames,dept)?dept:'all'}
+ if(/^(type|new|upcoming|facet|service):/.test(filter)){const dept=filter.split(':')[1];return Object.prototype.hasOwnProperty.call(typeNames,dept)?(mergeLegacy?publicDepartment(dept):dept):'all'}
  let c=state.categories.find(c=>c.id===filter.slice(4));const seen=new Set();
  while(c?.parent_id&&!seen.has(c.id)){seen.add(c.id);c=state.categories.find(r=>r.id===c.parent_id)}
- return Object.keys(typeNames).find(k=>typeNames[k]===c?.name)||'all';
+ const dept=Object.keys(typeNames).find(k=>typeNames[k]===c?.name);return (mergeLegacy?publicDepartment(dept):dept)||'all';
 }
 function categoryTreeMatches(p,ids){
  const idSet=new Set(ids);let added=true;while(added){added=false;for(const c of state.categories)if(idSet.has(c.parent_id)&&!idSet.has(c.id)){idSet.add(c.id);added=true}}
@@ -750,7 +768,7 @@ function categoryTreeMatches(p,ids){
 }
 function categoryMatches(p,filter){
  const dept=departmentFor(filter);
- if(dept!=='all'&&p.product_type!==dept)return false;
+ if(dept!=='all'&&publicDepartment(p.product_type)!==dept)return false;
  if(filter.startsWith('upcoming:'))return isUpcoming(p)||productUpcomingTiers(p).length>0;
  if(isUpcoming(p))return false;
  if(filter==='service:item')return !!craftService(p);
@@ -759,8 +777,8 @@ function categoryMatches(p,filter){
  if(filter.startsWith('type:'))return true;
  if(filter.startsWith('facet:')){
   if(filter==='facet:item:Siodła'&&isSaddleProduct(p))return true;
-  const name=filter.split(':').slice(2).join(':'),root=categoryRoot(dept);
-  const ids=state.categories.filter(c=>root&&c.parent_id===root.id&&renameCategory(c.name)===name&&!hiddenCategory(c.name)).map(c=>c.id);
+  const name=filter.split(':').slice(2).join(':');
+  const ids=publicChildCategories(dept).filter(c=>renameCategory(c.name)===name).map(c=>c.id);
   return categoryTreeMatches(p,ids);
  }
  if(filter.startsWith('cat:'))return categoryTreeMatches(p,[filter.slice(4)]);
@@ -809,12 +827,12 @@ function productAccentName(p,filter=''){
  return primaryProductCategory(p);
 }
 function primaryProductCategory(p){
- const dept=p.product_type,typeName=typeNames[dept]||'Pozostałe',root=categoryRoot(dept);
- if(!root)return typeName;
+ const dept=publicDepartment(p.product_type),typeName=publicTypeName(p.product_type);
+ if(!publicCategoryRoots(dept).length)return typeName;
  const names=departmentCategories(dept);
  const ordered=[...names.filter(name=>name!=='Z mutacjami'),...names.filter(name=>name==='Z mutacjami')];
  return ordered.find(name=>{
-  const ids=state.categories.filter(c=>c.parent_id===root.id&&!hiddenCategory(c.name)&&renameCategory(c.name)===name).map(c=>c.id);
+  const ids=publicChildCategories(dept).filter(c=>renameCategory(c.name)===name).map(c=>c.id);
   return categoryTreeMatches(p,ids);
  })||typeName;
 }
@@ -870,9 +888,9 @@ function card(p,upcomingView=false,filter=''){
  const levelText=levels.length?'Poziom bazowy: '+(levels.length===1?levels[0]:levels[0]+'–'+levels[levels.length-1]):'';
  const picture=img?'<img loading="lazy" src="'+img+'" alt="'+esc(p.name)+'">':'<div class="image-empty" aria-hidden="true">'+esc(typeIcons[p.product_type]||'✦')+'</div>';
  const action=clickable?'<button type="button" class="product-hit" data-product="'+esc(p.id)+'"'+(preview?' data-product-preview="true"':'')+(serviceOnly?' data-product-service="true"':'')+' aria-label="'+(preview?'Podgląd: ':'Otwórz konfigurację: ')+esc(p.name)+'"></button>':'';
- let badges='<div class="product-tag-row">'+categoryBadge(typeNames[p.product_type]||'Pozostałe');
+ let badges='<div class="product-tag-row">'+categoryBadge(publicTypeName(p.product_type));
  const primary=primaryProductCategory(p);
- if(primary!==typeNames[p.product_type])badges+=categoryBadge(primary,true);
+ if(primary!==publicTypeName(p.product_type))badges+=categoryBadge(primary,true);
  if(service)badges+=categoryBadge('Usługi wykonania',false,'Usługa wykonania');
  if(upcoming)badges+=categoryBadge('Wkrótce');
  else if(preview)badges+=categoryBadge('Wkrótce',false,'Mutacje wkrótce');
@@ -882,13 +900,18 @@ function card(p,upcomingView=false,filter=''){
  if(!upcoming&&p.product_type==='dino')bottom+=saleAvailabilityLabel(p);
  if(!upcoming&&serviceOnly)bottom=serviceCardPrice(service);
  const itemVariants=variantsFor(p.id),qualities=[...new Set(itemVariants.map(v=>v.quality).filter(Boolean))];
- const specs=!serviceOnly&&(p.product_type==='blueprint'||p.product_type==='item')?(qualities.length?'<div class="item-card-quality">'+esc(qualities.join(' · '))+'</div>':'')+itemStatSummary(itemVariants):'';
+ const specs=!serviceOnly&&['blueprint','item'].includes(publicDepartment(p.product_type))?(qualities.length?'<div class="item-card-quality">'+esc(qualities.join(' · '))+'</div>':'')+itemStatSummary(itemVariants):'';
  const details='<h3>'+esc(p.name)+'</h3>'+(levelText?'<div class="base-level">'+esc(levelText)+'</div>':'')+specs+'<p class="desc">'+esc(p.description||'')+'</p>';
  return '<article class="product'+(upcoming?' product-upcoming':'')+(clickable?' product-interactive':'')+'" data-product-category="'+esc(productAccentName(p,filter))+'" style="--product-category-color:'+categoryStyle(productAccentName(p,filter)).color+'"><div class="product-media"><div class="product-picture">'+picture+'</div></div><div class="product-body">'+badges+(!upcoming&&!pending.length?'<div class="product-mid">'+details+'</div>':details)+'<div class="bottom">'+bottom+'</div></div>'+action+'</article>';
 }
 function renderHome(){
- $('homeCategories').innerHTML=Object.entries(typeNames).map(([k,n])=>{const sty=categoryStyle(n);return '<button class="category-card" style="--cat-color:'+sty.color+'" data-page="catalog" data-filter="type:'+k+'"><span class="type-icon" aria-hidden="true">'+esc(sty.icon)+'</span><span>'+esc(n)+' →</span></button>'}).join('');
- const featured=activeProducts().filter(p=>!isUpcoming(p)).slice(0,4);$('featured').innerHTML=featured.length?featured.map(p=>card(p)).join(''):'<div class="empty full">Pierwsze oferty pojawią się po dodaniu produktów przez sprzedawców.</div>'
+ $('homeCategories').innerHTML=publicDepartments.map(([k,n])=>{const sty=categoryStyle(n);return '<button class="category-card" style="--cat-color:'+sty.color+'" data-page="catalog" data-filter="type:'+k+'"><span class="type-icon" aria-hidden="true">'+esc(sty.icon)+'</span><span>'+esc(n)+' →</span></button>'}).join('');
+ const recent=activeProducts().filter(p=>!isUpcoming(p)&&!p.fam_replaced_by).sort((a,b)=>(Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)||String(a.name).localeCompare(String(b.name),'pl',{sensitivity:'base'}));
+ const groups=publicDepartments.map(([dept,name])=>({dept,name,products:recent.filter(p=>publicDepartment(p.product_type)===dept).slice(0,3)})).filter(g=>g.products.length);
+ $('featured').innerHTML=groups.length?groups.map(({dept,name,products})=>{
+  const style=categoryStyle(name);
+  return '<section class="featured-department" data-featured-dept="'+dept+'" style="--featured-color:'+style.color+'" aria-labelledby="featured-heading-'+dept+'"><div class="featured-heading"><h3 id="featured-heading-'+dept+'"><span aria-hidden="true" class="featured-icon">'+esc(style.icon)+'</span>'+esc(name)+'</h3><button type="button" class="ghost tiny featured-link" data-page="catalog" data-filter="type:'+dept+'" aria-label="Przejdź do katalogu: '+esc(name)+'">Zobacz ofertę →</button></div><div class="grid featured-grid">'+products.map(p=>card(p)).join('')+'</div></section>';
+ }).join(''):'<div class="empty full">Pierwsze oferty pojawią się po dodaniu produktów przez sprzedawców.</div>';
 }
 // Wyszukiwanie nie jest ograniczone do nazwy: kategorie, warianty i opis mogą zawierać DLC.
 const normalizeCatalogText=value=>String(value??'').toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
@@ -899,7 +922,7 @@ function catalogSearchText(p){
   let category=byId.get(link.category_id);
   while(category&&!visited.has(category.id)){visited.add(category.id);labels.push(category.name,renameCategory(category.name));category=byId.get(category.parent_id)}
  }
- return normalizeCatalogText([p.name,p.fam_catalog_family,p.fam_saddle_creature,isSaddleProduct(p)?saddleCreatureName(p):'',p.description,typeNames[p.product_type],p.product_type==='dino'?'Dinozaur stworzenie':'',p.dlc,p.expansion,...labels,...variantsFor(p.id).flatMap(v=>[v.variant_name,v.quality,v.dlc,v.expansion,v.description])].filter(x=>x!=null).join(' '));
+ return normalizeCatalogText([p.name,p.fam_catalog_family,p.fam_saddle_creature,isSaddleProduct(p)?saddleCreatureName(p):'',p.description,publicTypeName(p.product_type),p.product_type==='dino'?'Dinozaur stworzenie':'',p.dlc,p.expansion,...labels,...variantsFor(p.id).flatMap(v=>[v.variant_name,v.quality,v.dlc,v.expansion,v.description])].filter(x=>x!=null).join(' '));
 }
 function clearCatalogBudget(){
  $('catalogPriceMin').value='';$('catalogPriceMax').value='';
@@ -955,7 +978,7 @@ const saddleKey=name=>normalizeCatalogText(name).trim().replace(/\s+/g,' ');
 const saddleAliases={'rex':'Rex','t-rex':'Rex','tyrannosaurus':'Rex','tek rex':'Rex','spino':'Spinosaurus','giga':'Giganotosaurus','argy':'Argentavis','anky':'Ankylosaurus','rockdrake':'Rock Drake','theri':'Therizinosaurus','s-gryf':'S-Griffin','s-gryfon':'S-Griffin','s-griffin':'S-Griffin','s-maewing':'S-Maewing','trike':'Triceratops',"s-acrocanthosaurus":"S-Acro","s-ankylosaurus":"S-Ankylo","s-casteroides":"S-Castoroides","s-dire bear":"S-Direbear","s-rock drake":"S-Rockdrake","s-triceratops":"S-Trike","s-pulmonoscorpius":"S-Scorpion","s-titanoscorpius":"S-Scorpion"};
 function canonicalSaddleName(name){const clean=String(name??'').trim().replace(/\s+/g,' '),key=saddleKey(clean);return (Object.hasOwn(saddleAliases,key)?saddleAliases[key]:null)||saddleSeed.find(n=>saddleKey(n)===key)||clean;}
 function saddleCategory(){const root=categoryRoot('item');return state.categories.find(c=>root&&c.parent_id===root.id&&renameCategory(c.name)==='Siodła');}
-function isSaddleProduct(p){const cat=saddleCategory();return p?.product_type==='item'&&(!!String(p.fam_saddle_creature??'').trim()||!!cat&&categoryTreeMatches(p,[cat.id]));}
+function isSaddleProduct(p){if(!p||publicDepartment(p.product_type)!=='item')return false;const ids=publicChildCategories('item').filter(c=>renameCategory(c.name)==='Siodła').map(c=>c.id);return !!String(p.fam_saddle_creature??'').trim()||categoryTreeMatches(p,ids);}
 function saddleCreatureName(p){if(!isSaddleProduct(p))return '';if(p.fam_saddle_creature)return canonicalSaddleName(p.fam_saddle_creature);const cleaned=String(p.name??'').replace(/^\s*(?:siodło|siodlo|saddle)\s*(?:dla|na|[-:–])?\s*/i,'').replace(/\s*(?:siodło|siodlo|saddle)\s*$/i,'').trim();return canonicalSaddleName(cleaned||p.name);}
 function saddleOfferAvailable(p){return p.active&&!isUpcoming(p)&&!p.fam_replaced_by&&(!!craftService(p)||variantsFor(p.id).some(v=>!limited(p,v)||Number(v.stock)>0));}
 function creaturePicture(name){const key=saddleKey(canonicalSaddleName(name));const artKey=Object.hasOwn(saddleVariantArt,key)?saddleVariantArt[key]:key;return Object.hasOwn(saddleArt,artKey)?saddleArt[artKey]:'';}
@@ -968,6 +991,7 @@ let saddleGalleryGroups=new Map();
 function saddleCard(g){const service=g.products.some(p=>craftService(p)),stock=g.products.some(p=>variantsFor(p.id).some(v=>!limited(p,v)||Number(v.stock)>0));return '<button type="button" class="saddle-card" data-saddle-key="'+esc(g.key)+'" aria-label="Siodła: '+esc(g.name)+'"><span class="saddle-card-img">'+saddleImageMarkup(g.name,g.products)+'</span><span class="saddle-card-info"><strong>'+esc(g.name)+'</strong><span class="saddle-availability">'+(service?'Wykonamy siodło':'')+(service&&stock?' · ':'')+(stock?'Gotowe w sprzedaży':'')+'</span></span></button>';}
 function openSaddleGroup(key){const g=saddleGalleryGroups.get(key);if(!g)return;const products=g.products.filter(p=>saddleOfferAvailable(p));if(!products.length)return;if(products.length===1){const p=products[0];openProduct(p.id,false,!!craftService(p));return;}state.config=null;serviceProductId=null;$('configTitle').textContent=g.name+' — siodła';$('configBody').innerHTML='<div class="stack"><h3>Wybierz siodło</h3>'+products.map(p=>'<button type="button" class="ghost saddle-choice" data-product="'+esc(p.id)+'"'+(craftService(p)?' data-product-service="true"':'')+'><strong>'+esc(p.name)+'</strong><span>'+(craftService(p)?esc(serviceMaxLabel(craftService(p))):fromPrice(p)==null?'Gotowy przedmiot':'od '+dd(fromPrice(p)))+'</span></button>').join('')+'</div>';$('configDialog').showModal();}
 function renderCatalog(){
+ if(/^(type|new|upcoming|facet|service):crafting(?::|$)/.test(state.filter))state.filter=validSavedFilter(state.filter);
  let dept=departmentFor(state.filter);
  if(dept==='all'){dept='dino';state.filter='type:dino'}
  if(['blueprint','item'].includes(dept)&&state.filter==='upcoming:'+dept||dept==='item'&&state.filter==='service:item')state.filter='type:'+dept;
@@ -975,7 +999,7 @@ function renderCatalog(){
  const saddleView=state.filter==='facet:item:Siodła',name=typeNames[dept],search=normalizeCatalogText($('search').value).trim().split(/\s+/).filter(Boolean),preview=state.filter.startsWith('upcoming:');
  $('catalogTitle').textContent=saddleView?'Siodła':name;$('catalogPath').textContent=saddleView?name+' · Siodła':name;
  const filters=[['type:'+dept,'Wszystkie'],['new:'+dept,'Nowo dodane'],...departmentCategories(dept).map(n=>['facet:'+dept+':'+n,n]),...(['blueprint','item'].includes(dept)?[]:[['upcoming:'+dept,'Wkrótce']])];
- const pool=activeProducts().filter(p=>p.product_type===dept&&(preview?(isUpcoming(p)||productUpcomingTiers(p).length>0):!isUpcoming(p))).map(p=>({p,price:catalogPrice(p,preview,state.filter)}));
+ const pool=activeProducts().filter(p=>publicDepartment(p.product_type)===dept&&(preview?(isUpcoming(p)||productUpcomingTiers(p).length>0):!isUpcoming(p))).map(p=>({p,price:catalogPrice(p,preview,state.filter)}));
  const budget=syncCatalogBudget(dept,preview);
  $('clearCatalogSearch').disabled=!$('search').value;
  $('clearCatalogPrice').disabled=!$('catalogPriceMin').value&&!$('catalogPriceMax').value&&!budget.error;
@@ -1845,7 +1869,7 @@ function renderSeller(){if(!isSeller())return;$('roleLabel').textContent=state.r
 let productEditorGeneration=0,productImageGeneration=0,productImageLoading=false,productSaveBusy=false,editorCategoryType=null,editorCategoryChoices={};
 function editorCategoriesFor(type){
  const root=categoryRoot(type);if(!root)return [];
- return state.categories.filter(c=>c.id!==root.id&&!hiddenCategory(c.name)&&!['Wkrótce','Wszystkie','Nowo dodane'].includes(c.name)&&departmentFor('cat:'+c.id)===type);
+ return state.categories.filter(c=>c.id!==root.id&&!hiddenCategory(c.name)&&!['Wkrótce','Wszystkie','Nowo dodane'].includes(c.name)&&departmentFor('cat:'+c.id,false)===type);
 }
 function getEditorCategorySelection(){return [...$('editCategories').querySelectorAll('.categoryCheck:checked')].map(x=>x.value)}
 function renderEditCategories(chosen){
@@ -1873,7 +1897,7 @@ function readServiceEditor(type){
  return {parameter,max_value,price_own,price_shop};
 }
 function allSaddleSpecies(){const names=new Map(saddleSeed.map(n=>[saddleKey(n),n]));for(const p of state.products)if(isSaddleProduct(p)&&!p.fam_replaced_by){const name=saddleCreatureName(p);if(name&&!names.has(saddleKey(name)))names.set(saddleKey(name),name)}return [...names.values()].sort((a,b)=>a.localeCompare(b,'pl',{sensitivity:'base'}));}
-function productsForSaddle(name){const key=saddleKey(name);return state.products.filter(p=>!p.fam_replaced_by&&isSaddleProduct(p)&&saddleKey(saddleCreatureName(p))===key);}
+function productsForSaddle(name){const key=saddleKey(name);return state.products.filter(p=>!p.fam_replaced_by&&p.product_type==='item'&&isSaddleProduct(p)&&saddleKey(saddleCreatureName(p))===key);}
 function syncSaddleEditor(){const item=$('pType').value==='item';$('pSaddleWrap').hidden=!item;$('pSaddleCreature').disabled=!item;$('pSaddleChoices').innerHTML=allSaddleSpecies().map(n=>'<option value="'+esc(n)+'"></option>').join('');}
 $('pSaddleCreature').onchange=()=>{if($('pType').value==='item'&&$('pSaddleCreature').value.trim()){const c=saddleCategory();if(c)renderEditCategories([...new Set([...getEditorCategorySelection(),c.id])]);}saveProductDraft()};
 function renderSaddleRoster(){if(!isSeller())return;const query=saddleKey($('saddleRosterSearch').value),only=$('saddleOnlyOwned').checked,names=allSaddleSpecies();let owned=0;const rows=names.map(name=>{const ps=productsForSaddle(name),active=ps.filter(saddleOfferAvailable),hasBP=active.some(p=>craftService(p));if(active.length)owned++;if(query&&!saddleKey(name).includes(query)||only&&!active.length)return '';const label=hasBP?'Mamy BP do wykonania':active.length?'Gotowe w sprzedaży':ps.length?'Nieopublikowane':'Brak oferty';return '<div class="saddle-roster-row"><div class="saddle-roster-image">'+saddleImageMarkup(name,ps)+'</div><div class="saddle-roster-name"><strong>'+esc(name)+'</strong><small class="'+(active.length?'good':'muted')+'">'+label+'</small></div><div class="saddle-roster-actions">'+(ps.length?ps.map(p=>'<button type="button" class="ghost tiny" data-saddle-edit="'+esc(p.id)+'">'+(ps.length===1?'Konfiguruj':'Edytuj: '+esc(p.name))+'</button>').join(''):'<button type="button" class="ghost tiny" data-saddle-create="'+esc(name)+'">Dodaj ofertę BP</button>')+(ps.length&&!ps.some(p=>craftService(p))?'<button type="button" class="gold tiny" data-saddle-enable="'+esc(ps[0].id)+'">Włącz wykonanie</button>':'')+'</div></div>';}).filter(Boolean);$('saddleRosterCount').textContent=owned+' stworzeń w ofercie';$('saddleRoster').innerHTML=rows.join('')||'<p class="muted">Nie znaleziono stworzeń.</p>';}
