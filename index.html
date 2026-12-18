@@ -127,6 +127,21 @@ button:focus-visible,a:focus-visible{outline:3px solid #f4cb83!important;outline
 <dialog id="authDialog"><div class="dialog-header"><h2 id="authTitle">Twoje konto</h2><button class="ghost" data-close="authDialog" aria-label="Zamknij">✕</button></div><div id="authBody"></div></dialog>
 <dialog id="guestCodeDialog"><div class="dialog-header"><h2 id="guestCodeTitle">Kod dostępu</h2><button class="ghost" data-close="guestCodeDialog" aria-label="Zamknij">✕</button></div><div class="stack"><p>Zachowaj ten prywatny kod. Umożliwi Ci odzyskanie zamówienia na innym urządzeniu lub po wyczyszczeniu danych przeglądarki.</p><input id="guestAccessCode" readonly autocomplete="off" spellcheck="false" aria-label="Prywatny kod dostępu"><button type="button" class="gold" id="copyGuestCode">Kopiuj kod</button><button type="button" class="ghost" data-close="guestCodeDialog">Gotowe</button><small class="muted">Nie udostępniaj kodu innym osobom.</small></div></dialog>
 <dialog id="captchaDialog" aria-labelledby="captchaTitle" style="width:min(440px,94vw)"><div class="stack"><h2 id="captchaTitle" style="font-size:26px;margin:0">Weryfikacja bezpieczeństwa</h2><p class="muted" id="captchaStatus" role="status" style="margin:0">Sprawdzanie połączenia…</p><div id="captchaWidget" style="display:flex;justify-content:center;min-height:75px"></div><button id="captchaCancel" type="button" class="ghost">Anuluj</button></div></dialog>
+<dialog id="sellerStatusDialog" aria-labelledby="sellerStatusTitle" style="width:min(650px,94vw)">
+<div class="dialog-header"><h2 id="sellerStatusTitle">Potwierdź zmianę statusu</h2><button id="sellerStatusClose" type="button" class="ghost" aria-label="Zamknij">✕</button></div>
+<div class="stack">
+<p id="sellerStatusOrder" class="muted"></p>
+<div class="row"><span id="sellerStatusFrom" class="tag"></span><span aria-hidden="true">→</span><strong id="sellerStatusTo"></strong></div>
+<p id="sellerStatusStockNote" class="notice" hidden></p>
+<div id="sellerStatusLegacy" class="stack" hidden></div>
+<p>Czy wysłać klientowi powiadomienie na Discordzie? Wiadomość zostanie wysłana tylko wtedy, gdy klient włączył powiadomienia dla tego zamówienia.</p>
+<p id="sellerStatusFeedback" class="notice bad" role="status" hidden></p>
+<div class="row" style="flex-wrap:wrap">
+<button id="sellerStatusSaveSilent" class="ghost" type="button">Zapisz bez powiadomienia</button>
+<button id="sellerStatusSaveNotify" class="gold" type="button">Zapisz i wyślij</button>
+</div>
+<button id="sellerStatusAbort" class="ghost tiny" type="button">Anuluj zmianę</button>
+</div></dialog>
 <dialog id="discordProfileDialog" aria-labelledby="discordProfileTitle" style="width:min(590px,94vw)"><div class="dialog-header"><h2 id="discordProfileTitle">Powiadomienia Discord</h2><button class="ghost" data-close="discordProfileDialog" aria-label="Zamknij">✕</button></div><div class="stack"><p id="discordProfileInfo">Discord niepołączony</p><p class="muted">Tylko statusy zamówień, które wybierzesz. Bez reklam i informacji o nowych produktach.</p><p id="discordProfileFeedback" class="notice" role="status" hidden></p><button id="discordConnectBtn" type="button" class="primary">Połącz konto Discord</button><form id="discordProfileRecoverForm" class="stack"><div><label for="discordProfileRecoveryInput">Masz kod powiadomień z innego urządzenia?</label><input id="discordProfileRecoveryInput" placeholder="Prywatny kod powiadomień" maxlength="150" autocomplete="off" spellcheck="false" required></div><button id="discordProfileRecoverBtn" type="submit" class="ghost">Odzyskaj połączenie</button></form><div id="discordVerifiedControls" class="stack" hidden><div id="discordProfileCodeBox" class="stack" hidden><p>Zapisz prywatny kod powiadomień. Dzięki niemu nie musisz ponownie autoryzować Discorda na innym urządzeniu.</p><input id="discordProfileCode" aria-label="Prywatny kod powiadomień" readonly autocomplete="off" spellcheck="false"><button id="copyDiscordProfileCode" type="button" class="gold">Kopiuj kod powiadomień</button></div><button id="rotateDiscordProfileCode" type="button" class="ghost">Wygeneruj nowy kod powiadomień</button><small class="muted">Nowy kod unieważni poprzedni.</small><button id="disconnectDiscordProfile" type="button" class="danger">Wyłącz wszystkie powiadomienia i odłącz Discord</button><small class="muted">Odłączenie unieważni kod oraz połączenia na innych urządzeniach.</small></div></div></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -163,7 +178,7 @@ const statNames={health:'HP',weight:'Waga',stamina:'Stamina',melee_damage:'DMG',
 const stages={adult:'Dorosły',egg:'Wyklucie przy odbiorze (imprint kupującego)'};
 const genders={male:'Samiec',female:'Samica'};
 const statuses={pending:'Oczekujące',accepted:'Przyjęte',in_progress:'W realizacji',ready:'Gotowe do odbioru',completed:'Zrealizowane',cancelled:'Anulowane'};
-const state={db:null,session:null,role:'buyer',products:[],variants:[],prices:[],categories:[],links:[],filter:'type:dino',page:'home',sellerTab:'products',cart:[],editOrder:null,myOrders:[],config:null,editingProduct:null,editingVariant:null,loaded:false,busy:false};
+const state={db:null,session:null,role:'buyer',products:[],variants:[],prices:[],categories:[],links:[],filter:'type:dino',page:'home',sellerTab:'products',cart:[],editOrder:null,myOrders:[],sellerOrders:[],config:null,editingProduct:null,editingVariant:null,loaded:false,busy:false};
 // Lokalny szkic formularza sprzedawcy (oddzielnie dla konta).
 let draftOwner=null;
 let drafts={forms:{},selection:{product:null,variants:{}}};
@@ -754,7 +769,7 @@ $('authNav').onclick=openAuth;
 let authGeneration=0;
 async function syncAuth(session){
  const generation=++authGeneration,oldId=state.session?.user?.id||null,nextId=session?.user?.id||null,sameUser=oldId===nextId&&!!nextId,oldRole=state.role;
- if(!sameUser){if(state.editOrder)finishOrderEdit(true);state.myOrders=[];discordProfile={connected:false};discordProfileOwner=nextId;discordCodeMemory='';discordProfileRevision++;renderDiscordProfile();}
+ if(!sameUser){if(state.editOrder)finishOrderEdit(true);state.myOrders=[];state.sellerOrders=[];if($('sellerStatusDialog').open)$('sellerStatusDialog').close();discordProfile={connected:false};discordProfileOwner=nextId;discordCodeMemory='';discordProfileRevision++;renderDiscordProfile();}
  state.session=session;
  if(!sameUser){state.role='buyer';setupDraftOwner(nextId);}
  if(session&&!session.user.is_anonymous){try{const role=unpack(await state.db.from('user_roles').select('role').eq('user_id',session.user.id).maybeSingle());if(generation!==authGeneration)return;state.role=role?.role||'buyer'}catch(e){fail(e);state.role='buyer'}}
@@ -769,9 +784,9 @@ async function syncAuth(session){
  if(!sameUser&&session)refreshDiscordProfile();
 }
 function orderDetails(i){const o=i.selected_options||{};if(o.base_level!=null)return [i.variant_name,'Poziom '+o.final_level,o.mutation_tier?((o.mutation_tier===255?'MAX ':'Mutacje ')+o.mutation_tier+' ('+(o.stats||[]).map(k=>statNames[k]||k).join(', ')+')'):'Bez mutacji',o.neutered?'Kastrat':'Niekastrat',genders[o.gender],stages[o.life_stage]].filter(Boolean).join(' • ');return [i.variant_name,o.quality,o.armor!=null?'Pancerz '+o.armor:null,o.weapon_damage!=null?'DMG '+o.weapon_damage:null,o.durability!=null?'Wytrzymałość '+o.durability:null].filter(Boolean).join(' • ')}
-async function loadOrders(seller,quiet=false){const container=$(seller?'sellerOrderList':'orderList');if(seller&&!isSeller())return;if(!state.session){state.myOrders=[];container.innerHTML='<div class="empty">Nie masz jeszcze zamówień w tej przeglądarce.</div>';return}if(!quiet)container.textContent='Wczytywanie zamówień…';try{const owner=state.session.user.id;const orders=unpack(await (seller?state.db.from('orders').select('*,order_items(*)').order('created_at',{ascending:false}):state.db.rpc('get_my_orders')));if(state.session?.user?.id!==owner)return;if(!seller)state.myOrders=orders;container.innerHTML=orders.length?orders.map(o=>{
- const terminal=['completed','cancelled'].includes(o.status);const allowed=Object.keys(statuses).filter(k=>k===o.status||(!terminal&&(k==='cancelled'||Object.keys(statuses).indexOf(k)>Object.keys(statuses).indexOf(o.status))));
- return '<article class="order"><div class="order-head"><div><h3>Zamówienie '+esc(playerOrderLabel(o))+'</h3><span class="muted">'+esc(new Date(o.created_at).toLocaleString('pl-PL'))+'</span></div><div><span class="tag">'+esc(statuses[o.status]||o.status)+'</span><p class="price">'+dd(o.total_dd)+'</p></div></div>'+(seller?'<p>'+esc([o.buyer_name,o.tribe_name,o.discord_name,o.server_name].filter(Boolean).join(' • '))+'</p>':'')+(o.customer_note?'<p class="notice">'+esc(o.customer_note)+'</p>':'')+(o.order_items||[]).map(i=>'<div class="orderitem"><strong>'+esc(i.product_name)+' × '+i.quantity+'</strong><p class="muted">'+esc(orderDetails(i))+'</p><span class="price">'+dd(i.subtotal_dd)+'</span></div>').join('')+(seller&&!terminal?'<div class="row"><select data-order-status="'+esc(o.id)+'" style="max-width:230px">'+allowed.map(k=>option(k,statuses[k],k===o.status)).join('')+'</select><button class="tiny primary" data-save-order="'+esc(o.id)+'">Zapisz status</button></div>':'')+(!seller&&o.payment_status==='unpaid'&&Number.isInteger(o.order_revision)&&['pending','accepted'].includes(o.status)?'<div class="row">'+(o.status==='pending'?'<button type="button" class="tiny" data-customer-edit="'+esc(o.id)+'">Edytuj zamówienie</button>':'')+'<button type="button" class="tiny danger" data-customer-cancel="'+esc(o.id)+'">Anuluj zamówienie</button></div>':'')+(!seller&&(o.discord_notifications_enabled||!terminal)?'<div class="row"><small class="muted">'+(o.discord_notifications_enabled?'Powiadomienia Discord: włączone':'Powiadomienia Discord: wyłączone')+'</small><button type="button" class="ghost tiny" data-discord-order="'+esc(o.id)+'" data-discord-enabled="'+String(!!o.discord_notifications_enabled)+'">'+(o.discord_notifications_enabled?'Wyłącz':'Włącz')+'</button></div>':'')+(!seller&&o.discord_notification_failed?'<p class="notice">Nie udało się dostarczyć powiadomienia na Discordzie. Sprawdź, czy <a href="'+esc(DISCORD_INSTALL_URL)+'" target="_blank" rel="noopener noreferrer">aplikacja jest dodana do Twojego konta</a> i czy możesz odbierać wiadomości prywatne.</p>':'')+(seller&&state.role==='admin'&&o.status==='cancelled'?'<div class="row"><button type="button" class="tiny danger" data-delete-order="'+esc(o.id)+'" data-order-number="'+esc(playerOrderNumber(o))+'" data-order-player="'+esc(playerOrderName(o))+'">Usuń zamówienie</button></div>':'') +(!seller&&o.guest_order&&savedOrderCode(o.id)?'<div class="row"><button type="button" class="ghost tiny" data-guest-code="'+esc(o.id)+'">Pokaż kod dostępu</button></div>':'')+'</article>'
+async function loadOrders(seller,quiet=false){const container=$(seller?'sellerOrderList':'orderList');if(seller&&!isSeller())return;if(!state.session){state.myOrders=[];container.innerHTML='<div class="empty">Nie masz jeszcze zamówień w tej przeglądarce.</div>';return}if(!quiet)container.textContent='Wczytywanie zamówień…';try{const owner=state.session.user.id;const orders=unpack(await (seller?state.db.from('orders').select('*,order_items(*)').order('created_at',{ascending:false}):state.db.rpc('get_my_orders')));if(state.session?.user?.id!==owner)return;if(seller){if(!isSeller())return;state.sellerOrders=orders}else state.myOrders=orders;container.innerHTML=orders.length?orders.map(o=>{
+ const terminal=['completed','cancelled'].includes(o.status);const allowed=Object.keys(statuses);
+ return '<article class="order"><div class="order-head"><div><h3>Zamówienie '+esc(playerOrderLabel(o))+'</h3><span class="muted">'+esc(new Date(o.created_at).toLocaleString('pl-PL'))+'</span></div><div><span class="tag">'+esc(statuses[o.status]||o.status)+'</span><p class="price">'+dd(o.total_dd)+'</p></div></div>'+(seller?'<p>'+esc([o.buyer_name,o.tribe_name,o.discord_name,o.server_name].filter(Boolean).join(' • '))+'</p>':'')+(o.customer_note?'<p class="notice">'+esc(o.customer_note)+'</p>':'')+(o.order_items||[]).map(i=>'<div class="orderitem"><strong>'+esc(i.product_name)+' × '+i.quantity+'</strong><p class="muted">'+esc(orderDetails(i))+'</p><span class="price">'+dd(i.subtotal_dd)+'</span></div>').join('')+(seller?'<div class="row"><select aria-label="Status zamówienia" data-order-status="'+esc(o.id)+'" style="max-width:230px">'+allowed.map(k=>option(k,statuses[k],k===o.status)).join('')+'</select><button class="tiny primary" data-save-order="'+esc(o.id)+'">Zapisz status</button></div>':'')+(!seller&&o.payment_status==='unpaid'&&Number.isInteger(o.order_revision)&&['pending','accepted'].includes(o.status)?'<div class="row">'+(o.status==='pending'?'<button type="button" class="tiny" data-customer-edit="'+esc(o.id)+'">Edytuj zamówienie</button>':'')+'<button type="button" class="tiny danger" data-customer-cancel="'+esc(o.id)+'">Anuluj zamówienie</button></div>':'')+(!seller&&(o.discord_notifications_enabled||!terminal)?'<div class="row"><small class="muted">'+(o.discord_notifications_enabled?'Powiadomienia Discord: włączone':'Powiadomienia Discord: wyłączone')+'</small><button type="button" class="ghost tiny" data-discord-order="'+esc(o.id)+'" data-discord-enabled="'+String(!!o.discord_notifications_enabled)+'">'+(o.discord_notifications_enabled?'Wyłącz':'Włącz')+'</button></div>':'')+(!seller&&o.discord_notification_failed?'<p class="notice">Nie udało się dostarczyć powiadomienia na Discordzie. Sprawdź, czy <a href="'+esc(DISCORD_INSTALL_URL)+'" target="_blank" rel="noopener noreferrer">aplikacja jest dodana do Twojego konta</a> i czy możesz odbierać wiadomości prywatne.</p>':'')+(seller&&state.role==='admin'&&o.status==='cancelled'?'<div class="row"><button type="button" class="tiny danger" data-delete-order="'+esc(o.id)+'" data-order-number="'+esc(playerOrderNumber(o))+'" data-order-player="'+esc(playerOrderName(o))+'">Usuń zamówienie</button></div>':'') +(!seller&&o.guest_order&&savedOrderCode(o.id)?'<div class="row"><button type="button" class="ghost tiny" data-guest-code="'+esc(o.id)+'">Pokaż kod dostępu</button></div>':'')+'</article>'
  }).join(''):'<div class="empty">Nie ma jeszcze zamówień.</div>'}catch(e){if(!quiet){container.textContent='Nie można pobrać zamówień.';fail(e)}}}
 $('orderList').addEventListener('click',async e=>{
  if(!state.session||state.busy)return;
@@ -807,7 +822,58 @@ $('orderList').addEventListener('click',async e=>{
  }catch(err){fail(err)}finally{cancel.disabled=false;state.busy=false}
 });
 $('refreshOrders').onclick=()=>loadOrders(false);$('refreshSellerOrders').onclick=()=>loadOrders(true);
-$('sellerOrderList').addEventListener('click',async e=>{const b=e.target.closest('[data-save-order]');if(!b||!isSeller())return;const id=b.dataset.saveOrder,sel=$('sellerOrderList').querySelector('[data-order-status="'+id+'"]');if(!sel)return;if(sel.value==='cancelled'&&!confirm('Anulować zamówienie i zwrócić zarezerwowane egzemplarze do magazynu?'))return;b.disabled=true;try{unpack(await state.db.rpc('update_order_status',{p_order_id:id,p_status:sel.value}));showToast('Zapisano status zamówienia.');await loadOrders(true);await loadData()}catch(err){fail(err)}finally{b.disabled=false}});
+let sellerStatusChange=null,sellerStatusBusy=false;
+function sellerStatusFeedback(text=''){const el=$('sellerStatusFeedback');el.textContent=text;el.hidden=!text}
+function openSellerStatusChange(order,target){
+ if(!isSeller()||sellerStatusBusy||!order||!Object.hasOwn(statuses,target))return;
+ if(target===order.status)return showToast('Wybierz inny status zamówienia.');
+ if(!Number.isInteger(order.order_revision))return showToast('Odśwież listę zamówień przed zmianą statusu.',true);
+ const legacy=(order.order_items||[]).filter(i=>i.fam_stock_quantity===null);
+ sellerStatusChange={id:order.id,owner:state.session.user.id,from:order.status,to:target,revision:order.order_revision,legacy};
+ $('sellerStatusOrder').textContent='Zamówienie '+playerOrderLabel(order);
+ $('sellerStatusFrom').textContent=statuses[order.status]||order.status;
+ $('sellerStatusTo').textContent=statuses[target];
+ let note='';
+ if(target==='cancelled')note='Zarezerwowane lub rozliczone egzemplarze wrócą do magazynu. Anuluj tylko wtedy, gdy towar nie został wydany lub wrócił do magazynu.';
+ else if(order.status==='cancelled')note='Przywrócenie zamówienia ponownie pomniejszy magazyn o pierwotnie zarezerwowane egzemplarze. Jeśli zabraknie towaru, zmiana nie zostanie zapisana.';
+ else if(order.status==='completed')note='Cofnięcie realizacji nie pobiera ponownie produktów z magazynu.';
+ if(order.payment_status==='paid')note+=(note?' ':'')+'Status płatności pozostaje bez zmian; ewentualne rozliczenie DD wykonaj w grze.';
+ $('sellerStatusStockNote').textContent=note;$('sellerStatusStockNote').hidden=!note;
+ $('sellerStatusLegacy').hidden=!legacy.length;
+ $('sellerStatusLegacy').innerHTML=legacy.length?'<p class="notice">Starsze zamówienie: potwierdź, które pozycje pierwotnie pomniejszyły magazyn. Nie wybieraj na podstawie obecnych ustawień wariantu.</p>'+legacy.map(i=>'<div><label for="legacyStock-'+esc(i.id)+'">'+esc(i.product_name)+' × '+esc(i.quantity)+'</label><select id="legacyStock-'+esc(i.id)+'" required><option value="">Wybierz pierwotną rezerwację…</option><option value="0">Bez rezerwacji (0 szt.)</option><option value="'+esc(i.quantity)+'">Z magazynu ('+esc(i.quantity)+' szt.)</option></select></div>').join(''):'';
+ sellerStatusFeedback();
+ if(!$('sellerStatusDialog').open)$('sellerStatusDialog').showModal();
+}
+function cancelSellerStatusChange(){if(!sellerStatusBusy){$('sellerStatusDialog').close();sellerStatusChange=null}}
+$('sellerStatusClose').onclick=cancelSellerStatusChange;$('sellerStatusAbort').onclick=cancelSellerStatusChange;
+$('sellerStatusDialog').addEventListener('cancel',e=>{if(sellerStatusBusy)e.preventDefault();else sellerStatusChange=null});
+$('sellerStatusDialog').addEventListener('close',()=>{if(!sellerStatusBusy)sellerStatusChange=null});
+async function saveSellerStatusChange(notify){
+ const c=sellerStatusChange;
+ if(!c||sellerStatusBusy||!isSeller()||state.session.user.id!==c.owner)return;
+ const legacy={};
+ for(const i of c.legacy){const value=$('legacyStock-'+i.id).value;if(!['0',String(i.quantity)].includes(value))return sellerStatusFeedback('Ustal pierwotną rezerwację wszystkich oznaczonych pozycji.');legacy[i.id]=Number(value)}
+ sellerStatusBusy=true;
+ const buttons=['sellerStatusClose','sellerStatusAbort','sellerStatusSaveSilent','sellerStatusSaveNotify'];
+ for(const id of buttons)$(id).disabled=true;
+ sellerStatusFeedback();
+ try{
+  unpack(await state.db.rpc('fam_correct_order_status',{p_order_id:c.id,p_expected_status:c.from,p_expected_revision:c.revision,p_status:c.to,p_notify:notify,p_legacy_stock:legacy}));
+  $('sellerStatusDialog').close();sellerStatusChange=null;
+  showToast(notify?'Zapisano status. Powiadomienie zostanie wysłane, jeśli klient wyraził zgodę.':'Zapisano status bez powiadomienia.');
+  await loadOrders(true);await loadData();
+ }catch(err){if($('sellerStatusDialog').open)sellerStatusFeedback(err?.message||'Nie udało się zmienić statusu.');else fail(err)}
+ finally{sellerStatusBusy=false;for(const id of buttons)$(id).disabled=false}
+}
+$('sellerStatusSaveSilent').onclick=()=>saveSellerStatusChange(false);
+$('sellerStatusSaveNotify').onclick=()=>saveSellerStatusChange(true);
+$('sellerOrderList').addEventListener('click',e=>{
+ const b=e.target.closest('[data-save-order]');if(!b||!isSeller()||sellerStatusBusy)return;
+ const order=state.sellerOrders.find(o=>o.id===b.dataset.saveOrder);
+ if(!order)return;
+ const sel=$('sellerOrderList').querySelector('[data-order-status="'+order.id+'"]');
+ if(!sel)return;openSellerStatusChange(order,sel.value);
+});
 $('sellerOrderList').addEventListener('click',async e=>{
  const b=e.target.closest('[data-delete-order]');if(!b||!state.session||state.role!=='admin'||b.disabled)return;
  const id=b.dataset.deleteOrder,label='#'+b.dataset.orderNumber+(b.dataset.orderPlayer?' · '+b.dataset.orderPlayer:'');
