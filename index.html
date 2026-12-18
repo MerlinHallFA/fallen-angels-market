@@ -316,6 +316,30 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 @media(max-width:850px){.catalog-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-search-control{grid-column:1/-1}}
 @media(max-width:500px){.catalog-tools{grid-template-columns:1fr;padding:12px;gap:11px}.catalog-search-control{grid-column:auto}.catalog-tools label{margin-bottom:5px}}
 
+
+/* Przedmioty i blueprinty — parametry przedmiotu zamiast profilu genetycznego. */
+.item-card-quality{color:#c6c5ff;font-size:13px;font-weight:750;overflow-wrap:anywhere}
+.item-stat-summary{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.item-stat-summary>span{display:flex;flex-direction:column;justify-content:center;flex:1 1 66px;min-width:0;padding:7px;border:1px solid #53667c;border-radius:7px;background:#10202d}
+.item-stat-summary small,.item-stat-detail small{color:#a6bad0;font-size:11px;display:block;font-weight:650}
+.item-stat-summary strong{font-size:14px;color:#e5edf8;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.item-spec-panel{display:grid;gap:12px;padding:14px;border:1px solid #52677d;border-radius:12px;background:#13212c}
+.item-quality{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#b9c9d8}
+.item-quality strong{color:#c6c5ff;overflow-wrap:anywhere}
+.item-stat-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}
+.item-stat-detail{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #52677d;border-radius:8px;background:#192a37}
+.item-stat-detail>span{color:#8abde0;font-size:21px}
+.item-stat-detail strong{font-size:21px;color:#f0f3f8;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.item-materials h3,.item-materials-editor h3{margin:0 0 8px}
+.item-materials dl{display:grid;gap:4px;margin:0}
+.item-materials dl>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;background:#0e1c27;border-radius:6px}
+.item-materials dt{overflow-wrap:anywhere;color:#dce7f0}.item-materials dd{margin:0;color:#9be0d0;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.item-materials-editor textarea{min-height:110px}
+
+.service-card-note{color:#a1d9cb;font-size:12px;line-height:1.35;flex:0 0 100%}
+.service-mode{display:flex;gap:8px;flex-wrap:wrap}.service-mode button{flex:1 1 190px}
+.service-quote-panel h3{margin:0;color:#78dfc9}.service-quote-panel p{margin:0}.service-max{font-weight:750;color:#d7f0e9}
+.service-quote-panel textarea{min-height:110px}.service-editor h3{color:#83d8c6;margin:0 0 10px}.service-editor .formgrid{margin-top:12px}
 </style>
 </head>
 <body>
@@ -354,7 +378,7 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 <section id="orders" class="page" hidden><div class="sectionhead"><h2>Moje zamówienia</h2><div class="row"><button class="ghost tiny" id="manageDiscordOrders">Powiadomienia Discord</button><button class="ghost tiny" id="refreshOrders">Odśwież</button></div></div><div class="panel stack" style="margin-bottom:20px"><form id="recoverOrderForm" class="stack"><div><label for="recoverOrderCode">Odzyskaj zamówienie z innego urządzenia</label><input id="recoverOrderCode" maxlength="100" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Prywatny kod dostępu" required></div><div><button id="recoverOrderBtn" type="submit" class="primary">Odzyskaj zamówienie</button></div><small class="muted">Kod daje dostęp do zamówienia. Zachowaj go dla siebie.</small></form></div><div id="orderList"></div></section>
 <section id="seller" class="page" hidden><div class="sectionhead"><div><div class="eyebrow">Fallen Angels</div><h2>Panel plemienia</h2></div><span id="roleLabel" class="role"></span></div><div class="filters seller-tabs"><button id="tabProducts" class="filter selected">Produkty i warianty</button><button id="tabOrders" class="filter">Zamówienia klientów</button><button id="tabRoles" class="filter" hidden>Uprawnienia</button><button id="tabAppearance" class="filter" hidden>Wygląd sklepu</button></div>
 <div id="sellerProducts" class="seller-editor">
-<div class="panel stack"><h3>Produkt</h3><label for="editProduct">Wybierz produkt do edycji</label><select id="editProduct"></select><form id="productForm" class="formgrid"><div><label for="pName">Nazwa produktu *</label><input id="pName" maxlength="100" required placeholder="np. Rex"></div><div><label for="pType">Rodzaj *</label><select id="pType"><option value="dino">Dinozaur</option><option value="blueprint">Blueprint</option><option value="item">Gotowy przedmiot</option><option value="crafting">Na zamówienie</option><option value="other">Pozostałe</option></select><small id="pTypeHint" class="muted" hidden></small></div><div><label for="pGroupMode">Grupowanie w katalogu</label><select id="pGroupMode"><option value="az">Alfabetycznie</option><option value="family">Według rodziny</option></select></div><div id="pFamilyWrap" hidden><label for="pFamily">Nazwa rodziny *</label><input id="pFamily" maxlength="100" placeholder="np. Rex" list="pFamilySuggestions"><datalist id="pFamilySuggestions"></datalist><small class="muted">Podaj wspólną nazwę, np. Rex dla Tek Rex i X-Rex. Przy sortowaniu po nazwie staną obok Rexa.</small></div><div class="full"><label for="pDesc">Opis</label><textarea id="pDesc" maxlength="3000"></textarea></div><div class="full product-image-editor"><label for="pImageFile">Grafika produktu</label><div class="row"><input id="pImageFile" type="file" accept="image/webp,image/jpeg,image/png" aria-describedby="pImageFeedback"><button id="pImageClear" type="button" class="ghost tiny" hidden>Usuń grafikę</button></div><small class="muted">Wybierz JPG, PNG lub WEBP do 15 MB. Grafika zostanie skompresowana i opublikowana po zapisaniu produktu.</small><div><label for="pImage">Lub adres zdjęcia (HTTPS)</label><input id="pImage" type="url" placeholder="https://…"></div><input id="pImageData" type="hidden"><img id="pImagePreview" class="product-image-preview" alt="Podgląd zdjęcia produktu" hidden><small id="pImageFeedback" class="muted" role="status"></small></div><div class="full"><label id="pCategoriesLabel">Kategorie</label><div id="editCategories" class="checks" role="group" aria-labelledby="pCategoriesLabel"></div></div><div class="full product-publish-options"><label class="check"><input id="pUpcoming" type="checkbox"> Wkrótce – cały produkt</label><small class="muted">Użyj np. przy łączeniu statystyk bazowych. Blokuje zakup wszystkich wersji produktu, lecz pozwala oglądać poziom i statystyki dinozaura. Jeśli sprzedajesz już bazowe dinozaury, pozostaw odznaczone i oznacz tylko mutacje przy cenniku wariantu.</small><label class="check"><input id="pActive" type="checkbox" checked> Widoczny w katalogu</label></div><button id="pSave" class="gold full" type="submit">Zapisz produkt</button></form></div>
+<div class="panel stack"><h3>Produkt</h3><label for="editProduct">Wybierz produkt do edycji</label><select id="editProduct"></select><form id="productForm" class="formgrid"><div><label for="pName">Nazwa produktu *</label><input id="pName" maxlength="100" required placeholder="np. Rex"></div><div><label for="pType">Rodzaj *</label><select id="pType"><option value="dino">Dinozaur</option><option value="blueprint">Blueprint</option><option value="item">Gotowy przedmiot</option><option value="crafting">Na zamówienie</option><option value="other">Pozostałe</option></select><small id="pTypeHint" class="muted" hidden></small></div><div><label for="pGroupMode">Grupowanie w katalogu</label><select id="pGroupMode"><option value="az">Alfabetycznie</option><option value="family">Według rodziny</option></select></div><div id="pFamilyWrap" hidden><label for="pFamily">Nazwa rodziny *</label><input id="pFamily" maxlength="100" placeholder="np. Rex" list="pFamilySuggestions"><datalist id="pFamilySuggestions"></datalist><small class="muted">Podaj wspólną nazwę, np. Rex dla Tek Rex i X-Rex. Przy sortowaniu po nazwie staną obok Rexa.</small></div><div class="full"><label for="pDesc">Opis</label><textarea id="pDesc" maxlength="3000"></textarea></div><div class="full product-image-editor"><label for="pImageFile">Grafika produktu</label><div class="row"><input id="pImageFile" type="file" accept="image/webp,image/jpeg,image/png" aria-describedby="pImageFeedback"><button id="pImageClear" type="button" class="ghost tiny" hidden>Usuń grafikę</button></div><small class="muted">Wybierz JPG, PNG lub WEBP do 15 MB. Grafika zostanie skompresowana i opublikowana po zapisaniu produktu.</small><div><label for="pImage">Lub adres zdjęcia (HTTPS)</label><input id="pImage" type="url" placeholder="https://…"></div><input id="pImageData" type="hidden"><img id="pImagePreview" class="product-image-preview" alt="Podgląd zdjęcia produktu" hidden><small id="pImageFeedback" class="muted" role="status"></small></div><div class="full"><label id="pCategoriesLabel">Kategorie</label><div id="editCategories" class="checks" role="group" aria-labelledby="pCategoriesLabel"></div></div><div id="pServiceWrap" class="full form-section service-editor" hidden><h3>Usługa wykonania przedmiotu</h3><label class="check"><input id="pServiceEnabled" type="checkbox"> Oferuj wykonanie z naszego blueprintu</label><div id="pServiceFields" class="formgrid" hidden><div><label for="pServiceParam">Główny parametr</label><select id="pServiceParam"><option value="armor">Armor</option><option value="damage">Damage (%)</option><option value="none">Bez określonego parametru</option></select></div><div id="pServiceMaxWrap"><label for="pServiceMax">Maksymalna wartość (opcjonalnie)</label><input id="pServiceMax" type="number" min="0.0001" step="any" placeholder="np. 352,7"></div><div><label for="pServiceOwn">Cena MAX (DD) — surowce klienta</label><input id="pServiceOwn" type="number" min="0" max="9999999999.99" step="0.01" placeholder="Wycena indywidualna"></div><div><label for="pServiceShop">Cena MAX (DD) — nasze surowce</label><input id="pServiceShop" type="number" min="0" max="9999999999.99" step="0.01" placeholder="Wycena indywidualna"></div><small class="muted full">Pozostałe wartości wyceniacie indywidualnie. Nie podajesz receptury prywatnego blueprintu. Aby oferować również gotowe sztuki, dodaj zwykłe warianty w sekcji obok. Sama usługa nie wymaga wariantu.</small></div></div><div class="full product-publish-options"><div id="pUpcomingWrap"><label class="check"><input id="pUpcoming" type="checkbox"> Wkrótce – cały produkt</label><small class="muted">Użyj np. przy łączeniu statystyk bazowych. Blokuje zakup wszystkich wersji produktu, lecz pozwala oglądać poziom i statystyki dinozaura. Jeśli sprzedajesz już bazowe dinozaury, pozostaw odznaczone i oznacz tylko mutacje przy cenniku wariantu.</small></div><label class="check"><input id="pActive" type="checkbox" checked> Widoczny w katalogu</label></div><button id="pSave" class="gold full" type="submit">Zapisz produkt</button></form></div>
 <div class="panel stack"><h3>Warianty, statystyki i ceny</h3><div id="variantArea" class="muted">Najpierw zapisz lub wybierz produkt.</div></div>
 </div>
 <div id="sellerOrders" hidden><div class="sectionhead"><h3>Wszystkie zamówienia</h3><button class="ghost tiny" id="refreshSellerOrders">Odśwież</button></div><div id="sellerOrderList"></div></div>
@@ -425,7 +449,7 @@ const typeIcons={dino:'🦖',blueprint:'▤',item:'⚒',crafting:'⚙',other:'�
 const catStyle={
  'Wszystkie':{icon:'▦',color:'#9caabd'},'Dinozaury':{icon:'🦖',color:'#81c99b'},
  'Blueprinty':{icon:'▤',color:'#b9b8ff'},'Gotowe przedmioty':{icon:'⚒',color:'#f7bc70'},
- 'Na zamówienie':{icon:'⚙',color:'#8bcbd9'},'Pozostałe':{icon:'✦',color:'#dda9ed'},
+ 'Na zamówienie':{icon:'⚙',color:'#8bcbd9'},'Usługi wykonania':{icon:'✦',color:'#66d9c4'},'Pozostałe':{icon:'✦',color:'#dda9ed'},
  'Nowo dodane':{icon:'✧',color:'#a5ef5e'},'Z mutacjami':{icon:'🧬',color:'#6bd9e8'},
  'Bitewne':{icon:'🛡',color:'#ef8790'},'Użytkowe':{icon:'🧰',color:'#f3cf83'},
  'Latające':{icon:'🪽',color:'#e4e6f8'},'Szybujące':{icon:'🪂',color:'#59c7b1'},'Wodne':{icon:'≋',color:'#7ed4f3'},
@@ -603,6 +627,8 @@ function validSavedFilter(value){
  if(typeof value!=='string'||value.length>240)return 'type:dino';
  const [mode,dept,...rest]=value.split(':');
  if(!Object.hasOwn(typeNames,dept))return 'type:dino';
+ if(mode==='upcoming'&&dept==='blueprint')return 'type:blueprint';
+ if(mode==='service'&&dept==='item'&&rest.length===0)return value;
  if(['type','new','upcoming'].includes(mode)&&rest.length===0)return value;
  if(mode==='facet'&&rest.length&&rest.join(':').trim())return value;
  return 'type:'+dept;
@@ -699,7 +725,7 @@ function departmentCategories(dept){
 }
 function departmentFor(filter){
  if(filter==='all')return 'all';
- if(/^(type|new|upcoming|facet):/.test(filter)){const dept=filter.split(':')[1];return Object.prototype.hasOwnProperty.call(typeNames,dept)?dept:'all'}
+ if(/^(type|new|upcoming|facet|service):/.test(filter)){const dept=filter.split(':')[1];return Object.prototype.hasOwnProperty.call(typeNames,dept)?dept:'all'}
  let c=state.categories.find(c=>c.id===filter.slice(4));const seen=new Set();
  while(c?.parent_id&&!seen.has(c.id)){seen.add(c.id);c=state.categories.find(r=>r.id===c.parent_id)}
  return Object.keys(typeNames).find(k=>typeNames[k]===c?.name)||'all';
@@ -713,6 +739,7 @@ function categoryMatches(p,filter){
  if(dept!=='all'&&p.product_type!==dept)return false;
  if(filter.startsWith('upcoming:'))return isUpcoming(p)||productUpcomingTiers(p).length>0;
  if(isUpcoming(p))return false;
+ if(filter==='service:item')return !!craftService(p);
  if(filter==='all')return true;
  if(filter.startsWith('new:'))return newProduct(p);
  if(filter.startsWith('type:'))return true;
@@ -728,8 +755,8 @@ function categoryButton(key,name,selected){const style=categoryStyle(name);retur
 
 function minCatalogPrice(values){const numbers=values.filter(x=>x!=null&&String(x).trim()!==''&&Number.isFinite(Number(x))&&Number(x)>=0).map(Number);return numbers.length?Math.min(...numbers):null}
 function fromPrice(p){if(isUpcoming(p))return null;const v=variantsFor(p.id);const numbers=p.product_type==='dino'?v.flatMap(x=>pricesFor(x.id).filter(a=>priceRowCanSell(x,a)).map(a=>a.price_dd)):v.map(x=>x.price_dd);return minCatalogPrice(numbers)}
-function catalogPrice(p,preview=false){
- if(!preview)return fromPrice(p);
+function catalogPrice(p,preview=false,filter=''){
+ if(!preview){if(filter==='service:item')return serviceMaxPrice(craftService(p));return fromPrice(p)??serviceMaxPrice(craftService(p));}
  const variants=variantsFor(p.id);
  return minCatalogPrice(p.product_type==='dino'?variants.flatMap(v=>pricesFor(v.id).filter(r=>isUpcoming(p)||fullTierUpcoming(v,r.mutation_tier)||pendingMutationStats(v,r.mutation_tier).length>0&&r.mutated_stats_count>0&&r.mutated_stats_count<=(v.available_mutation_stats||[]).length).map(r=>r.price_dd)):variants.map(v=>v.price_dd));
 }
@@ -759,6 +786,7 @@ function productAccentName(p,filter=''){
  const dept=p.product_type, typeName=typeNames[dept]||'Pozostałe';
  if(isUpcoming(p)||filter.startsWith('upcoming:'))return 'Wkrótce';
  if(filter.startsWith('new:'))return 'Nowo dodane';
+ if(filter==='service:item'&&craftService(p))return 'Usługi wykonania';
  if(filter.startsWith('facet:')&&categoryMatches(p,filter))return renameCategory(filter.split(':').slice(2).join(':'));
  if(filter.startsWith('cat:')&&categoryMatches(p,filter)){
   const category=state.categories.find(c=>c.id===filter.slice(4));if(category)return renameCategory(category.name);
@@ -789,23 +817,58 @@ function mutationCardLabels(p){
  }
  return [...(whole.length?['Mutacje '+whole.join(' i ')+' — wkrótce']:[]),...partial];
 }
+function craftService(p){const data=p?.product_type==='item'?p.fam_crafting_service:null;return data&&typeof data==='object'&&['armor','damage','none'].includes(data.parameter)?data:null;}
+function serviceMaxPrice(s){return s?minCatalogPrice([s.price_own,s.price_shop]):null}
+const serviceParamLabel=s=>s.parameter==='armor'?'Armor':s.parameter==='damage'?'Damage (%)':'Parametr';
+function serviceMaxLabel(s){return s.parameter==='none'?'MAX':s.max_value==null?'MAX do uzgodnienia':serviceParamLabel(s)+' MAX: '+itemNumber(s.max_value)+(s.parameter==='damage'?'%':'');}
+function serviceCardPrice(s){const price=serviceMaxPrice(s);return '<span class="price">'+(price===null?'Wycena indywidualna':'MAX od '+dd(price))+'</span><span class="service-card-note">'+esc(serviceMaxLabel(s))+' · pozostałe wyceniamy indywidualnie</span>';}
+const itemNumber=n=>new Intl.NumberFormat('pl-PL',{maximumFractionDigits:4}).format(Number(n));
+function craftingMaterialRows(value){
+ if(!value)return [];
+ if(typeof value==='string'){try{return craftingMaterialRows(JSON.parse(value))}catch{return []}}
+ const rows=Array.isArray(value)?value.map(x=>[x?.name??x?.material??x?.resource,x?.amount??x?.quantity??x?.count]):typeof value==='object'?Object.entries(value):[];
+ return rows.filter(([name,amount])=>typeof name==='string'&&name.trim()&&amount!=null&&amount!==''&&Number.isSafeInteger(Number(amount))&&Number(amount)>0).map(([name,amount])=>[name.trim(),Number(amount)]);
+}
+function materialsText(value){return craftingMaterialRows(value).map(([name,amount])=>name+': '+amount).join('\n')}
+function parseMaterialText(value){
+ const lines=String(value??'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),out=Object.create(null),names=new Set();
+ if(lines.length>50)throw Error('Maksymalnie 50 różnych surowców.');
+ for(const line of lines){const match=line.match(/^(.{1,100}?)\s*:\s*(\d+)$/);const name=match?.[1].trim(),amount=Number(match?.[2]);if(!name||!Number.isSafeInteger(amount)||amount<1||amount>2000000000)throw Error('Wpisz surowce w formacie Nazwa: liczba, np. Hide: 1308.');const key=name.toLocaleLowerCase('pl');if(names.has(key))throw Error('Surowiec występuje dwa razy: '+name);names.add(key);out[name]=amount;}
+ return out;
+}
+function itemStatEntries(v){return [['Armor','armor','🛡'],['Damage (%)','weapon_damage','⚔'],['Durability','durability','◆']].filter(([,key])=>v?.[key]!=null&&v[key]!==''&&Number.isFinite(Number(v[key]))).map(([label,key,icon])=>({label,key,icon,value:Number(v[key])}));}
+function itemStatSummary(vs){
+ const stats=['armor','weapon_damage','durability'].map(key=>{const values=vs.flatMap(v=>itemStatEntries(v).filter(x=>x.key===key).map(x=>x.value));if(!values.length)return null;const label={armor:'Armor',weapon_damage:'Damage',durability:'Durability'}[key],min=Math.min(...values),max=Math.max(...values);return '<span><small>'+label+'</small><strong>'+esc(itemNumber(min)+(min===max?'':'–'+itemNumber(max))+(key==='weapon_damage'?'%':''))+'</strong></span>';}).filter(Boolean).join('');
+ return stats?'<div class="item-stat-summary">'+stats+'</div>':'';
+}
+function variantItemLabel(v,p){const specs=itemStatEntries(v).filter(x=>x.key!=='durability'||p.product_type==='blueprint').map(x=>x.label+' '+itemNumber(x.value)+(x.key==='weapon_damage'?'%':'')).join(' · ');return [v.variant_name||'Standardowy',v.quality,specs].filter(Boolean).join(' • ');}
+function itemDetailsPanel(p,v){
+ const stats=itemStatEntries(v).map(x=>'<div class="item-stat-detail"><span aria-hidden="true">'+x.icon+'</span><div><small>'+x.label+'</small><strong>'+esc(itemNumber(x.value)+(x.key==='weapon_damage'?'%':''))+'</strong></div></div>').join('');
+ const rows=p.product_type==='blueprint'?craftingMaterialRows(v.crafting_materials):[];
+ const materials=p.product_type==='blueprint'?'<div class="item-materials"><h3>Surowce do wykonania 1 szt.</h3>'+(rows.length?'<dl>'+rows.map(([name,amount])=>'<div><dt>'+esc(name)+'</dt><dd>'+esc(itemNumber(amount))+'</dd></div>').join('')+'</dl>':'<p class="muted">Nie podano listy surowców.</p>')+'</div>':'';
+ return '<section class="item-spec-panel">'+(v.quality?'<div class="item-quality"><span>Jakość</span><strong>'+esc(v.quality)+'</strong></div>':'')+(stats?'<div class="item-stat-details">'+stats+'</div>':'')+materials+'</section>';
+}
 function card(p,upcomingView=false,filter=''){
  const upcoming=isUpcoming(p),pending=productUpcomingTiers(p),amount=fromPrice(p),img=safeImage(p.image_url);
- const preview=p.product_type==='dino'&&(upcoming||upcomingView===true&&pending.length>0),clickable=!upcoming||p.product_type==='dino';
+ const preview=p.product_type==='dino'&&(upcoming||upcomingView===true&&pending.length>0),clickable=!upcoming||p.product_type==='dino',service=craftService(p),serviceOnly=!!service&&(filter==='service:item'||variantsFor(p.id).length===0);
  const levels=p.product_type==='dino'?[...new Set(variantsFor(p.id).map(v=>v.base_level).filter(n=>Number.isFinite(n)&&n>0))].sort((a,b)=>a-b):[];
  const levelText=levels.length?'Poziom bazowy: '+(levels.length===1?levels[0]:levels[0]+'–'+levels[levels.length-1]):'';
  const picture=img?'<img loading="lazy" src="'+img+'" alt="'+esc(p.name)+'">':'<div class="image-empty" aria-hidden="true">'+esc(typeIcons[p.product_type]||'✦')+'</div>';
- const action=clickable?'<button type="button" class="product-hit" data-product="'+esc(p.id)+'"'+(preview?' data-product-preview="true"':'')+' aria-label="'+(preview?'Podgląd: ':'Otwórz konfigurację: ')+esc(p.name)+'"></button>':'';
+ const action=clickable?'<button type="button" class="product-hit" data-product="'+esc(p.id)+'"'+(preview?' data-product-preview="true"':'')+(serviceOnly?' data-product-service="true"':'')+' aria-label="'+(preview?'Podgląd: ':'Otwórz konfigurację: ')+esc(p.name)+'"></button>':'';
  let badges='<div class="product-tag-row">'+categoryBadge(typeNames[p.product_type]||'Pozostałe');
  const primary=primaryProductCategory(p);
  if(primary!==typeNames[p.product_type])badges+=categoryBadge(primary,true);
+ if(service)badges+=categoryBadge('Usługi wykonania',false,'Usługa wykonania');
  if(upcoming)badges+=categoryBadge('Wkrótce');
  else if(preview)badges+=categoryBadge('Wkrótce',false,'Mutacje wkrótce');
  badges+='</div>';
  if(!upcoming&&pending.length)badges+=mutationCardLabels(p).map(label=>'<span class="mutation-upcoming-label">'+esc(label)+'</span>').join('');
  let bottom=upcoming||preview?'<span class="upcoming-price">Zapowiedź</span>'+(clickable?'<span class="muted preview-link">Zobacz szczegóły</span>':'<button class="tiny" disabled>Wkrótce</button>'):'<span class="price">'+(amount===null?'Brak ceny':'od '+dd(amount))+'</span>';
  if(!upcoming&&p.product_type==='dino')bottom+=saleAvailabilityLabel(p);
- const details='<h3>'+esc(p.name)+'</h3>'+(levelText?'<div class="base-level">'+esc(levelText)+'</div>':'')+'<p class="desc">'+esc(p.description||'')+'</p>';
+ if(!upcoming&&serviceOnly)bottom=serviceCardPrice(service);
+ const itemVariants=variantsFor(p.id),qualities=[...new Set(itemVariants.map(v=>v.quality).filter(Boolean))];
+ const specs=!serviceOnly&&(p.product_type==='blueprint'||p.product_type==='item')?(qualities.length?'<div class="item-card-quality">'+esc(qualities.join(' · '))+'</div>':'')+itemStatSummary(itemVariants):'';
+ const details='<h3>'+esc(p.name)+'</h3>'+(levelText?'<div class="base-level">'+esc(levelText)+'</div>':'')+specs+'<p class="desc">'+esc(p.description||'')+'</p>';
  return '<article class="product'+(upcoming?' product-upcoming':'')+(clickable?' product-interactive':'')+'" data-product-category="'+esc(productAccentName(p,filter))+'" style="--product-category-color:'+categoryStyle(productAccentName(p,filter)).color+'"><div class="product-media"><div class="product-picture">'+picture+'</div></div><div class="product-body">'+badges+(!upcoming&&!pending.length?'<div class="product-mid">'+details+'</div>':details)+'<div class="bottom">'+bottom+'</div></div>'+action+'</article>';
 }
 function renderHome(){
@@ -872,11 +935,12 @@ function compareCatalogItems(a,b,mode){
 function renderCatalog(){
  let dept=departmentFor(state.filter);
  if(dept==='all'){dept='dino';state.filter='type:dino'}
+ if(dept==='blueprint'&&state.filter==='upcoming:blueprint')state.filter='type:blueprint';
  if(state.loaded&&state.filter.startsWith('facet:')&&!departmentCategories(dept).includes(state.filter.split(':').slice(2).join(':')))state.filter='type:'+dept;
  const name=typeNames[dept],search=normalizeCatalogText($('search').value).trim().split(/\s+/).filter(Boolean),preview=state.filter.startsWith('upcoming:');
  $('catalogTitle').textContent=name;$('catalogPath').textContent=name;
- const filters=[['type:'+dept,'Wszystkie'],['new:'+dept,'Nowo dodane'],...departmentCategories(dept).map(n=>['facet:'+dept+':'+n,n]),['upcoming:'+dept,'Wkrótce']];
- const pool=activeProducts().filter(p=>p.product_type===dept&&(preview?(isUpcoming(p)||productUpcomingTiers(p).length>0):!isUpcoming(p))).map(p=>({p,price:catalogPrice(p,preview)}));
+ const filters=[['type:'+dept,'Wszystkie'],['new:'+dept,'Nowo dodane'],...departmentCategories(dept).map(n=>['facet:'+dept+':'+n,n]),...(dept==='item'?[['service:item','Usługi wykonania']]:[]),...(dept==='blueprint'?[]:[['upcoming:'+dept,'Wkrótce']])];
+ const pool=activeProducts().filter(p=>p.product_type===dept&&(preview?(isUpcoming(p)||productUpcomingTiers(p).length>0):!isUpcoming(p))).map(p=>({p,price:catalogPrice(p,preview,state.filter)}));
  const budget=syncCatalogBudget(dept,preview);
  $('clearCatalogSearch').disabled=!$('search').value;
  $('clearCatalogPrice').disabled=!$('catalogPriceMin').value&&!$('catalogPriceMax').value&&!budget.error;
@@ -899,7 +963,7 @@ $('catalogPriceMax').addEventListener('input',updateCatalogFilters);
 $('clearCatalogSearch').addEventListener('click',()=>{$('search').value='';updateCatalogFilters();$('search').focus?.()});
 $('clearCatalogPrice').addEventListener('click',()=>{clearCatalogBudget();updateCatalogFilters();$('catalogPriceMin').focus?.()});
 $('catalogSort').addEventListener('change',e=>{if(catalogSortModes.includes(e.target.value)){state.catalogSort=e.target.value;updateCatalogFilters()}});
-document.addEventListener('click',e=>{const f=e.target.closest('[data-filter-select]');if(f){state.filter=f.dataset.filterSelect;updateCatalogFilters();[...$('filters').querySelectorAll('[data-filter-select]')].find(b=>b.dataset.filterSelect===state.filter)?.focus()}const p=e.target.closest('[data-product]');if(p)openProduct(p.dataset.product,p.dataset.productPreview==='true')});
+document.addEventListener('click',e=>{const f=e.target.closest('[data-filter-select]');if(f){state.filter=f.dataset.filterSelect;updateCatalogFilters();[...$('filters').querySelectorAll('[data-filter-select]')].find(b=>b.dataset.filterSelect===state.filter)?.focus()}const p=e.target.closest('[data-product]');if(p)openProduct(p.dataset.product,p.dataset.productPreview==='true',p.dataset.productService==='true')});
 async function loadData(){
  if(!state.db)return;const db=state.db;
  const results=await Promise.all([db.from('products').select('*').order('created_at',{ascending:false}),db.from('product_variants').select('*'),db.from('dino_prices').select('*'),db.from('categories').select('*').order('name'),db.from('product_categories').select('*')]);
@@ -912,13 +976,48 @@ function resetConfig(v,preferUpcoming=false){
  const c={product_id:p.id,variant_id:v.id,tier,stats:[],neutered:false,stage:(v.available_life_stages||[]).includes('adult')?'adult':(v.available_life_stages||[])[0]??'',gender:(v.available_genders||[])[0]??'',quantity:1,preferUpcoming};
  applyConfigTier(c,v,tier);state.config=c;
 }
-function openProduct(id,preferUpcoming=false){
+let serviceProductId=null;
+function openProduct(id,preferUpcoming=false,preferService=false){
  const p=productBy(id);if(!p||!p.active||isUpcoming(p)&&p.product_type!=='dino')return;
- const vs=variantsFor(id);$('configTitle').textContent=p.name;
+ const vs=variantsFor(id);$('configTitle').textContent=p.name;serviceProductId=null;
+ if(craftService(p)&&(preferService||!vs.length)){showServiceQuote(p);$('configDialog').showModal();return}
  if(!vs.length){$('configBody').innerHTML='<p class="notice">'+(isUpcoming(p)?'Zapowiedź — poziomy i statystyki pojawią się po dodaniu wariantu.':'Brak aktywnych wariantów.')+'</p>';state.config=null}
  else{const starting=preferUpcoming?vs.find(v=>upcomingMutationTiers(v).length):null;resetConfig(starting||vs[0],preferUpcoming);renderConfig()}
  $('configDialog').showModal();
 }
+function serviceModeButtons(quote){return '<div class="service-mode" role="group" aria-label="Sposób zakupu"><button type="button" class="'+(!quote?'primary':'ghost')+'" id="serviceReady" aria-pressed="'+(!quote)+'">Gotowe przedmioty</button><button type="button" class="'+(quote?'primary':'ghost')+'" id="serviceQuote" aria-pressed="'+quote+'">Wykonanie na zamówienie</button></div>'}
+function quoteDetails(p,mode,source,custom,quantity){
+ const s=craftService(p);if(!s)return null;
+ if(!['max','custom'].includes(mode)||!['own','shop'].includes(source)||!Number.isInteger(quantity)||quantity<1||quantity>100)return {error:'Sprawdź wybrane opcje i liczbę sztuk.'};
+ let wanted=mode==='max'?serviceMaxLabel(s):'Dowolny, do uzgodnienia';
+ if(mode==='custom'&&s.parameter!=='none'&&String(custom??'').trim()!==''){
+  const n=Number(String(custom).replace(',','.'));if(!Number.isFinite(n)||n<=0||s.max_value!=null&&n>Number(s.max_value))return {error:'Wpisz dodatnią wartość'+(s.max_value==null?'.':' nie większą niż '+itemNumber(s.max_value)+'.')};
+  wanted=serviceParamLabel(s)+': '+itemNumber(n)+(s.parameter==='damage'?'%':'');
+ }
+ const price=mode==='max'?(source==='own'?s.price_own:s.price_shop):null;
+ const materialText=source==='own'?'Surowce dostarczam sam':'Surowce zapewnia sprzedawca';
+ const priceText=price==null?'Do indywidualnej wyceny':dd(price)+' / szt. · '+dd(Number(price)*quantity)+' łącznie';
+ const text=['Cześć! Proszę o wycenę i ustalenie realizacji usługi w Fallen Angels Market.','Przedmiot: '+p.name,'Parametr: '+wanted,'Surowce: '+materialText,'Liczba sztuk: '+quantity,'Cena: '+priceText].join('\n');
+ return {priceText,text};
+}
+function showServiceQuote(p){
+ const s=craftService(p);if(!s)return;state.config=null;serviceProductId=p.id;
+ $('configBody').innerHTML='<div class="stack">'+(variantsFor(p.id).length?serviceModeButtons(true):'')+'<section class="item-spec-panel service-quote-panel"><h3>Usługa wykonania</h3><div class="service-max">'+esc(serviceMaxLabel(s))+'</div><p class="muted">Zamawiasz wykonany przedmiot, nie blueprint. Cenę i dostępność potwierdzimy na Discordzie.</p><div><label for="svcMode">Parametr przedmiotu</label><select id="svcMode"><option value="max">'+esc(serviceMaxLabel(s))+'</option><option value="custom">Inna wartość / dowolna</option></select></div><div id="svcCustomWrap" hidden><label for="svcCustom">Oczekiwany '+esc(serviceParamLabel(s))+' (opcjonalnie)</label><input id="svcCustom" type="number" min="0" step="any"'+(s.max_value==null?'':' max="'+esc(s.max_value)+'"')+' placeholder="Do uzgodnienia"></div><div><label for="svcSource">Kto zapewnia surowce?</label><select id="svcSource"><option value="own">Dostarczę własne surowce</option><option value="shop">Surowce sprzedawcy</option></select></div><div><label for="svcQuantity">Liczba sztuk</label><input id="svcQuantity" type="number" min="1" max="100" value="1"></div><div class="totals"><span>Wycena</span><strong id="svcPrice" class="price"></strong></div><div id="svcError" class="warn" hidden></div><div><label for="svcText">Treść zapytania do sprzedawcy</label><textarea id="svcText" rows="6" readonly></textarea></div><div class="row"><button id="svcCopy" type="button" class="gold">Skopiuj zapytanie</button><a class="discord-contact-link" href="https://discord.com/users/478949516570263563" target="_blank" rel="noopener noreferrer">Profil sprzedawcy na Discordzie ↗</a></div><small class="muted">Skopiuj zapytanie i wklej je do wiadomości prywatnej. Usługa nie trafia do koszyka przed uzgodnieniem warunków.</small></section></div>';
+ syncServiceQuote();
+}
+function syncServiceQuote(){
+ const p=productBy(serviceProductId),s=craftService(p);if(!s)return null;
+ const mode=$('svcMode').value,custom=$('svcCustom').value,source=$('svcSource').value,quantity=Number($('svcQuantity').value);
+ $('svcCustomWrap').hidden=mode!=='custom'||s.parameter==='none';$('svcCustom').disabled=$('svcCustomWrap').hidden;
+ const quote=quoteDetails(p,mode,source,custom,quantity);$('svcError').hidden=!quote?.error;$('svcError').textContent=quote?.error||'';$('svcPrice').textContent=quote?.priceText||'—';$('svcText').value=quote?.text||'';$('svcCopy').disabled=!quote?.text;return quote;
+}
+$('configBody').addEventListener('input',e=>{if(serviceProductId&&e.target.id?.startsWith('svc'))syncServiceQuote()});
+$('configBody').addEventListener('change',e=>{if(serviceProductId&&e.target.id?.startsWith('svc'))syncServiceQuote()});
+$('configBody').addEventListener('click',async e=>{
+ if(e.target.id==='serviceQuote'&&state.config){const p=productBy(state.config.product_id);if(craftService(p))showServiceQuote(p);return}
+ if(e.target.id==='serviceReady'&&serviceProductId){const p=productBy(serviceProductId),v=p&&variantsFor(p.id)[0];if(v){serviceProductId=null;resetConfig(v);renderConfig()}return}
+ if(e.target.id==='svcCopy'&&serviceProductId){const quote=syncServiceQuote();if(!quote?.text)return;try{await navigator.clipboard.writeText(quote.text);showToast('Skopiowano zapytanie. Wklej je na Discordzie.')}catch{$('svcText').focus();$('svcText').select();showToast('Zaznaczono treść zapytania — skopiuj ją ręcznie.')}}
+});
 function cfgOptions(c){return {mutation_tier:c.tier,stats:c.tier?[...c.stats].sort():[],neutered:c.neutered,gender:c.stage==='egg'?null:c.gender,life_stage:c.stage}}
 /* Statystyki kupującego: karta pokazuje bazę, wybraną mutację i wynik bez zmiany modelu cen. */
 const dinoStatMeta=[
@@ -946,7 +1045,7 @@ function renderDinoStats(v,c){
 }
 function renderConfig(){
  const c=state.config;if(!c)return;const p=productBy(c.product_id),v=variantBy(c.variant_id);if(!p||!v)return;
- const vs=variantsFor(p.id);let html='<div class="stack"><div><label for="cfgVariant">Wariant / poziom bazowy</label><select id="cfgVariant">'+vs.map(x=>option(x.id,[x.variant_name||'Standardowy',p.product_type==='dino'?'Poziom '+x.base_level:x.quality].filter(Boolean).join(' • '),x.id===v.id)).join('')+'</select></div>';
+ const vs=variantsFor(p.id);let html='<div class="stack">'+(craftService(p)&&c.editIndex==null?serviceModeButtons(false):'')+'<div><label for="cfgVariant">'+(p.product_type==='dino'?'Wariant / poziom bazowy':p.product_type==='blueprint'?'Wybierz blueprint':'Wybierz wariant przedmiotu')+'</label><select id="cfgVariant">'+vs.map(x=>option(x.id,p.product_type==='dino'?[x.variant_name||'Standardowy','Poziom '+x.base_level].join(' • '):variantItemLabel(x,p),x.id===v.id)).join('')+'</select></div>';
  if(p.product_type==='dino'){
   c.stats=c.stats.filter(k=>(v.available_mutation_stats||[]).includes(k));
   const allowedTiers=configTiers(v);
@@ -967,7 +1066,7 @@ function renderConfig(){
   if(c.tier===255)html+='<p class="notice">Mutacje 255 są dostępne wyłącznie w wariancie kastrowanym.</p>';
 
  }else{
-  html+='<p class="muted">'+esc([v.quality,v.armor==null?'':'Pancerz: '+v.armor,v.weapon_damage==null?'':'Obrażenia: '+v.weapon_damage,v.durability==null?'':'Wytrzymałość: '+v.durability].filter(Boolean).join(' • '))+'</p><p class="'+(limited(p,v)&&availableStock(v)<1?'bad':'good')+'">'+(limited(p,v)?'Dostępnych: '+availableStock(v):v.made_to_order?'Na zamówienie':'Nieograniczona dostępność')+'</p>';
+  html+=itemDetailsPanel(p,v)+'<p class="'+(limited(p,v)&&availableStock(v)<1?'bad':'good')+'">'+(limited(p,v)?'Dostępnych: '+availableStock(v):v.made_to_order?'Na zamówienie':'Nieograniczona dostępność')+'</p>';
  }
  const limit=limited(p,v)?Math.max(0,Math.min(availableStock(v),100)):100;
  c.quantity=Math.max(1,Math.min(c.quantity,limit||1));
@@ -998,7 +1097,7 @@ $('configBody').addEventListener('click',e=>{
 function openCartLine(index){
  const line=state.cart[index],v=line&&variantBy(line.variant_id),p=v&&productBy(v.product_id);
  if(!p||!v||!p.active||!v.active||isUpcoming(p))return showToast('Ten wariant nie jest dostępny. Usuń pozycję lub wybierz inny z oferty.',true);
- resetConfig(v);const c=state.config,o=line.options||{};
+ serviceProductId=null;resetConfig(v);const c=state.config,o=line.options||{};
  if(p.product_type==='dino'){c.tier=Number(o.mutation_tier);c.stats=Array.isArray(o.stats)?[...o.stats]:[];c.neutered=o.neutered===true;c.stage=o.life_stage;c.gender=o.gender;}
  c.quantity=line.quantity;c.editIndex=index;
  $('configTitle').textContent=p.name;renderConfig();$('configDialog').showModal();
@@ -1719,8 +1818,26 @@ function renderEditCategories(chosen){
  $('editCategories').innerHTML=categories.length?categories.map(c=>'<label class="check"><input type="checkbox" class="categoryCheck" value="'+esc(c.id)+'"'+checked(selected.has(c.id))+'>'+esc(renameCategory(c.name))+'</label>').join(''):'<small class="muted">Brak dodatkowych kategorii dla tego rodzaju. Produkt zostanie przypisany automatycznie.</small>';
 }
 function productTypeNeedsVersion(p,type){return !!p&&p.product_type!==type&&variantsFor(p.id,false).length>0}
+const serviceEditorIds=['pServiceEnabled','pServiceParam','pServiceMax','pServiceOwn','pServiceShop'];
+function syncServiceEditor(){
+ const item=$('pType').value==='item',enabled=item&&$('pServiceEnabled').checked;
+ $('pServiceWrap').hidden=!item;$('pServiceEnabled').disabled=!item;$('pServiceFields').hidden=!enabled;
+ $('pServiceMaxWrap').hidden=$('pServiceParam').value==='none';
+ for(const id of serviceEditorIds.slice(1))$(id).disabled=!enabled||(id==='pServiceMax'&&$('pServiceMaxWrap').hidden);
+}
+$('pServiceEnabled').onchange=()=>{syncServiceEditor();saveProductDraft()};$('pServiceParam').onchange=()=>{syncServiceEditor();saveProductDraft()};
+function readServiceEditor(type){
+ if(type!=='item'||!$('pServiceEnabled').checked)return null;
+ const parameter=$('pServiceParam').value;if(!['armor','damage','none'].includes(parameter))throw Error('Wybierz główny parametr usługi.');
+ const max_value=parameter==='none'?null:numOrNull('pServiceMax'),price_own=numOrNull('pServiceOwn'),price_shop=numOrNull('pServiceShop');
+ if(max_value!=null&&(!Number.isFinite(max_value)||max_value<=0||max_value>1000000000))throw Error('Maksymalna wartość musi być dodatnia.');
+ for(const price of [price_own,price_shop])if(price!=null&&(!Number.isFinite(price)||price<0||price>9999999999.99||Math.abs(price*100-Math.round(price*100))>0.001))throw Error('Podaj poprawną cenę MAX (do 2 miejsc po przecinku) albo pozostaw pole puste.');
+ if(price_own!=null&&price_shop!=null&&price_shop<price_own)throw Error('Cena z naszymi surowcami nie powinna być niższa od ceny z surowcami klienta.');
+ return {parameter,max_value,price_own,price_shop};
+}
 function renderProductTypeHint(){
  const p=productBy(state.editingProduct),hint=$('pTypeHint'),changed=!!p&&p.product_type!==$('pType').value;
+ const bp=$('pType').value==='blueprint';$('pUpcomingWrap').hidden=bp;$('pUpcoming').disabled=bp;syncServiceEditor();
  const message=p?.fam_replaced_by?'Archiwalna wersja produktu. Warianty i historia pozostają zachowane.':changed?(productTypeNeedsVersion(p,$('pType').value)?'Zmiana rodzaju utworzy nową wersję produktu i ukryje poprzednią. Stare warianty i ceny zostaną zachowane; nowe trzeba dodać ponownie.':'Zmiana rodzaju zostanie zapisana razem z produktem.'):'';
  hint.textContent=message;hint.hidden=!message;
 }
@@ -1742,6 +1859,7 @@ function editProduct(id){
  $('pType').value=p?.product_type||'dino';$('pType').disabled=!!p?.fam_replaced_by;
  $('pDesc').value=p?.description||'';$('pImage').value=p?.image_url||'';$('pImageData').value='';$('pImageFile').value='';
  $('pActive').checked=p?.active??true;$('pUpcoming').checked=isUpcoming(p);
+ const svc=craftService(p);for(const id of serviceEditorIds)$(id).disabled=false;$('pServiceEnabled').checked=!!svc;$('pServiceParam').value=svc?.parameter||'armor';$('pServiceMax').value=svc?.max_value??'';$('pServiceOwn').value=svc?.price_own??'';$('pServiceShop').value=svc?.price_shop??'';
  $('pGroupMode').value=p?.fam_catalog_family?'family':'az';$('pFamily').value=p?.fam_catalog_family||'';
  const draft=drafts.forms[productDraftKey()],draftType=draft?.['id:pType'];
  if(!p?.fam_replaced_by&&Object.hasOwn(typeNames,draftType))$('pType').value=draftType;
@@ -1824,7 +1942,10 @@ $('productForm').onsubmit=async e=>{
  e.preventDefault();if(!isSeller()||productSaveBusy||productImageLoading)return;
  const p=productBy(state.editingProduct);if(p?.fam_replaced_by)return;
  const type=$('pType').value,oldType=p?.product_type||null,draftKey=productDraftKey(),creatingVersion=productTypeNeedsVersion(p,type),owner=state.session.user.id,editorToken=productEditorGeneration;
- const payload={p_product_id:p?.id||null,p_name:$('pName').value.trim(),p_product_type:type,p_description:$('pDesc').value.trim()||null,p_image_url:$('pImage').value.trim()||null,p_active:$('pActive').checked,p_category_ids:[...new Set(getEditorCategorySelection())],p_upcoming:$('pUpcoming').checked,p_expected_type:oldType,p_create_version:creatingVersion,p_family:$('pGroupMode').value==='family'?$('pFamily').value.trim():null};
+ const payload={p_product_id:p?.id||null,p_name:$('pName').value.trim(),p_product_type:type,p_description:$('pDesc').value.trim()||null,p_image_url:$('pImage').value.trim()||null,p_active:$('pActive').checked,p_category_ids:[...new Set(getEditorCategorySelection())],p_upcoming:type!=='blueprint'&&$('pUpcoming').checked,p_expected_type:oldType,p_create_version:creatingVersion,p_family:$('pGroupMode').value==='family'?$('pFamily').value.trim():null};
+ let service;try{service=readServiceEditor(type)}catch(error){return showToast(error.message,true)}
+ const serviceWrite=!!service||!!p?.fam_crafting_service;
+ if(serviceWrite)payload.p_crafting_service=service;
  if($('pGroupMode').value==='family'&&!payload.p_family)return showToast('Podaj nazwę rodziny.',true);
  if(!payload.p_name)return showToast('Podaj nazwę produktu.',true);
  if(payload.p_image_url&&!productImageUrl(payload.p_image_url))return showToast('Podaj prawidłowy adres HTTPS lub wybierz grafikę.',true);
@@ -1837,7 +1958,7 @@ $('productForm').onsubmit=async e=>{
    if(state.session?.user?.id!==owner||!isSeller()||editorToken!==productEditorGeneration)return;
    payload.p_image_url=url;$('pImage').value=url;$('pImageData').value='';renderProductImagePreview();saveProductDraft();
   }
-  const result=unpack(await state.db.rpc('fam_save_catalog_product_v2',payload));
+  const result=unpack(await state.db.rpc(serviceWrite?'fam_save_catalog_product_v3':'fam_save_catalog_product_v2',payload));
   if(!result?.id)throw Error('Nie otrzymano identyfikatora produktu.');
   if(state.session?.user?.id!==owner||!isSeller()||editorToken!==productEditorGeneration)return;
   state.editingProduct=result.id;if(result.created_version||type!==oldType)state.editingVariant=null;
@@ -1862,7 +1983,7 @@ function renderSellerBaseStats(v){
 }
 function renderVariantForm(){ const p=productBy(state.editingProduct),area=$('variantArea');if(!p){area.innerHTML='Najpierw zapisz lub wybierz produkt.';return}if(p.fam_replaced_by){area.textContent='Archiwalna wersja — warianty i ceny zachowane w bazie.';return}if($('pType').value&&$('pType').value!==p.product_type){area.textContent='Najpierw zapisz zmianę rodzaju produktu.';return}
  const variants=variantsFor(p.id,false),v=variantBy(state.editingVariant);const isDino=p.product_type==='dino';
- let html='<div class="stack"><div><label for="editVariant">Wariant</label><select id="editVariant">'+option('','+ Dodaj wariant',!v)+variants.map(x=>option(x.id,(x.variant_name||'Standardowy')+(isDino?' • '+(x.base_level??''):'')+(x.active?'':' (ukryty)'),v?.id===x.id)).join('')+'</select></div><form id="variantForm" class="formgrid"><div class="full"><label for="vName">Nazwa wariantu</label><input id="vName" maxlength="100" value="'+esc(v?.variant_name||'')+'" placeholder="Standardowy, R, Tek…"></div>';
+ let html='<div class="stack">'+(craftService(p)?'<p class="notice">Usługa działa niezależnie od wariantów. Dodaj je tylko wtedy, gdy chcesz sprzedawać gotowe przedmioty z ceną w koszyku.</p>':'')+'<div><label for="editVariant">Wariant</label><select id="editVariant">'+option('','+ Dodaj wariant',!v)+variants.map(x=>option(x.id,(x.variant_name||'Standardowy')+(isDino?' • '+(x.base_level??''):'')+(x.active?'':' (ukryty)'),v?.id===x.id)).join('')+'</select></div><form id="variantForm" class="formgrid"><div class="full"><label for="vName">Nazwa wariantu</label><input id="vName" maxlength="100" value="'+esc(v?.variant_name||'')+'" placeholder="Standardowy, R, Tek…"></div>';
  if(isDino){
   html+='<div class="full"><label for="vBase">Poziom bazowy bez mutacji *</label><input id="vBase" type="number" min="1" max="2000000" required value="'+esc(v?.base_level??'')+'"></div><div class="full"><label>Dostępne mutowane statystyki (także planowane)</label><div class="checks">'+Object.entries(statNames).map(([k,n])=>'<label class="check"><input type="checkbox" class="statCheck" value="'+k+'"'+checked(v?(v.available_mutation_stats||[]).includes(k):['health','weight','stamina','melee_damage'].includes(k))+'>'+n+'</label>').join('')+'</div></div><div class="full"><label>Dostępne płcie</label><div class="checks">'+Object.entries(genders).map(([k,n])=>'<label class="check"><input type="checkbox" class="genderCheck" value="'+k+'"'+checked(v?(v.available_genders||[]).includes(k):true)+'>'+n+'</label>').join('')+'</div></div><div class="full"><label>Formy odbioru</label><div class="checks">'+Object.entries(stages).map(([k,n])=>'<label class="check"><input type="checkbox" class="stageCheck" value="'+k+'"'+checked(v?(v.available_life_stages||[]).includes(k):true)+'>'+n+'</label>').join('')+'</div><small class="muted">Przy wykluciu sprzedawca wykluwa stworzenie w obecności kupującego, który je przejmuje i wykonuje imprint. Nie sprzedajemy jaj. Ta forma może dotyczyć również kastrata (w tym Mutacje 255); kastrację należy uzgodnić przy odbiorze i potwierdzić przed zakończeniem transakcji. Bez dopłaty za płeć lub formę odbioru.</small></div><div class="full form-section price-section"><h3>Cennik sprzedaży (DD)</h3><p>Wpisz pełną cenę za jedną sztukę wybranej konfiguracji — nie samą dopłatę.</p><div class="notice">Puste pole = konfiguracja niedostępna. Wpisane 0 = darmowa oferta.</div><div class="pricing-group"><h4>Bez mutacji (0 punktów)</h4><div class="base-prices">';
   const allPrices=state.prices.filter(r=>r.variant_id===v?.id);
@@ -1871,7 +1992,8 @@ function renderVariantForm(){ const p=productBy(state.editingProduct),area=$('va
   for(let i=1;i<=6;i++){const statLabel=i===1?'1 statystyka':i<=4?i+' statystyki':i+' statystyk';html+='<tr data-pricing-row="'+i+'"><td><div class="count-label">'+statLabel+'</div><div class="level-label" data-price-level></div><span class="price-row-warning" hidden>Poza liczbą wybranych statystyk — usuń ceny lub zwiększ dostępność.</span></td><td><span class="mobile-price-label">98 • Kastrowany</span>'+priceField(98,i,true)+'</td><td><span class="mobile-price-label">98 • Niekastrowany</span>'+priceField(98,i,false)+'</td><td><span class="mobile-price-label">Mutacje 255 • Kastrowany</span>'+priceField(255,i,true)+'</td></tr>'}
   html+='</tbody></table></div></div>'+renderSellerBaseStats(v);
  }else{
- html+='<div><label for="vQuality">Jakość</label><input id="vQuality" value="'+esc(v?.quality||'')+'" placeholder="Ascendant…"></div><div><label for="vPrice">Cena DD *</label><input id="vPrice" required type="number" min="0" max="9999999999.99" step="0.01" value="'+esc(v?.price_dd??'')+'"></div><div><label for="vArmor">Pancerz</label><input id="vArmor" type="number" min="0" step="any" value="'+esc(v?.armor??'')+'"></div><div><label for="vDamage">Obrażenia broni</label><input id="vDamage" type="number" min="0" step="any" value="'+esc(v?.weapon_damage??'')+'"></div><div><label for="vDurability">Wytrzymałość</label><input id="vDurability" type="number" min="0" step="any" value="'+esc(v?.durability??'')+'"></div><div><label for="vStock">Dostępna liczba sztuk *</label><input id="vStock" required type="number" min="0" max="2000000000" value="'+esc(v?.stock??1)+'"></div>';
+ html+='<div><label for="vQuality">Jakość</label><input id="vQuality" value="'+esc(v?.quality||'')+'" placeholder="Ascendant…"></div><div><label for="vPrice">Cena DD *</label><input id="vPrice" required type="number" min="0" max="9999999999.99" step="0.01" value="'+esc(v?.price_dd??'')+'"></div><div><label for="vArmor">Armor (pancerz)</label><input id="vArmor" type="number" min="0" step="any" value="'+esc(v?.armor??'')+'"></div><div><label for="vDamage">Damage (%)</label><input id="vDamage" type="number" min="0" step="any" value="'+esc(v?.weapon_damage??'')+'"></div><div><label for="vDurability">Durability (wytrzymałość)</label><input id="vDurability" type="number" min="0" step="any" value="'+esc(v?.durability??'')+'"></div><div><label for="vStock">Dostępna liczba sztuk *</label><input id="vStock" required type="number" min="0" max="2000000000" value="'+esc(v?.stock??1)+'"></div>';
+ if(p.product_type==='blueprint')html+='<div class="full form-section item-materials-editor"><h3>Surowce do wykonania 1 szt.</h3><label for="vMaterials">Każdy surowiec w osobnym wierszu: nazwa i wymagana liczba</label><textarea id="vMaterials" rows="4" placeholder="Hide: 1308&#10;Metal Ingot: 1744&#10;Fiber: 545">'+esc(materialsText(v?.crafting_materials))+'</textarea><small class="muted">Wpisz koszt wytworzenia z blueprintu, nie liczbę posiadanych surowców. Pozostaw puste, jeśli nie chcesz podawać receptury.</small></div>';
  if(p.product_type!=='blueprint')html+='<label class="check full"><input id="vUnlimited" type="checkbox"'+checked(v?.unlimited_stock??false)+'> Nieograniczona dostępność</label><label class="check full"><input id="vCrafting" type="checkbox"'+checked(v?.made_to_order??p.product_type==='crafting')+'> Wykonywany na zamówienie</label>';
  }
  html+='<label class="check full"><input id="vActive" type="checkbox"'+checked(v?.active??true)+'> Aktywny wariant</label><button class="gold full" type="submit">Zapisz wariant i ceny</button></form></div>';area.innerHTML=html;$('editVariant').onchange=e=>{state.editingVariant=e.target.value||null;rememberEditorSelection();renderVariantForm()};$('variantForm').onsubmit=saveVariant;restoreEditorForm($('variantForm'),variantDraftKey());updatePriceGuide();
@@ -1914,7 +2036,7 @@ async function saveVariant(e){e.preventDefault();const current=productBy(state.e
   payload[part]=[...new Set([...(variantBy(id)?.[part]||[]),...chosen])];
  }
  if(active&&!prices.some(x=>x.active)&&![98,255].some(t=>mutationFlags['fam_mutation_'+t+'_upcoming']||mutationFlags['fam_mutation_'+t+'_upcoming_stats'].length)&&!isUpcoming(p))throw new Error('Ustaw co najmniej jedną cenę aktywnego wariantu.');
- }else{payload={...payload,configurable:false,price_dd:Number($('vPrice').value),quality:$('vQuality').value.trim()||null,armor:numOrNull('vArmor'),weapon_damage:numOrNull('vDamage'),durability:numOrNull('vDurability'),stock:Number($('vStock').value),unlimited_stock:p.product_type==='blueprint'?false:!!$('vUnlimited')?.checked,made_to_order:p.product_type==='blueprint'?false:!!$('vCrafting')?.checked};}
+ }else{payload={...payload,configurable:false,price_dd:Number($('vPrice').value),quality:$('vQuality').value.trim()||null,armor:numOrNull('vArmor'),weapon_damage:numOrNull('vDamage'),durability:numOrNull('vDurability'),stock:Number($('vStock').value),unlimited_stock:p.product_type==='blueprint'?false:!!$('vUnlimited')?.checked,made_to_order:p.product_type==='blueprint'?false:!!$('vCrafting')?.checked};if(p.product_type==='blueprint')payload.crafting_materials=parseMaterialText($('vMaterials').value);}
  const db=state.db;
  if(id){unpack(await db.from('product_variants').update(payload).eq('id',id).select('id').single())}else{id=unpack(await db.from('product_variants').insert(payload).select('id').single()).id;state.editingVariant=id;moveDraft(draftKey,variantDraftKey());rememberEditorSelection()}
  if(dino)unpack(await db.from('dino_prices').upsert(prices.map(r=>({...r,variant_id:id})),{onConflict:'variant_id,mutation_tier,mutated_stats_count,neutered'}));
