@@ -976,7 +976,19 @@ async function saveVariant(e){e.preventDefault();if(!isSeller())return;const dra
  }catch(err){fail(err);try{await loadData()}catch(e){console.error(e)}}finally{btn.disabled=false}}
 async function loadRoles(){if(state.role!=='admin')return;$('roleList').textContent='Wczytywanie…';try{const rows=unpack(await state.db.from('user_roles').select('*').order('created_at'));$('roleList').innerHTML=rows.map(r=>'<div class="line"><div style="overflow-wrap:anywhere"><strong>'+esc(r.user_id)+'</strong><div class="muted">'+esc(r.role)+'</div></div>'+(r.user_id===state.session.user.id?'<span class="role">Twoje konto</span>':'<select style="max-width:145px" data-role-select="'+esc(r.user_id)+'">'+['buyer','seller','admin'].map(t=>option(t,({buyer:'Kupujący',seller:'Sprzedawca',admin:'Administrator'})[t],t===r.role)).join('')+'</select><button class="tiny" data-role-save="'+esc(r.user_id)+'">Zapisz</button>')+'</div>').join('')}catch(e){fail(e)}}
 $('roleList').addEventListener('click',async e=>{const b=e.target.closest('[data-role-save]');if(!b||state.role!=='admin')return;const id=b.dataset.roleSave,role=$('roleList').querySelector('[data-role-select="'+id+'"]').value;if(role==='admin'&&!confirm('Nadać pełne uprawnienia administratora?'))return;b.disabled=true;try{unpack(await state.db.from('user_roles').update({role}).eq('user_id',id).select('user_id').single());showToast('Zapisano uprawnienia.');await loadRoles()}catch(err){fail(err)}finally{b.disabled=false}});
+// Usuń wyłącznie parametr źródła z linków otwieranych przez ChatGPT.
+function cleanChatGptSource(){
+ try{
+  if(!location.search)return;
+  const parts=location.search.slice(1).split('&');
+  const kept=parts.filter(part=>new URLSearchParams(part).get('utm_source')!=='chatgpt.com');
+  if(kept.length===parts.length)return;
+  const search=kept.filter(Boolean).length?'?'+kept.join('&'):'';
+  history.replaceState(history.state,'',location.pathname+search+location.hash);
+ }catch{/* Sklep działa także wtedy, gdy przeglądarka nie pozwala zmienić adresu. */}
+}
 async function init(){
+ cleanChatGptSource();
  loadCart();renderOfferMenu();renderHome();renderCatalog();updateCartHeader();$('discordOrderOptIn').checked=false;renderDiscordProfile();
  let discordReturn=takeDiscordReturn();
  try{if(!window.FAM_CONFIG?.url||!window.FAM_CONFIG?.key||!window.supabase?.createClient)throw new Error('Sprawdź plik config.js i dostępność biblioteki Supabase.');
