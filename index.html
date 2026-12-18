@@ -405,6 +405,19 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
  @media(max-width:420px){.seller-picker-filters{grid-template-columns:1fr}.seller-picker-filters>div:last-child{grid-column:auto}.seller-picker-row #sellerNewProduct{width:100%}.seller-department-tabs .color-filter{font-size:13px;padding:8px}}
 
 
+.saddle-batch-panel{display:grid;gap:12px;padding:18px;border:1px solid #8bb9b777;background:linear-gradient(130deg,#142c35,#14212e);border-radius:14px;min-width:0}
+.saddle-batch-panel .sectionhead{margin:0;gap:8px;flex-wrap:wrap}
+.saddle-batch-panel p{margin:0}
+.saddle-batch-count{color:#aff0dd;font-size:.88rem;font-weight:700;background:#173438;border:1px solid #75c4a688;padding:6px 12px;border-radius:20px;white-space:nowrap}
+.saddle-batch-selection{font-size:.85rem;line-height:1.55;border:1px solid #52736d;background:#0d2028;border-radius:8px;padding:10px 12px;max-height:110px;overflow:auto;overflow-wrap:anywhere;color:#bce6d5}
+.saddle-batch-controls{display:flex;align-items:end;gap:16px;flex-wrap:wrap}
+.saddle-batch-controls>div:first-child{flex:1;min-width:min(100%,240px);display:grid;gap:6px}
+.saddle-batch-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.saddle-batch-buttons button{white-space:normal}
+.saddle-roster-row .saddle-batch-check{width:21px;height:21px;flex:0 0 21px;accent-color:#e9bb80;cursor:pointer;margin:0}
+.saddle-batch-check-spacer{flex:0 0 21px}
+.saddle-roster-row.saddle-roster-selected{border-color:#e9bb80;box-shadow:inset 0 0 0 1px #e9bb8040;background:#27343a}
+@media(max-width:600px){.saddle-batch-buttons{width:100%}.saddle-batch-buttons button{flex:1;min-width:140px}.saddle-roster-row{gap:7px}.saddle-roster-actions{max-width:42%}}
 .saddle-rate-notice{display:grid;gap:12px;padding:16px;border:1px solid #b78a5b88;border-radius:12px;background:linear-gradient(115deg,#182731,#24272c);min-width:0}
 .saddle-rate-notice>strong{color:#f3c38e}
 .saddle-rate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -462,7 +475,15 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 <div id="sellerEditorEmpty" class="muted">Wybierz produkt z wybranego działu lub dodaj nowy.</div><h3 id="sellerEditorHeading" class="seller-editor-heading" hidden></h3><div id="pVisibilityWrap" class="product-visibility" hidden><div class="product-visibility-info"><span id="pVisibilityStatus" class="visibility-status" role="status"></span><small class="muted" id="pVisibilityHint"></small></div><button id="pVisibilityToggle" type="button" class="visibility-action danger" hidden>Usuń z oferty</button></div><form id="productForm" class="formgrid" hidden><div><label for="pName">Nazwa produktu *</label><input id="pName" maxlength="100" required placeholder="np. Rex"></div><div><label for="pType">Rodzaj *</label><select id="pType"><option value="dino">Dinozaur</option><option value="blueprint">Blueprint</option><option value="item">Gotowy przedmiot</option><option value="crafting">Na zamówienie</option><option value="other">Pozostałe</option></select><small id="pTypeHint" class="muted" hidden></small></div><div><label for="pGroupMode">Grupowanie w katalogu</label><select id="pGroupMode"><option value="az">Alfabetycznie</option><option value="family">Według rodziny</option></select></div><div id="pFamilyWrap" hidden><label for="pFamily">Nazwa rodziny *</label><input id="pFamily" maxlength="100" placeholder="np. Rex" list="pFamilySuggestions"><datalist id="pFamilySuggestions"></datalist><small class="muted">Podaj wspólną nazwę, np. Rex dla Tek Rex i X-Rex. Przy sortowaniu po nazwie staną obok Rexa.</small></div><div class="full" id="pSaddleWrap" hidden><label for="pSaddleCreature">Stworzenie, do którego pasuje siodło</label><input id="pSaddleCreature" maxlength="100" list="pSaddleChoices" placeholder="Wybierz z listy albo dopisz stworzenie modowane"><datalist id="pSaddleChoices"></datalist><small class="muted">Jeżeli to siodło, wybierz stworzenie. Produkt automatycznie pojawi się w kategorii Siodła; inne przedmioty pozostaw bez przypisania.</small></div><div class="full"><label for="pDesc">Opis</label><textarea id="pDesc" maxlength="3000"></textarea></div><div class="full product-image-editor"><label for="pImageFile">Grafika produktu</label><div class="row"><input id="pImageFile" type="file" accept="image/webp,image/jpeg,image/png" aria-describedby="pImageFeedback"><button id="pImageClear" type="button" class="ghost tiny" hidden>Usuń grafikę</button></div><small class="muted">Wybierz JPG, PNG lub WEBP do 15 MB. Grafika zostanie skompresowana i opublikowana po zapisaniu produktu.</small><div><label for="pImage">Lub adres zdjęcia (HTTPS)</label><input id="pImage" type="url" placeholder="https://…"></div><input id="pImageData" type="hidden"><img id="pImagePreview" class="product-image-preview" alt="Podgląd zdjęcia produktu" hidden><small id="pImageFeedback" class="muted" role="status"></small></div><div class="full"><label id="pCategoriesLabel">Kategorie</label><div id="editCategories" class="checks" role="group" aria-labelledby="pCategoriesLabel"></div></div><div id="pServiceWrap" class="full form-section service-editor" hidden><h3>Usługa wykonania przedmiotu</h3><label class="check"><input id="pServiceEnabled" type="checkbox"> Oferuj wykonanie z naszego blueprintu</label><div id="pServiceFields" class="formgrid" hidden><div><label for="pServiceParam">Główny parametr</label><select id="pServiceParam"><option value="armor">Armor</option><option value="damage">Damage (%)</option><option value="none">Bez określonego parametru</option></select></div><div id="pServiceMaxWrap"><label for="pServiceMax">Maksymalna wartość (opcjonalnie)</label><input id="pServiceMax" type="number" min="0.0001" step="any" placeholder="np. 352,7"></div><div id="pServiceOwnWrap"><label for="pServiceOwn">Cena MAX (DD) — surowce klienta</label><input id="pServiceOwn" type="number" min="0" max="9999999999.99" step="0.01" placeholder="Wycena indywidualna"></div><div id="pServiceShopWrap"><label for="pServiceShop">Cena MAX (DD) — nasze surowce</label><input id="pServiceShop" type="number" min="0" max="9999999999.99" step="0.01" placeholder="Wycena indywidualna"></div><div id="pSaddleRateNotice" class="full" hidden></div><small class="muted full">Pozostałe wartości wyceniacie indywidualnie. Nie podajesz receptury prywatnego blueprintu. Aby oferować również gotowe sztuki, dodaj zwykłe warianty w sekcji obok. Sama usługa nie wymaga wariantu.</small></div></div><div class="full product-publish-options"><div id="pUpcomingWrap"><label class="check"><input id="pUpcoming" type="checkbox"> Wkrótce – cały produkt</label><small class="muted">Użyj np. przy łączeniu statystyk bazowych. Blokuje zakup wszystkich wersji produktu, lecz pozwala oglądać poziom i statystyki dinozaura. Jeśli sprzedajesz już bazowe dinozaury, pozostaw odznaczone i oznacz tylko mutacje przy cenniku wariantu.</small></div><label id="pActiveWrap" class="check"><input id="pActive" type="checkbox" checked> Widoczny w katalogu po zapisaniu</label></div><button id="pSave" class="gold full" type="submit">Zapisz produkt</button></form></div>
 <div id="sellerVariantPanel" class="panel stack" hidden><h3>Warianty, statystyki i ceny</h3><div id="variantArea" class="muted">Najpierw zapisz lub wybierz produkt.</div></div>
 </div>
-<div id="sellerSaddles" class="panel stack" hidden><div class="sectionhead"><h3>Siodła do wykonania</h3><span id="saddleRosterCount" class="muted"></span></div><p class="muted">Wybierz stworzenie, dla którego macie siodło lub blueprint. Ustaw maksymalny armor; ceny wykonania MAX są wspólne dla wszystkich siodeł. Po zapisaniu widocznej oferty klient zobaczy stworzenie w katalogu Siodła. Sama obecność na liście nie publikuje oferty.</p><div id="saddleRosterRate"></div><div class="formgrid"><div><label for="saddleRosterSearch">Szukaj stworzenia</label><input id="saddleRosterSearch" type="search"></div><div><label for="saddleCustomName">Stworzenie z moda / brakujące na liście</label><div class="row"><input id="saddleCustomName" maxlength="100" placeholder="np. S-Griffin"><button type="button" class="gold" id="saddleCustomAdd">Dodaj</button></div></div></div><label class="check"><input type="checkbox" id="saddleOnlyOwned"> Pokaż tylko te, które mamy w ofercie</label><div id="saddleRoster" class="saddle-roster"></div></div><div id="sellerOrders" hidden><div class="sectionhead"><h3>Wszystkie zamówienia</h3><button class="ghost tiny" id="refreshSellerOrders">Odśwież</button></div><div id="sellerOrderList"></div></div>
+<div id="sellerSaddles" class="panel stack" hidden><div class="sectionhead"><h3>Siodła do wykonania</h3><span id="saddleRosterCount" class="muted"></span></div><p class="muted">Wybierz stworzenie, dla którego macie siodło lub blueprint. Ustaw maksymalny armor; ceny wykonania MAX są wspólne dla wszystkich siodeł. Po zapisaniu widocznej oferty klient zobaczy stworzenie w katalogu Siodła. Sama obecność na liście nie publikuje oferty.</p><div id="saddleRosterRate"></div>
+<section class="saddle-batch-panel" aria-labelledby="saddleBatchHeading">
+ <div class="sectionhead saddle-batch-heading"><h3 id="saddleBatchHeading">Dodaj kilka siodeł jednocześnie</h3><span id="saddleBatchCount" class="saddle-batch-count" aria-live="polite">Zaznaczono: 0</span></div>
+ <p class="muted">Zaznacz stworzenia na liście poniżej, dla których macie blueprinty. Wyszukiwanie nie usuwa zaznaczenia. Istniejące oferty (również ukryte) edytujesz osobno.</p>
+ <div id="saddleBatchSelection" class="saddle-batch-selection" hidden></div>
+ <div class="saddle-batch-controls"><div><label for="saddleBatchArmor">Wspólny armor MAX (opcjonalnie)</label><input id="saddleBatchArmor" type="number" min="0.0001" step="any" inputmode="decimal" placeholder="np. 352,7"><small class="muted">Jeśli wartości się różnią, zostaw puste. Możesz je uzupełnić później.</small></div><div class="saddle-batch-buttons"><button type="button" class="ghost" id="saddleBatchClear" disabled>Wyczyść wybór</button><button type="button" class="gold" id="saddleBatchPublish" disabled>Opublikuj zaznaczone siodła</button></div></div>
+ <p id="saddleBatchStatus" class="muted" role="status" hidden></p>
+</section>
+<div class="formgrid"><div><label for="saddleRosterSearch">Szukaj stworzenia</label><input id="saddleRosterSearch" type="search"></div><div><label for="saddleCustomName">Stworzenie z moda / brakujące na liście</label><div class="row"><input id="saddleCustomName" maxlength="100" placeholder="np. S-Griffin"><button type="button" class="gold" id="saddleCustomAdd">Dodaj</button></div></div></div><label class="check"><input type="checkbox" id="saddleOnlyOwned"> Pokaż tylko te, które mamy w ofercie</label><div id="saddleRoster" class="saddle-roster"></div></div><div id="sellerOrders" hidden><div class="sectionhead"><h3>Wszystkie zamówienia</h3><button class="ghost tiny" id="refreshSellerOrders">Odśwież</button></div><div id="sellerOrderList"></div></div>
 <div id="sellerRoles" hidden class="panel stack"><h3>Uprawnienia członków plemienia</h3><p class="muted">Po rejestracji użytkownik jest kupującym. Poproś członka plemienia o identyfikator z jego konta i porównaj go z listą. Nadawaj rolę sprzedawcy wyłącznie zaufanym członkom.</p><div id="roleList"></div></div>
 <div id="sellerAppearance" hidden class="panel stack">
 <h3>Wygląd strony głównej</h3>
@@ -599,7 +620,7 @@ function setupDraftOwner(uid){
  if(draftOwner===uid)return;
  draftOwner=uid;drafts={forms:{},selection:{product:null,variants:{}}};draftDisk=true;
  if(uid)try{const saved=JSON.parse(localStorage.getItem(draftStorageKey(uid))||'null');if(saved&&saved.forms&&saved.selection&&saved.selection.variants)drafts=saved}catch{draftDisk=false}
- state.editingProduct=drafts.selection.product||null;state.editingVariant=null;resetSellerProductPicker();
+ state.editingProduct=drafts.selection.product||null;state.editingVariant=null;resetSellerProductPicker();ensureSaddleBatchOwner();
 }
 function persistDrafts(){
  if(!draftOwner)return;
@@ -2101,7 +2122,80 @@ function syncSaddleEditor(){const item=$('pType').value==='item';$('pSaddleWrap'
 $('pSaddleCreature').oninput=()=>syncServiceEditor();
 $('editCategories').addEventListener('change',()=>syncServiceEditor());
 $('pSaddleCreature').onchange=()=>{if($('pType').value==='item'&&$('pSaddleCreature').value.trim()){const c=saddleCategory();if(c)renderEditCategories([...new Set([...getEditorCategorySelection(),c.id])]);}syncServiceEditor();saveProductDraft()};
-function renderSaddleRoster(){if(!isSeller())return;$('saddleRosterRate').innerHTML=saddleRateMarkup();const query=saddleKey($('saddleRosterSearch').value),only=$('saddleOnlyOwned').checked,names=allSaddleSpecies();let owned=0;const rows=names.map(name=>{const ps=productsForSaddle(name),active=ps.filter(saddleOfferAvailable),hasBP=active.some(p=>craftService(p));if(active.length)owned++;if(query&&!saddleKey(name).includes(query)||only&&!active.length)return '';const label=hasBP?'Mamy BP do wykonania':active.length?'Gotowe w sprzedaży':ps.length?'Nieopublikowane':'Brak oferty';return '<div class="saddle-roster-row"><div class="saddle-roster-image">'+saddleImageMarkup(name,ps)+'</div><div class="saddle-roster-name"><strong>'+esc(name)+'</strong><small class="'+(active.length?'good':'muted')+'">'+label+'</small></div><div class="saddle-roster-actions">'+(ps.length?ps.map(p=>'<div class="saddle-offer-actions"><button type="button" class="ghost tiny" data-saddle-edit="'+esc(p.id)+'">'+(ps.length===1?'Konfiguruj':'Edytuj: '+esc(p.name))+'</button><button type="button" class="tiny '+(p.active?'danger':'restore-offer')+'" data-saddle-visibility="'+esc(p.id)+'" aria-label="'+esc((p.active?'Usuń z oferty: ':'Przywróć do oferty: ')+p.name)+'">'+(p.active?'Usuń z oferty':'Przywróć do oferty')+'</button></div>').join(''):'<button type="button" class="ghost tiny" data-saddle-create="'+esc(name)+'">Dodaj ofertę BP</button>')+(ps.length&&!ps.some(p=>craftService(p))?'<button type="button" class="gold tiny" data-saddle-enable="'+esc(ps[0].id)+'">Włącz wykonanie</button>':'')+'</div></div>';}).filter(Boolean);$('saddleRosterCount').textContent=owned+' stworzeń w ofercie';$('saddleRoster').innerHTML=rows.join('')||'<p class="muted">Nie znaleziono stworzeń.</p>';}
+let saddleBatchOwner=null,saddleBatchSelected=new Map(),saddleBatchBusy=false,saddleBatchStatus={text:'',error:false};
+function ensureSaddleBatchOwner(){
+ const owner=isSeller()?state.session.user.id:null;
+ if(owner!==saddleBatchOwner){saddleBatchOwner=owner;saddleBatchSelected.clear();saddleBatchStatus={text:'',error:false};$('saddleBatchArmor').value='';}
+ return owner;
+}
+function saddleBatchEligible(name){return !!name&&name.length<=100&&!productsForSaddle(name).length}
+function syncSaddleBatch(){
+ ensureSaddleBatchOwner();
+ const names=[...saddleBatchSelected.values()].sort((a,b)=>a.localeCompare(b,'pl',{sensitivity:'base'}));
+ $('saddleBatchCount').textContent='Zaznaczono: '+names.length;
+ const selection=$('saddleBatchSelection');selection.hidden=!names.length;selection.textContent=names.join(' • ');
+ $('saddleBatchClear').disabled=saddleBatchBusy||!names.length;
+ $('saddleBatchPublish').disabled=saddleBatchBusy||productSaveBusy||!names.length||!isSeller();
+ $('saddleBatchPublish').textContent=saddleBatchBusy?'Publikowanie…':'Opublikuj zaznaczone siodła'+(names.length?' ('+names.length+')':'');
+ $('saddleBatchArmor').disabled=saddleBatchBusy;
+ $('saddleRoster').inert=saddleBatchBusy;
+ $('saddleBatchStatus').hidden=!saddleBatchStatus.text;$('saddleBatchStatus').textContent=saddleBatchStatus.text;$('saddleBatchStatus').className=saddleBatchStatus.error?'bad':'muted';
+}
+function toggleSaddleBatch(name,selected){
+ if(!ensureSaddleBatchOwner()||saddleBatchBusy||productSaveBusy)return false;
+ const canonical=canonicalSaddleName(name),key=saddleKey(canonical);
+ if(selected){if(!saddleBatchEligible(canonical)||!allSaddleSpecies().some(n=>saddleKey(n)===key))return false;saddleBatchSelected.set(key,canonical);}
+ else saddleBatchSelected.delete(key);
+ saddleBatchStatus={text:'',error:false};syncSaddleBatch();return true;
+}
+function renderSaddleRoster(){if(!isSeller())return;ensureSaddleBatchOwner();$('saddleRosterRate').innerHTML=saddleRateMarkup();const query=saddleKey($('saddleRosterSearch').value),only=$('saddleOnlyOwned').checked,names=allSaddleSpecies();let owned=0;const rows=names.map(name=>{const ps=productsForSaddle(name),active=ps.filter(saddleOfferAvailable),hasBP=active.some(p=>craftService(p));if(active.length)owned++;if(query&&!saddleKey(name).includes(query)||only&&!active.length)return '';const label=hasBP?'Mamy BP do wykonania':active.length?'Gotowe w sprzedaży':ps.length?'Nieopublikowane':'Brak oferty';const key=saddleKey(name),eligible=saddleBatchEligible(name),selected=eligible&&saddleBatchSelected.has(key);return '<div class="saddle-roster-row'+(selected?' saddle-roster-selected':'')+'">'+(eligible?'<input type="checkbox" class="saddle-batch-check" data-saddle-batch="'+esc(name)+'" aria-label="'+esc('Zaznacz siodło: '+name)+'"'+checked(selected)+(saddleBatchBusy?' disabled':'')+'>':'<span class="saddle-batch-check-spacer" aria-hidden="true"></span>')+'<div class="saddle-roster-image">'+saddleImageMarkup(name,ps)+'</div><div class="saddle-roster-name"><strong>'+esc(name)+'</strong><small class="'+(active.length?'good':'muted')+'">'+label+'</small></div><div class="saddle-roster-actions">'+(ps.length?ps.map(p=>'<div class="saddle-offer-actions"><button type="button" class="ghost tiny" data-saddle-edit="'+esc(p.id)+'">'+(ps.length===1?'Konfiguruj':'Edytuj: '+esc(p.name))+'</button><button type="button" class="tiny '+(p.active?'danger':'restore-offer')+'" data-saddle-visibility="'+esc(p.id)+'" aria-label="'+esc((p.active?'Usuń z oferty: ':'Przywróć do oferty: ')+p.name)+'">'+(p.active?'Usuń z oferty':'Przywróć do oferty')+'</button></div>').join(''):'<button type="button" class="ghost tiny" data-saddle-create="'+esc(name)+'">Dodaj ofertę BP</button>')+(ps.length&&!ps.some(p=>craftService(p))?'<button type="button" class="gold tiny" data-saddle-enable="'+esc(ps[0].id)+'">Włącz wykonanie</button>':'')+'</div></div>';}).filter(Boolean);$('saddleRosterCount').textContent=owned+' stworzeń w ofercie';$('saddleRoster').innerHTML=rows.join('')||'<p class="muted">Nie znaleziono stworzeń.</p>';syncSaddleBatch();}
+function saddleBatchPayload(name,category,maxValue){
+ return {p_product_id:null,p_name:('Siodło – '+name).slice(0,100),p_product_type:'item',p_description:null,p_image_url:null,p_active:true,p_category_ids:[category.id],p_upcoming:false,p_expected_type:null,p_create_version:false,p_family:null,p_crafting_service:{parameter:'armor',max_value:maxValue,...SADDLE_MAX_PRICE},p_saddle_creature:name};
+}
+async function publishSaddleBatch(){
+ const owner=ensureSaddleBatchOwner();
+ if(!owner||!state.db||productSaveBusy||productImageLoading||saddleBatchBusy||!saddleBatchSelected.size)return false;
+ const raw=$('saddleBatchArmor').value.trim(),maxValue=raw===''?null:Number(raw.replace(',','.'));
+ if($('saddleBatchArmor').validity?.badInput||maxValue!==null&&(!Number.isFinite(maxValue)||maxValue<=0||maxValue>1000000000)){saddleBatchStatus={text:'Wpisz poprawny dodatni armor MAX albo zostaw pole puste.',error:true};syncSaddleBatch();return false;}
+ const selected=[...saddleBatchSelected.values()];
+ if(!confirm('Opublikować oferty wykonania '+selected.length+' siodeł dla: '+selected.join(', ')+'? Ceny MAX: '+dd(SADDLE_MAX_PRICE.price_own)+' / '+dd(SADDLE_MAX_PRICE.price_shop)+'. Istniejących ofert nie zmienimy.'))return false;
+ const db=state.db,owns=()=>isSeller()&&state.session?.user?.id===owner&&state.db===db;
+ saddleBatchBusy=true;productSaveBusy=true;$('productForm').inert=true;$('sellerVariantPanel').inert=true;syncProductVisibilityControls();
+ let published=0,skipped=0,failed='',failure='',refreshFailure='';
+ try{
+  saddleBatchStatus={text:'Sprawdzanie aktualnych ofert…',error:false};syncSaddleBatch();
+  // Refresh before every batch/retry so existing (including hidden) offers are never overwritten.
+  await loadData();if(!owns())return false;
+  const category=saddleCategory();if(!category)throw Error('Brak kategorii Siodła w bazie sklepu.');
+  for(const name of selected){
+   if(!owns())return false;const key=saddleKey(name);
+   if(!saddleBatchEligible(name)){skipped++;saddleBatchSelected.delete(key);continue;}
+   saddleBatchStatus={text:'Publikowanie: '+name+' ('+(published+skipped+1)+' z '+selected.length+')',error:false};syncSaddleBatch();
+   try{
+    const result=unpack(await db.rpc('fam_save_catalog_product_v4',saddleBatchPayload(name,category,maxValue)));
+    if(!result?.id)throw Error('Nie otrzymano identyfikatora produktu.');
+    if(!owns())return false;
+    published++;saddleBatchSelected.delete(key);
+   }catch(error){failed=name;failure=error?.message||String(error);break;}
+  }
+  if(owns())try{await loadData();}catch(error){refreshFailure=error?.message||String(error)}
+ }catch(error){failure=error?.message||String(error)}
+ finally{
+  saddleBatchBusy=false;productSaveBusy=false;$('productForm').inert=false;$('sellerVariantPanel').inert=false;syncProductVisibilityControls();
+  if(owns()){
+   // Failed/unprocessed selections are retained. The next attempt refreshes first.
+   const message='Opublikowano: '+published+' · Pominięto istniejące: '+skipped+'.'+(failure?' '+(failed?'Przerwano przy '+failed+': ':'Nie udało się rozpocząć: ')+failure+' Pozostałe zaznaczenia zachowano.':'')+(refreshFailure?' Nie udało się odświeżyć katalogu. Odśwież stronę, aby sprawdzić wynik.':'');
+   saddleBatchStatus={text:message,error:!!(failure||refreshFailure)};
+   if(!saddleBatchSelected.size)$('saddleBatchArmor').value='';
+   renderProductSelector();renderSaddleRoster();
+   showToast(message,saddleBatchStatus.error);
+  }else if(isSeller()){ensureSaddleBatchOwner();renderSaddleRoster();}
+ }
+ return !failure&&!refreshFailure&&owns();
+}
+$('saddleRoster').addEventListener('change',e=>{const input=e.target;if(!input?.dataset?.saddleBatch)return;if(!toggleSaddleBatch(input.dataset.saddleBatch,input.checked)){input.checked=false;return;}input.closest?.('.saddle-roster-row')?.classList.toggle('saddle-roster-selected',input.checked);});
+$('saddleBatchClear').onclick=()=>{if(saddleBatchBusy||!ensureSaddleBatchOwner())return;saddleBatchSelected.clear();saddleBatchStatus={text:'',error:false};renderSaddleRoster();};
+$('saddleBatchPublish').onclick=publishSaddleBatch;
 function startSaddleOffer(name,id=null,enable=true){if(!isSeller()||productSaveBusy)return;name=canonicalSaddleName(name);if(!id&&!name)return showToast('Wpisz nazwę stworzenia z siodłem.',true);if(name.length>100)return showToast('Nazwa może mieć maks. 100 znaków.',true);
  const existing=id?productBy(id):productsForSaddle(name)[0];if(existing&&!id){id=existing.id;enable=true}const c=saddleCategory();if(!c)return showToast('Brak kategorii Siodła w bazie sklepu.',true);
  if(id){if(!existing||!isSaddleProduct(existing))return;editProduct(id);$('pType').value='item';if(!$('pSaddleCreature').value)$('pSaddleCreature').value=saddleCreatureName(existing);if(enable){$('pServiceEnabled').checked=true;$('pServiceParam').value='armor';}renderEditCategories([...new Set([...getEditorCategorySelection(),c.id])]);}
