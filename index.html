@@ -134,11 +134,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #f4cb83!important;outline
 <div class="row"><span id="sellerStatusFrom" class="tag"></span><span aria-hidden="true">→</span><strong id="sellerStatusTo"></strong></div>
 <p id="sellerStatusStockNote" class="notice" hidden></p>
 <div id="sellerStatusLegacy" class="stack" hidden></div>
-<p>Czy wysłać klientowi powiadomienie na Discordzie? Wiadomość zostanie wysłana tylko wtedy, gdy klient włączył powiadomienia dla tego zamówienia.</p>
+<p id="sellerStatusNotifyQuestion" hidden>Czy wysłać klientowi powiadomienie na Discordzie?</p>
+<p id="sellerStatusConsentLoading" class="muted" role="status" hidden>Sprawdzanie ustawień zamówienia…</p>
 <p id="sellerStatusFeedback" class="notice bad" role="status" hidden></p>
 <div class="row" style="flex-wrap:wrap">
-<button id="sellerStatusSaveSilent" class="ghost" type="button">Zapisz bez powiadomienia</button>
-<button id="sellerStatusSaveNotify" class="gold" type="button">Zapisz i wyślij</button>
+<button id="sellerStatusSaveSilent" class="gold" type="button">Zapisz status</button>
+<button id="sellerStatusSaveNotify" class="gold" type="button" hidden>Zapisz i wyślij</button>
 </div>
 <button id="sellerStatusAbort" class="ghost tiny" type="button">Anuluj zmianę</button>
 </div></dialog>
@@ -824,12 +825,13 @@ $('orderList').addEventListener('click',async e=>{
 $('refreshOrders').onclick=()=>loadOrders(false);$('refreshSellerOrders').onclick=()=>loadOrders(true);
 let sellerStatusChange=null,sellerStatusBusy=false;
 function sellerStatusFeedback(text=''){const el=$('sellerStatusFeedback');el.textContent=text;el.hidden=!text}
-function openSellerStatusChange(order,target){
+async function openSellerStatusChange(order,target){
  if(!isSeller()||sellerStatusBusy||!order||!Object.hasOwn(statuses,target))return;
  if(target===order.status)return showToast('Wybierz inny status zamówienia.');
  if(!Number.isInteger(order.order_revision))return showToast('Odśwież listę zamówień przed zmianą statusu.',true);
  const legacy=(order.order_items||[]).filter(i=>i.fam_stock_quantity===null);
- sellerStatusChange={id:order.id,owner:state.session.user.id,from:order.status,to:target,revision:order.order_revision,legacy};
+ sellerStatusChange={id:order.id,owner:state.session.user.id,from:order.status,to:target,revision:order.order_revision,legacy,consentLoaded:false,notifyAllowed:false};
+ const c=sellerStatusChange;
  $('sellerStatusOrder').textContent='Zamówienie '+playerOrderLabel(order);
  $('sellerStatusFrom').textContent=statuses[order.status]||order.status;
  $('sellerStatusTo').textContent=statuses[target];
@@ -842,7 +844,33 @@ function openSellerStatusChange(order,target){
  $('sellerStatusLegacy').hidden=!legacy.length;
  $('sellerStatusLegacy').innerHTML=legacy.length?'<p class="notice">Starsze zamówienie: potwierdź, które pozycje pierwotnie pomniejszyły magazyn. Nie wybieraj na podstawie obecnych ustawień wariantu.</p>'+legacy.map(i=>'<div><label for="legacyStock-'+esc(i.id)+'">'+esc(i.product_name)+' × '+esc(i.quantity)+'</label><select id="legacyStock-'+esc(i.id)+'" required><option value="">Wybierz pierwotną rezerwację…</option><option value="0">Bez rezerwacji (0 szt.)</option><option value="'+esc(i.quantity)+'">Z magazynu ('+esc(i.quantity)+' szt.)</option></select></div>').join(''):'';
  sellerStatusFeedback();
+ $('sellerStatusNotifyQuestion').hidden=true;
+ $('sellerStatusSaveNotify').hidden=true;
+ $('sellerStatusConsentLoading').hidden=false;
+ $('sellerStatusSaveSilent').textContent='Zapisz status';
+ $('sellerStatusSaveSilent').className='gold';
+ $('sellerStatusSaveSilent').disabled=true;
  if(!$('sellerStatusDialog').open)$('sellerStatusDialog').showModal();
+ try{
+  const consent=unpack(await state.db.rpc('fam_staff_order_notification_enabled',{p_order_id:c.id}));
+  // Nie używamy odpowiedzi dotyczącej zamkniętego lub poprzedniego okna.
+  if(sellerStatusChange!==c||!$('sellerStatusDialog').open||!isSeller()||state.session.user.id!==c.owner)return;
+  c.notifyAllowed=consent===true;
+ }catch(err){
+  if(sellerStatusChange!==c||!$('sellerStatusDialog').open||!isSeller()||state.session.user.id!==c.owner)return;
+  c.notifyAllowed=false;
+  sellerStatusFeedback('Nie udało się sprawdzić ustawień. Możesz zapisać sam status.');
+ }finally{
+  if(sellerStatusChange===c&&$('sellerStatusDialog').open&&isSeller()&&state.session.user.id===c.owner){
+   c.consentLoaded=true;
+   $('sellerStatusConsentLoading').hidden=true;
+   $('sellerStatusNotifyQuestion').hidden=!c.notifyAllowed;
+   $('sellerStatusSaveNotify').hidden=!c.notifyAllowed;
+   $('sellerStatusSaveSilent').textContent=c.notifyAllowed?'Zapisz bez powiadomienia':'Zapisz status';
+   $('sellerStatusSaveSilent').className=c.notifyAllowed?'ghost':'gold';
+   $('sellerStatusSaveSilent').disabled=false;
+  }
+ }
 }
 function cancelSellerStatusChange(){if(!sellerStatusBusy){$('sellerStatusDialog').close();sellerStatusChange=null}}
 $('sellerStatusClose').onclick=cancelSellerStatusChange;$('sellerStatusAbort').onclick=cancelSellerStatusChange;
@@ -850,7 +878,7 @@ $('sellerStatusDialog').addEventListener('cancel',e=>{if(sellerStatusBusy)e.prev
 $('sellerStatusDialog').addEventListener('close',()=>{if(!sellerStatusBusy)sellerStatusChange=null});
 async function saveSellerStatusChange(notify){
  const c=sellerStatusChange;
- if(!c||sellerStatusBusy||!isSeller()||state.session.user.id!==c.owner)return;
+ if(!c||sellerStatusBusy||!isSeller()||state.session.user.id!==c.owner||!c.consentLoaded||(notify&&!c.notifyAllowed))return;
  const legacy={};
  for(const i of c.legacy){const value=$('legacyStock-'+i.id).value;if(!['0',String(i.quantity)].includes(value))return sellerStatusFeedback('Ustal pierwotną rezerwację wszystkich oznaczonych pozycji.');legacy[i.id]=Number(value)}
  sellerStatusBusy=true;
@@ -860,19 +888,19 @@ async function saveSellerStatusChange(notify){
  try{
   unpack(await state.db.rpc('fam_correct_order_status',{p_order_id:c.id,p_expected_status:c.from,p_expected_revision:c.revision,p_status:c.to,p_notify:notify,p_legacy_stock:legacy}));
   $('sellerStatusDialog').close();sellerStatusChange=null;
-  showToast(notify?'Zapisano status. Powiadomienie zostanie wysłane, jeśli klient wyraził zgodę.':'Zapisano status bez powiadomienia.');
+  showToast(notify?'Zapisano status. Powiadomienie zostanie wysłane, jeśli klient wyraził zgodę.':c.notifyAllowed?'Zapisano status bez powiadomienia.':'Zapisano status.');
   await loadOrders(true);await loadData();
  }catch(err){if($('sellerStatusDialog').open)sellerStatusFeedback(err?.message||'Nie udało się zmienić statusu.');else fail(err)}
  finally{sellerStatusBusy=false;for(const id of buttons)$(id).disabled=false}
 }
 $('sellerStatusSaveSilent').onclick=()=>saveSellerStatusChange(false);
 $('sellerStatusSaveNotify').onclick=()=>saveSellerStatusChange(true);
-$('sellerOrderList').addEventListener('click',e=>{
+$('sellerOrderList').addEventListener('click',async e=>{
  const b=e.target.closest('[data-save-order]');if(!b||!isSeller()||sellerStatusBusy)return;
  const order=state.sellerOrders.find(o=>o.id===b.dataset.saveOrder);
  if(!order)return;
  const sel=$('sellerOrderList').querySelector('[data-order-status="'+order.id+'"]');
- if(!sel)return;openSellerStatusChange(order,sel.value);
+ if(!sel)return;await openSellerStatusChange(order,sel.value);
 });
 $('sellerOrderList').addEventListener('click',async e=>{
  const b=e.target.closest('[data-delete-order]');if(!b||!state.session||state.role!=='admin'||b.disabled)return;
