@@ -150,6 +150,13 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
  .category-card:hover{--wing-opacity:.72}
 }
 @media (prefers-reduced-motion:reduce){.product-interactive,.category-card,.product-media>img,.product-media>.image-empty,.product-interactive .product-body h3,.category-card>span,.product-interactive .product-media::before,.product-interactive .product-media::after,.category-card::before,.category-card::after{transition:none!important}.product-media>img,.product-media>.image-empty{transform:none!important}}
+
+/* Dostępność oddzielna dla poszczególnych poziomów mutacji. */
+.mutation-upcoming-label{display:block;color:#d4b8ff;background:#31233d;border:1px solid #6f4a8f;border-radius:6px;padding:4px 7px;font-size:12px;font-weight:700;line-height:1.35;align-self:flex-start}
+.base-available{font-size:11px;color:#a8daad;line-height:1.3}.product-body .bottom:has(.base-available){flex-wrap:wrap;gap:4px 9px}.preview-link{font-size:12px;color:#d5b5fa}
+.mutation-preview-notice{margin:0;background:#2c213a;border:1px solid #8055a8;color:#e5d0ff;border-radius:8px;padding:12px;line-height:1.5}
+.mutation-publish-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;padding:12px;background:#231d30;border:1px solid #70528c;border-radius:8px;margin:0 0 12px}.mutation-publish-options .muted{grid-column:1/-1;color:#d0bddf}.mutation-publish-options .check{margin:0;align-items:center;font-weight:700}
+@media(max-width:600px){.mutation-publish-options{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -183,7 +190,7 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 <section id="orders" class="page" hidden><div class="sectionhead"><h2>Moje zamówienia</h2><div class="row"><button class="ghost tiny" id="manageDiscordOrders">Powiadomienia Discord</button><button class="ghost tiny" id="refreshOrders">Odśwież</button></div></div><div class="panel stack" style="margin-bottom:20px"><form id="recoverOrderForm" class="stack"><div><label for="recoverOrderCode">Odzyskaj zamówienie z innego urządzenia</label><input id="recoverOrderCode" maxlength="100" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Prywatny kod dostępu" required></div><div><button id="recoverOrderBtn" type="submit" class="primary">Odzyskaj zamówienie</button></div><small class="muted">Kod daje dostęp do zamówienia. Zachowaj go dla siebie.</small></form></div><div id="orderList"></div></section>
 <section id="seller" class="page" hidden><div class="sectionhead"><div><div class="eyebrow">Fallen Angels</div><h2>Panel plemienia</h2></div><span id="roleLabel" class="role"></span></div><div class="filters seller-tabs"><button id="tabProducts" class="filter selected">Produkty i warianty</button><button id="tabOrders" class="filter">Zamówienia klientów</button><button id="tabRoles" class="filter" hidden>Uprawnienia</button><button id="tabAppearance" class="filter" hidden>Wygląd sklepu</button></div>
 <div id="sellerProducts" class="seller-editor">
-<div class="panel stack"><h3>Produkt</h3><label for="editProduct">Wybierz produkt do edycji</label><select id="editProduct"></select><form id="productForm" class="formgrid"><div><label for="pName">Nazwa produktu *</label><input id="pName" maxlength="100" required placeholder="np. Rex"></div><div><label for="pType">Rodzaj *</label><select id="pType"><option value="dino">Dinozaur</option><option value="blueprint">Blueprint</option><option value="item">Gotowy przedmiot</option><option value="crafting">Na zamówienie</option><option value="other">Pozostałe</option></select><small id="pTypeHint" class="muted" hidden></small></div><div class="full"><label for="pDesc">Opis</label><textarea id="pDesc" maxlength="3000"></textarea></div><div class="full product-image-editor"><label for="pImageFile">Grafika produktu</label><div class="row"><input id="pImageFile" type="file" accept="image/webp,image/jpeg,image/png" aria-describedby="pImageFeedback"><button id="pImageClear" type="button" class="ghost tiny" hidden>Usuń grafikę</button></div><small class="muted">Wybierz JPG, PNG lub WEBP do 15 MB. Grafika zostanie skompresowana i opublikowana po zapisaniu produktu.</small><div><label for="pImage">Lub adres zdjęcia (HTTPS)</label><input id="pImage" type="url" placeholder="https://…"></div><input id="pImageData" type="hidden"><img id="pImagePreview" class="product-image-preview" alt="Podgląd zdjęcia produktu" hidden><small id="pImageFeedback" class="muted" role="status"></small></div><div class="full"><label id="pCategoriesLabel">Kategorie</label><div id="editCategories" class="checks" role="group" aria-labelledby="pCategoriesLabel"></div></div><div class="full product-publish-options"><label class="check"><input id="pUpcoming" type="checkbox"> Wkrótce – zapowiedź produktu</label><small class="muted">Produkt będzie widoczny w zakładce Wkrótce bez możliwości zamówienia.</small><label class="check"><input id="pActive" type="checkbox" checked> Widoczny w katalogu</label></div><button id="pSave" class="gold full" type="submit">Zapisz produkt</button></form></div>
+<div class="panel stack"><h3>Produkt</h3><label for="editProduct">Wybierz produkt do edycji</label><select id="editProduct"></select><form id="productForm" class="formgrid"><div><label for="pName">Nazwa produktu *</label><input id="pName" maxlength="100" required placeholder="np. Rex"></div><div><label for="pType">Rodzaj *</label><select id="pType"><option value="dino">Dinozaur</option><option value="blueprint">Blueprint</option><option value="item">Gotowy przedmiot</option><option value="crafting">Na zamówienie</option><option value="other">Pozostałe</option></select><small id="pTypeHint" class="muted" hidden></small></div><div class="full"><label for="pDesc">Opis</label><textarea id="pDesc" maxlength="3000"></textarea></div><div class="full product-image-editor"><label for="pImageFile">Grafika produktu</label><div class="row"><input id="pImageFile" type="file" accept="image/webp,image/jpeg,image/png" aria-describedby="pImageFeedback"><button id="pImageClear" type="button" class="ghost tiny" hidden>Usuń grafikę</button></div><small class="muted">Wybierz JPG, PNG lub WEBP do 15 MB. Grafika zostanie skompresowana i opublikowana po zapisaniu produktu.</small><div><label for="pImage">Lub adres zdjęcia (HTTPS)</label><input id="pImage" type="url" placeholder="https://…"></div><input id="pImageData" type="hidden"><img id="pImagePreview" class="product-image-preview" alt="Podgląd zdjęcia produktu" hidden><small id="pImageFeedback" class="muted" role="status"></small></div><div class="full"><label id="pCategoriesLabel">Kategorie</label><div id="editCategories" class="checks" role="group" aria-labelledby="pCategoriesLabel"></div></div><div class="full product-publish-options"><label class="check"><input id="pUpcoming" type="checkbox"> Wkrótce – cały produkt</label><small class="muted">Blokuje zakup wszystkich wersji produktu. Jeśli sprzedajesz już bazowe dinozaury, pozostaw odznaczone i oznacz tylko mutacje przy cenniku wariantu.</small><label class="check"><input id="pActive" type="checkbox" checked> Widoczny w katalogu</label></div><button id="pSave" class="gold full" type="submit">Zapisz produkt</button></form></div>
 <div class="panel stack"><h3>Warianty, statystyki i ceny</h3><div id="variantArea" class="muted">Najpierw zapisz lub wybierz produkt.</div></div>
 </div>
 <div id="sellerOrders" hidden><div class="sectionhead"><h3>Wszystkie zamówienia</h3><button class="ghost tiny" id="refreshSellerOrders">Odśwież</button></div><div id="sellerOrderList"></div></div>
@@ -271,6 +278,15 @@ const categoryStyle=name=>catStyle[renameCategory(name)]||{icon:'◇',color:'#b4
 const newProduct=p=>{const time=Date.parse(p.created_at);return Number.isFinite(time)&&time>=Date.now()-14*24*60*60*1000};
 function productHasCategory(p,name){return state.links.some(l=>l.product_id===p.id&&state.categories.some(c=>c.id===l.category_id&&c.name===name))}
 function isUpcoming(p){return !!p&&productHasCategory(p,'Wkrótce')}
+const mutationTierName=t=>t===255?'MAX 255':t===98?'Mutacje 98':'Bez mutacji';
+function isMutationUpcoming(v,t){return !!v&&((t===98&&v.fam_mutation_98_upcoming===true)||(t===255&&v.fam_mutation_255_upcoming===true))}
+const upcomingMutationTiers=v=>[98,255].filter(t=>isMutationUpcoming(v,t));
+function productUpcomingTiers(p){return p?.product_type==='dino'?[98,255].filter(t=>variantsFor(p.id).some(v=>isMutationUpcoming(v,t))):[]}
+function configTiers(v){const tiers=[...new Set([...pricesFor(v.id).map(r=>r.mutation_tier),...upcomingMutationTiers(v)])].filter(t=>[0,98,255].includes(t)).sort((a,b)=>a-b);return tiers.length?tiers:[0]}
+function configPriceRows(v,t){return pricesFor(v.id).filter(r=>r.mutation_tier===t).sort((a,b)=>a.mutated_stats_count-b.mutated_stats_count||Number(a.neutered)-Number(b.neutered))}
+function availableConfigCasts(p,v,t){const rows=configPriceRows(v,t),casts=[...new Set(rows.map(r=>r.neutered))];return casts.length?casts:((isUpcoming(p)||isMutationUpcoming(v,t))?(t===255?[true]:[false,true]):[])}
+function applyConfigTier(c,v,t){const first=configPriceRows(v,t).find(r=>r.mutated_stats_count<=(v.available_mutation_stats||[]).length);c.tier=t;c.stats=(v.available_mutation_stats||[]).slice(0,first?.mutated_stats_count??(t?1:0));c.neutered=first?.neutered??(t===255)}
+
 const statNames={health:'HP',weight:'Waga',stamina:'Stamina',melee_damage:'DMG',food:'Food',oxygen:'Oxygen'};
 // Zachowujemy klucz bazy „egg” dla zgodności z istniejącymi zamówieniami.
 const stages={adult:'Dorosły',egg:'Wyklucie przy odbiorze (imprint kupującego)'};
@@ -361,7 +377,7 @@ function limited(p,v){return p.product_type==='blueprint'||(p.product_type!=='di
 function lineInfo(line){
  const v=variantBy(line.variant_id),p=v&&productBy(v.product_id),o=line.options||{};
  if(!p||!v||!p.active||!v.active)return {name:line.name||'Produkt',valid:false,price:Number(line.expected_unit_price_dd)||0,reason:'Produkt niedostępny'};
- if(isUpcoming(p))return {name:p.name,valid:false,price:0,reason:'Produkt zapowiedziany — będzie dostępny wkrótce'};
+ const wholeUpcoming=isUpcoming(p),tierUpcoming=p.product_type==='dino'&&isMutationUpcoming(v,Number(o.mutation_tier)),preview=wholeUpcoming||tierUpcoming;
  let price=Number(v.price_dd),desc=v.variant_name||'Standardowy',valid=true,reason='';
  if(p.product_type==='dino'){
   const stats=Array.isArray(o.stats)?o.stats:[],tier=Number(o.mutation_tier),s={...o,mutation_tier:tier,stats};
@@ -370,7 +386,7 @@ function lineInfo(line){
   price=match?Number(match.price_dd):Number(line.expected_unit_price_dd)||0;
   desc=[v.variant_name,'Poziom '+(Number(v.base_level)+tier*stats.length),tier===0?'Bez mutacji':(tier===255?'MAX 255':'Mutacje 98')+' · '+stats.map(x=>statNames[x]||x).join(', '),o.neutered?'Kastrat':'Niekastrat',stages[o.life_stage],genders[o.gender]].filter(Boolean).join(' • ');
  }else{desc=[v.variant_name,v.quality,v.armor!=null?'Pancerz '+v.armor:null,v.weapon_damage!=null?'DMG '+v.weapon_damage:null].filter(Boolean).join(' • ')||'Standardowy';if(limited(p,v)&&availableStock(v)<line.quantity){valid=false;reason='Za mało egzemplarzy';}}
- return {name:p.name,desc,valid,price,reason:reason||(valid?'':'Konfiguracja niedostępna'),v,p};
+ return {name:p.name,desc,valid:valid&&!preview,preview,previewPrice:preview&&valid,price,reason:wholeUpcoming?'Produkt zapowiedziany — będzie dostępny wkrótce':tierUpcoming?'Wybrane mutacje są w przygotowaniu — możesz obejrzeć konfigurację, ale jeszcze nie zamówić.':reason||(valid?'':'Konfiguracja niedostępna'),v,p};
 }
 const playerOrderNumber=o=>o.player_order_number??o.order_number;
 const playerOrderName=o=>o.player_order_name||o.buyer_name||'';
@@ -448,7 +464,7 @@ function categoryTreeMatches(p,ids){
 function categoryMatches(p,filter){
  const dept=departmentFor(filter);
  if(dept!=='all'&&p.product_type!==dept)return false;
- if(filter.startsWith('upcoming:'))return isUpcoming(p);
+ if(filter.startsWith('upcoming:'))return isUpcoming(p)||productUpcomingTiers(p).length>0;
  if(isUpcoming(p))return false;
  if(filter==='all')return true;
  if(filter.startsWith('new:'))return newProduct(p);
@@ -463,18 +479,25 @@ function categoryMatches(p,filter){
 }
 function categoryButton(key,name,selected){const style=categoryStyle(name);return '<button class="filter color-filter '+(selected?'selected':'')+'" style="--cat-color:'+style.color+'" data-filter-select="'+esc(key)+'" aria-pressed="'+selected+'"><span class="cat-icon" aria-hidden="true">'+esc(style.icon)+'</span>'+esc(renameCategory(name))+'</button>'}
 
-function fromPrice(p){const v=variantsFor(p.id);const numbers=p.product_type==='dino'?v.flatMap(x=>pricesFor(x.id).map(a=>Number(a.price_dd))):v.map(x=>Number(x.price_dd));return numbers.length?Math.min(...numbers):null;}
-function card(p){
- const upcoming=isUpcoming(p),amount=fromPrice(p),img=safeImage(p.image_url);
+function fromPrice(p){if(isUpcoming(p))return null;const v=variantsFor(p.id);const numbers=p.product_type==='dino'?v.flatMap(x=>pricesFor(x.id).filter(a=>!isMutationUpcoming(x,a.mutation_tier)).map(a=>Number(a.price_dd))):v.map(x=>Number(x.price_dd));return numbers.length?Math.min(...numbers):null;}
+function hasAvailableBase(p){return !isUpcoming(p)&&p.product_type==='dino'&&variantsFor(p.id).some(v=>pricesFor(v.id).some(r=>r.mutation_tier===0))}
+
+function card(p,upcomingView=false){
+ const upcoming=isUpcoming(p),pending=productUpcomingTiers(p),amount=fromPrice(p),img=safeImage(p.image_url);
+ const preview=p.product_type==='dino'&&(upcoming||upcomingView===true&&pending.length>0),clickable=!upcoming||p.product_type==='dino';
  const levels=p.product_type==='dino'?[...new Set(variantsFor(p.id).map(v=>v.base_level).filter(n=>Number.isFinite(n)&&n>0))].sort((a,b)=>a-b):[];
  const levelText=levels.length?'Poziom bazowy: '+(levels.length===1?levels[0]:levels[0]+'–'+levels[levels.length-1]):'';
  const picture=img?'<img loading="lazy" src="'+img+'" alt="'+esc(p.name)+'">':'<div class="image-empty" aria-hidden="true">'+esc(typeIcons[p.product_type]||'✦')+'</div>';
- const action=upcoming?'':'<button type="button" class="product-hit" data-product="'+esc(p.id)+'" aria-label="Otwórz konfigurację: '+esc(p.name)+'"></button>';
- return '<article class="product'+(upcoming?' product-upcoming':' product-interactive')+'"><div class="product-media">'+picture+'</div><div class="product-body"><span class="tag '+(upcoming?'upcoming-tag':'')+'">'+esc(upcoming?'Wkrótce':typeNames[p.product_type])+'</span><h3>'+esc(p.name)+'</h3>'+(levelText?'<div class="base-level">'+esc(levelText)+'</div>':'')+'<p class="desc">'+esc(p.description||'')+'</p><div class="bottom">'+(upcoming?'<span class="upcoming-price">Zapowiedź</span><button class="tiny" disabled>Wkrótce</button>':'<span class="price">'+(amount===null?'Brak ceny':'od '+dd(amount))+'</span>')+'</div></div>'+action+'</article>';
+ const action=clickable?'<button type="button" class="product-hit" data-product="'+esc(p.id)+'"'+(preview?' data-product-preview="true"':'')+' aria-label="'+(preview?'Podgląd: ':'Otwórz konfigurację: ')+esc(p.name)+'"></button>':'';
+ let badges='<span class="tag '+(upcoming||preview?'upcoming-tag':'')+'">'+esc(upcoming?'Wkrótce':preview?'Mutacje wkrótce':typeNames[p.product_type])+'</span>';
+ if(!upcoming&&pending.length)badges+='<span class="mutation-upcoming-label">'+esc(pending.map(mutationTierName).join(' · '))+' — wkrótce</span>';
+ let bottom=upcoming||preview?'<span class="upcoming-price">Zapowiedź</span>'+(clickable?'<span class="muted preview-link">Zobacz szczegóły</span>':'<button class="tiny" disabled>Wkrótce</button>'):'<span class="price">'+(amount===null?'Brak ceny':'od '+dd(amount))+'</span>';
+ if(!upcoming&&pending.length&&hasAvailableBase(p))bottom+='<span class="base-available">Bez mutacji w sprzedaży</span>';
+ return '<article class="product'+(upcoming?' product-upcoming':'')+(clickable?' product-interactive':'')+'"><div class="product-media">'+picture+'</div><div class="product-body">'+badges+'<h3>'+esc(p.name)+'</h3>'+(levelText?'<div class="base-level">'+esc(levelText)+'</div>':'')+'<p class="desc">'+esc(p.description||'')+'</p><div class="bottom">'+bottom+'</div></div>'+action+'</article>';
 }
 function renderHome(){
  $('homeCategories').innerHTML=Object.entries(typeNames).map(([k,n])=>{const sty=categoryStyle(n);return '<button class="category-card" style="--cat-color:'+sty.color+'" data-page="catalog" data-filter="type:'+k+'"><span class="type-icon" aria-hidden="true">'+esc(sty.icon)+'</span><span>'+esc(n)+' →</span></button>'}).join('');
- const featured=activeProducts().filter(p=>!isUpcoming(p)).slice(0,4);$('featured').innerHTML=featured.length?featured.map(card).join(''):'<div class="empty full">Pierwsze oferty pojawią się po dodaniu produktów przez sprzedawców.</div>'
+ const featured=activeProducts().filter(p=>!isUpcoming(p)).slice(0,4);$('featured').innerHTML=featured.length?featured.map(p=>card(p)).join(''):'<div class="empty full">Pierwsze oferty pojawią się po dodaniu produktów przez sprzedawców.</div>'
 }
 function renderCatalog(){
  let dept=departmentFor(state.filter);
@@ -487,53 +510,63 @@ function renderCatalog(){
  $('filters').innerHTML='<div class="category-filters" aria-label="Kategorie: '+esc(name)+'">'+filters.map(([k,n])=>categoryButton(k,n,k===state.filter)).join('')+'</div>';
  const count=items.length;
  $('catalogCount').textContent=count+' '+(count===1?'produkt':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'produkty':'produktów');
- $('products').innerHTML=items.length?items.map(card).join(''):'<div class="empty full">'+(state.filter.startsWith('upcoming:')?'Nie ma jeszcze zapowiedzi.':'Brak produktów w tej kategorii.')+'</div>';
+ $('products').innerHTML=items.length?items.map(p=>card(p,state.filter.startsWith('upcoming:'))).join(''):'<div class="empty full">'+(state.filter.startsWith('upcoming:')?'Nie ma jeszcze zapowiedzi.':'Brak produktów w tej kategorii.')+'</div>';
  syncNavigation();
 }
 $('search').addEventListener('input',renderCatalog);
-document.addEventListener('click',e=>{const f=e.target.closest('[data-filter-select]');if(f){state.filter=f.dataset.filterSelect;renderCatalog();[...$('filters').querySelectorAll('[data-filter-select]')].find(b=>b.dataset.filterSelect===state.filter)?.focus()}const p=e.target.closest('[data-product]');if(p)openProduct(p.dataset.product)});
+document.addEventListener('click',e=>{const f=e.target.closest('[data-filter-select]');if(f){state.filter=f.dataset.filterSelect;renderCatalog();[...$('filters').querySelectorAll('[data-filter-select]')].find(b=>b.dataset.filterSelect===state.filter)?.focus()}const p=e.target.closest('[data-product]');if(p)openProduct(p.dataset.product,p.dataset.productPreview==='true')});
 async function loadData(){
  if(!state.db)return;const db=state.db;
  const results=await Promise.all([db.from('products').select('*').order('created_at',{ascending:false}),db.from('product_variants').select('*'),db.from('dino_prices').select('*'),db.from('categories').select('*').order('name'),db.from('product_categories').select('*')]);
  [state.products,state.variants,state.prices,state.categories,state.links]=results.map(unpack);state.loaded=true;connection('Połączono z katalogiem','ok');renderHome();renderCatalog();updateCartHeader();if(state.page==='cart')renderCart();
 }
-function resetConfig(v){
- const p=productBy(v.product_id),priceRows=pricesFor(v.id),rows=priceRows.sort((a,b)=>a.mutation_tier-b.mutation_tier||a.mutated_stats_count-b.mutated_stats_count||Number(a.neutered)-Number(b.neutered)),first=rows.find(r=>(r.mutated_stats_count<=(v.available_mutation_stats||[]).length));
- state.config={product_id:p.id,variant_id:v.id,tier:first?.mutation_tier??0,stats:(v.available_mutation_stats||[]).slice(0,first?.mutated_stats_count??0),neutered:first?.neutered??false,stage:(v.available_life_stages||[]).includes('adult')?'adult':(v.available_life_stages||[])[0]??'',gender:(v.available_genders||[])[0]??'',quantity:1};
+function resetConfig(v,preferUpcoming=false){
+ const p=productBy(v.product_id),tiers=configTiers(v),pending=upcomingMutationTiers(v);
+ const purchasable=tiers.find(t=>!isMutationUpcoming(v,t)&&configPriceRows(v,t).length);
+ const tier=preferUpcoming&&pending.length?pending[0]:(purchasable??tiers[0]??0);
+ const c={product_id:p.id,variant_id:v.id,tier,stats:[],neutered:false,stage:(v.available_life_stages||[]).includes('adult')?'adult':(v.available_life_stages||[])[0]??'',gender:(v.available_genders||[])[0]??'',quantity:1,preferUpcoming};
+ applyConfigTier(c,v,tier);state.config=c;
 }
-function openProduct(id){const p=productBy(id);if(!p||!p.active||isUpcoming(p))return;const vs=variantsFor(id);$('configTitle').textContent=p.name;if(!vs.length){$('configBody').innerHTML='<p class="notice">Brak aktywnych wariantów.</p>';state.config=null}else{resetConfig(vs[0]);renderConfig()}$('configDialog').showModal()}
+function openProduct(id,preferUpcoming=false){
+ const p=productBy(id);if(!p||!p.active||isUpcoming(p)&&p.product_type!=='dino')return;
+ const vs=variantsFor(id);$('configTitle').textContent=p.name;
+ if(!vs.length){$('configBody').innerHTML='<p class="notice">'+(isUpcoming(p)?'Zapowiedź — poziomy i statystyki pojawią się po dodaniu wariantu.':'Brak aktywnych wariantów.')+'</p>';state.config=null}
+ else{const starting=preferUpcoming?vs.find(v=>upcomingMutationTiers(v).length):null;resetConfig(starting||vs[0],preferUpcoming);renderConfig()}
+ $('configDialog').showModal();
+}
 function cfgOptions(c){return {mutation_tier:c.tier,stats:c.tier?[...c.stats].sort():[],neutered:c.neutered,gender:c.stage==='egg'?null:c.gender,life_stage:c.stage}}
 function renderConfig(){
  const c=state.config;if(!c)return;const p=productBy(c.product_id),v=variantBy(c.variant_id);if(!p||!v)return;
  const vs=variantsFor(p.id);let html='<div class="stack"><div><label for="cfgVariant">Wariant / poziom bazowy</label><select id="cfgVariant">'+vs.map(x=>option(x.id,[x.variant_name||'Standardowy',p.product_type==='dino'?'Poziom '+x.base_level:x.quality].filter(Boolean).join(' • '),x.id===v.id)).join('')+'</select></div>';
  if(p.product_type==='dino'){
   c.stats=c.stats.filter(k=>(v.available_mutation_stats||[]).includes(k));
-  const rows=pricesFor(v.id),allowedTiers=[...new Set(rows.map(r=>r.mutation_tier))].sort((a,b)=>a-b);
-  if(!allowedTiers.includes(c.tier))c.tier=allowedTiers[0]??0;
-  const tierRows=rows.filter(r=>r.mutation_tier===c.tier);
-  const casts=[...new Set(tierRows.map(r=>r.neutered))];
+  const allowedTiers=configTiers(v);
+  if(!allowedTiers.includes(c.tier))applyConfigTier(c,v,allowedTiers[0]??0);
+  const casts=availableConfigCasts(p,v,c.tier);
   if(!casts.includes(c.neutered))c.neutered=casts[0]??false;
   const availableStages=v.available_life_stages||[];
   if(!availableStages.includes(c.stage))c.stage=availableStages[0]??'';
   if(!(v.available_genders||[]).includes(c.gender))c.gender=(v.available_genders||[])[0]??'';
-  html+='<div><label for="cfgTier">Mutacje</label><select id="cfgTier">'+allowedTiers.map(t=>option(t,t===255?'MAX 255':t===98?'Mutacje 98':'Bez mutacji',t===c.tier)).join('')+'</select></div>';
+  html+='<div><label for="cfgTier">Mutacje</label><select id="cfgTier">'+allowedTiers.map(t=>option(t,mutationTierName(t)+(isMutationUpcoming(v,t)?' — wkrótce':''),t===c.tier)).join('')+'</select></div>';
+  if(isUpcoming(p)||isMutationUpcoming(v,c.tier))html+='<p class="mutation-preview-notice">'+(isUpcoming(p)?'Zapowiedź produktu.':'Mutacje w przygotowaniu.')+' Możesz sprawdzić poziom, statystyki i planowaną cenę. Zakup tej konfiguracji nie jest jeszcze możliwy.</p>';
+
   if(c.tier){html+='<div><label>Punkty z mutacji</label><div class="statgrid">'+(v.available_mutation_stats||[]).map(k=>'<label class="stat"><input type="checkbox" data-stat="'+esc(k)+'"'+checked(c.stats.includes(k))+'>'+esc(statNames[k]||k)+' <b>'+(c.stats.includes(k)?c.tier:0)+'</b></label>').join('')+'</div></div>'}
   html+='<div class="formgrid"><div><label for="cfgCast">Rozmnażanie</label><select id="cfgCast">'+casts.map(b=>option(String(b),b?'Kastrowany':'Niekastrowany',b===c.neutered)).join('')+'</select></div><div><label for="cfgStage">Forma odbioru</label><select id="cfgStage">'+availableStages.map(s=>option(s,stages[s]||s,s===c.stage)).join('')+'</select></div>';
   if(c.stage!=='egg')html+='<div><label for="cfgGender">Płeć</label><select id="cfgGender">'+(v.available_genders||[]).map(g=>option(g,genders[g],g===c.gender)).join('')+'</select></div>';
   html+='<div><label>Poziom końcowy</label><strong style="font-size:24px;color:var(--gold)">'+(Number(v.base_level)+c.tier*(c.tier?c.stats.length:0))+'</strong></div></div>';
   if(c.stage==='egg')html+='<p class="notice">Sprzedawca wykluwa stworzenie podczas odbioru. Kupujący przejmuje je i sam wykonuje imprint. Jajo nie jest przedmiotem sprzedaży.'+(c.neutered?' Kastrację należy uzgodnić przy odbiorze i potwierdzić przed zakończeniem transakcji.':'')+'</p>';
   if(c.tier===255)html+='<p class="notice">MAX 255 jest dostępny wyłącznie jako kastrat.</p>';
-  const baseStats=Object.entries(statNames).filter(([k])=>v[k]!=null);if(baseStats.length)html+='<div class="smallcaps">Statystyki zapisane przez sprzedawcę: '+baseStats.map(([k,n])=>esc(n)+': '+esc(v[k])).join(' • ')+'</div>';
+  const baseStats=Object.entries(statNames).filter(([k])=>v[k]!=null);if(baseStats.length)html+='<div class="smallcaps">Statystyki bazowe zapisane przez sprzedawcę: '+baseStats.map(([k,n])=>esc(n)+': '+esc(v[k])).join(' • ')+'</div>';
  }else{
   html+='<p class="muted">'+esc([v.quality,v.armor==null?'':'Pancerz: '+v.armor,v.weapon_damage==null?'':'Obrażenia: '+v.weapon_damage,v.durability==null?'':'Wytrzymałość: '+v.durability].filter(Boolean).join(' • '))+'</p><p class="'+(limited(p,v)&&availableStock(v)<1?'bad':'good')+'">'+(limited(p,v)?'Dostępnych: '+availableStock(v):v.made_to_order?'Na zamówienie':'Nieograniczona dostępność')+'</p>';
  }
  const limit=limited(p,v)?Math.max(0,Math.min(availableStock(v),100)):100;
  c.quantity=Math.max(1,Math.min(c.quantity,limit||1));
  const line={variant_id:v.id,quantity:c.quantity,options:p.product_type==='dino'?cfgOptions(c):{}},info=lineInfo(line);
- html+='<div><label for="cfgQty">Liczba sztuk</label><input id="cfgQty" type="number" min="1" max="'+Math.max(1,limit)+'" value="'+c.quantity+'"></div><div class="totals"><div><span class="muted">Cena za sztukę</span><br><span class="price" style="font-size:16px">'+(info.valid?dd(info.price):'Niedostępna')+'</span></div><strong class="price">'+(info.valid?dd(info.price*c.quantity):'—')+'</strong></div><button id="addCart" class="gold" '+(!info.valid?'disabled':'')+'>'+(c.editIndex!=null?'Zapisz pozycję':'Dodaj do koszyka')+'</button>'+(!info.valid?'<p class="warn">'+esc(info.reason)+'</p>':'')+'</div>';
+ html+='<div><label for="cfgQty">Liczba sztuk</label><input id="cfgQty" type="number" min="1" max="'+Math.max(1,limit)+'" value="'+c.quantity+'"></div><div class="totals"><div><span class="muted">'+(info.preview?'Planowana cena za sztukę':'Cena za sztukę')+'</span><br><span class="price" style="font-size:16px">'+(info.valid||info.previewPrice?dd(info.price):info.preview?'Jeszcze nieustalona':'Niedostępna')+'</span></div><strong class="price">'+(info.valid||info.previewPrice?dd(info.price*c.quantity):'—')+'</strong></div><button id="addCart" class="gold" '+(!info.valid?'disabled':'')+'>'+(info.preview?'Wkrótce — jeszcze niedostępne':c.editIndex!=null?'Zapisz pozycję':'Dodaj do koszyka')+'</button>'+(!info.valid&&!info.preview?'<p class="warn">'+esc(info.reason)+'</p>':'')+'</div>';
  $('configBody').innerHTML=html;
 }
-$('configBody').addEventListener('change',e=>{const c=state.config;if(!c)return;const t=e.target,v=variantBy(c.variant_id);if(t.id==='cfgVariant'){const editIndex=c.editIndex;resetConfig(variantBy(t.value));if(editIndex!=null)state.config.editIndex=editIndex}else if(t.id==='cfgTier'){c.tier=Number(t.value);const rows=pricesFor(v.id).filter(r=>r.mutation_tier===c.tier).sort((a,b)=>a.mutated_stats_count-b.mutated_stats_count);const first=rows[0];c.stats=(v.available_mutation_stats||[]).slice(0,first?.mutated_stats_count??0);c.neutered=first?.neutered??false}else if(t.dataset.stat){if(t.checked)c.stats=[...new Set([...c.stats,t.dataset.stat])];else c.stats=c.stats.filter(x=>x!==t.dataset.stat)}else if(t.id==='cfgCast')c.neutered=t.value==='true';else if(t.id==='cfgStage')c.stage=t.value;else if(t.id==='cfgGender')c.gender=t.value;else if(t.id==='cfgQty')c.quantity=Math.floor(Number(t.value))||1;renderConfig()});
+$('configBody').addEventListener('change',e=>{const c=state.config;if(!c)return;const t=e.target,v=variantBy(c.variant_id);if(t.id==='cfgVariant'){const editIndex=c.editIndex;resetConfig(variantBy(t.value),c.preferUpcoming===true);if(editIndex!=null)state.config.editIndex=editIndex}else if(t.id==='cfgTier'){applyConfigTier(c,v,Number(t.value))}else if(t.dataset.stat){if(t.checked)c.stats=[...new Set([...c.stats,t.dataset.stat])];else c.stats=c.stats.filter(x=>x!==t.dataset.stat)}else if(t.id==='cfgCast')c.neutered=t.value==='true';else if(t.id==='cfgStage')c.stage=t.value;else if(t.id==='cfgGender')c.gender=t.value;else if(t.id==='cfgQty')c.quantity=Math.floor(Number(t.value))||1;renderConfig()});
 $('configBody').addEventListener('click',e=>{
  if(e.target.id!=='addCart'||!state.config||state.busy)return;
  const c=state.config,p=productBy(c.product_id),v=variantBy(c.variant_id);
@@ -1398,7 +1431,7 @@ function renderVariantForm(){
   html+='<div class="full"><label for="vBase">Poziom bazowy bez mutacji *</label><input id="vBase" type="number" min="1" max="2000000" required value="'+esc(v?.base_level??'')+'"></div><div class="full"><label>Dostępne mutowane statystyki</label><div class="checks">'+Object.entries(statNames).map(([k,n])=>'<label class="check"><input type="checkbox" class="statCheck" value="'+k+'"'+checked(v?(v.available_mutation_stats||[]).includes(k):['health','weight','stamina','melee_damage'].includes(k))+'>'+n+'</label>').join('')+'</div></div><div class="full"><label>Dostępne płcie</label><div class="checks">'+Object.entries(genders).map(([k,n])=>'<label class="check"><input type="checkbox" class="genderCheck" value="'+k+'"'+checked(v?(v.available_genders||[]).includes(k):true)+'>'+n+'</label>').join('')+'</div></div><div class="full"><label>Formy odbioru</label><div class="checks">'+Object.entries(stages).map(([k,n])=>'<label class="check"><input type="checkbox" class="stageCheck" value="'+k+'"'+checked(v?(v.available_life_stages||[]).includes(k):true)+'>'+n+'</label>').join('')+'</div><small class="muted">Przy wykluciu sprzedawca wykluwa stworzenie w obecności kupującego, który je przejmuje i wykonuje imprint. Nie sprzedajemy jaj. Ta forma może dotyczyć również kastrata (w tym MAX 255); kastrację należy uzgodnić przy odbiorze i potwierdzić przed zakończeniem transakcji. Bez dopłaty za płeć lub formę odbioru.</small></div><div class="full form-section price-section"><h3>Cennik sprzedaży (DD)</h3><p>Wpisz pełną cenę za jedną sztukę wybranej konfiguracji — nie samą dopłatę.</p><div class="notice">Puste pole = konfiguracja niedostępna. Wpisane 0 = darmowa oferta.</div><div class="pricing-group"><h4>Bez mutacji (0 punktów)</h4><div class="base-prices">';
   const allPrices=state.prices.filter(r=>r.variant_id===v?.id);
   function priceField(t,n,b){const r=allPrices.find(r=>r.mutation_tier===t&&r.mutated_stats_count===n&&r.neutered===b);const label=t===0?'Bez mutacji':t===255?'MAX 255':'Mutacje 98';return '<div class="money-field"><input class="priceInput" type="number" min="0" max="9999999999.99" step="0.01" inputmode="decimal" placeholder="Brak ceny" data-tier="'+t+'" data-count="'+n+'" data-cast="'+b+'" value="'+esc(r?.active?r.price_dd:'')+'" aria-label="'+label+', '+n+' stat., '+(b?'kastrowany':'niekastrowany')+'"><span class="dd-label">DD</span></div>'}
-  html+='<div class="base-price"><label>Kastrowany</label>'+priceField(0,0,true)+'</div><div class="base-price"><label>Niekastrowany</label>'+priceField(0,0,false)+'</div></div></div><div class="pricing-group"><h4>Dinozaury z mutacjami</h4><div id="priceAvailable"></div><table class="pricing-table"><thead><tr><th>Liczba statystyk</th><th>Mutacje 98<span>Kastrowany</span></th><th>Mutacje 98<span>Niekastrowany</span></th><th class="max-head">MAX 255<span>Tylko kastrowany</span></th></tr></thead><tbody>';
+  html+='<div class="base-price"><label>Kastrowany</label>'+priceField(0,0,true)+'</div><div class="base-price"><label>Niekastrowany</label>'+priceField(0,0,false)+'</div></div></div><div class="pricing-group"><h4>Dinozaury z mutacjami</h4><div class="mutation-publish-options"><label class="check"><input id="vUpcoming98" type="checkbox"'+checked(v?.fam_mutation_98_upcoming===true)+'> Mutacje 98 — wkrótce</label><label class="check"><input id="vUpcoming255" type="checkbox"'+checked(v?.fam_mutation_255_upcoming===true)+'> MAX 255 — wkrótce</label><small class="muted">Ceny i statystyki możesz zapisać wcześniej. Zaznaczone mutacje są widoczne w zakładce Wkrótce, ale nie można ich zamówić. Odznacz, gdy będą gotowe, i zapisz wariant. Nie wpływa to na wersję bez mutacji.</small></div><div id="priceAvailable"></div><table class="pricing-table"><thead><tr><th>Liczba statystyk</th><th>Mutacje 98<span>Kastrowany</span></th><th>Mutacje 98<span>Niekastrowany</span></th><th class="max-head">MAX 255<span>Tylko kastrowany</span></th></tr></thead><tbody>';
   for(let i=1;i<=6;i++){const statLabel=i===1?'1 statystyka':i<=4?i+' statystyki':i+' statystyk';html+='<tr data-pricing-row="'+i+'"><td><div class="count-label">'+statLabel+'</div><div class="level-label" data-price-level></div><span class="price-row-warning" hidden>Poza liczbą wybranych statystyk — usuń ceny lub zwiększ dostępność.</span></td><td><span class="mobile-price-label">98 • Kastrowany</span>'+priceField(98,i,true)+'</td><td><span class="mobile-price-label">98 • Niekastrowany</span>'+priceField(98,i,false)+'</td><td><span class="mobile-price-label">MAX 255 • Kastrowany</span>'+priceField(255,i,true)+'</td></tr>'}
   html+='</tbody></table></div></div><div class="full form-section"><label>Statystyki bazowe (opcjonalne)</label><div class="formgrid">'+Object.entries(statNames).map(([k,n])=>'<div><label for="base_'+k+'">'+n+'</label><input id="base_'+k+'" type="number" min="0" step="any" value="'+esc(v?.[k]??'')+'"></div>').join('')+'</div></div>';
  }else{
@@ -1427,15 +1460,18 @@ function updatePriceGuide(){
 function checkedValues(selector){return [...document.querySelectorAll(selector+':checked')].map(x=>x.value)}
 function numOrNull(id){const v=$(id).value;return v===''?null:Number(v)}
 async function saveVariant(e){e.preventDefault();const current=productBy(state.editingProduct);if(!isSeller()||productSaveBusy||!current||current.fam_replaced_by||$('pType').value&&$('pType').value!==current.product_type)return;const draftKey=variantDraftKey();const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;try{
- const p=productBy(state.editingProduct),dino=p.product_type==='dino',active=$('vActive').checked;let id=state.editingVariant;let payload={product_id:p.id,variant_name:$('vName').value.trim()||'Standardowy',active:id?active:false};let prices=[];
+ const p=productBy(state.editingProduct),dino=p.product_type==='dino',active=$('vActive').checked;let id=state.editingVariant;let payload={product_id:p.id,variant_name:$('vName').value.trim()||'Standardowy',active:id?active:false};let prices=[],mutationFlags=null;
  if(dino){const stats=checkedValues('.statCheck'),gs=checkedValues('.genderCheck'),ls=checkedValues('.stageCheck');if(!ls.length||(!gs.length&&ls.includes('adult')))throw new Error('Wybierz dostępne formy odbioru i płcie.');payload={...payload,configurable:true,base_level:Number($('vBase').value),mutation_tier:0,neutered:null,gender:null,life_stage:null,mutation_count:0,available_mutation_stats:stats,available_genders:gs,available_life_stages:ls,unlimited_stock:true,made_to_order:false,stock:0,price_dd:0};for(const k of Object.keys(statNames))payload[k]=numOrNull('base_'+k);
  prices=[...document.querySelectorAll('.priceInput')].map(x=>{const n=Number(x.dataset.count),v=x.value,cast=x.dataset.cast==='true';if(v!==''&&n>stats.length)throw new Error('Nie można ustawić ceny dla większej liczby mutacji niż dostępne statystyki.');return {mutation_tier:Number(x.dataset.tier),mutated_stats_count:n,neutered:cast,price_dd:v===''?0:Number(v),active:v!==''}});
- if(active&&!prices.some(x=>x.active))throw new Error('Ustaw co najmniej jedną cenę aktywnego wariantu.');
+ mutationFlags={fam_mutation_98_upcoming:!!$('vUpcoming98')?.checked,fam_mutation_255_upcoming:!!$('vUpcoming255')?.checked};
+ // Zamknij oznaczone poziomy od razu; otwórz je dopiero po poprawnym zapisie cen.
+ for(const key of Object.keys(mutationFlags))if(mutationFlags[key])payload[key]=true;
+ if(active&&!prices.some(x=>x.active)&&!Object.values(mutationFlags).some(Boolean)&&!isUpcoming(p))throw new Error('Ustaw co najmniej jedną cenę aktywnego wariantu.');
  }else{payload={...payload,configurable:false,price_dd:Number($('vPrice').value),quality:$('vQuality').value.trim()||null,armor:numOrNull('vArmor'),weapon_damage:numOrNull('vDamage'),durability:numOrNull('vDurability'),stock:Number($('vStock').value),unlimited_stock:p.product_type==='blueprint'?false:!!$('vUnlimited')?.checked,made_to_order:p.product_type==='blueprint'?false:!!$('vCrafting')?.checked};}
  const db=state.db;
  if(id){unpack(await db.from('product_variants').update(payload).eq('id',id).select('id').single())}else{id=unpack(await db.from('product_variants').insert(payload).select('id').single()).id;state.editingVariant=id;moveDraft(draftKey,variantDraftKey());rememberEditorSelection()}
  if(dino)unpack(await db.from('dino_prices').upsert(prices.map(r=>({...r,variant_id:id})),{onConflict:'variant_id,mutation_tier,mutated_stats_count,neutered'}));
- unpack(await db.from('product_variants').update({active}).eq('id',id).select('id').single());
+ unpack(await db.from('product_variants').update({active,...(mutationFlags||{})}).eq('id',id).select('id').single());
  clearDraft(draftKey,variantDraftKey());await loadData();state.editingVariant=id;rememberEditorSelection();renderVariantForm();showToast('Zapisano wariant i cennik.');
  }catch(err){fail(err);try{await loadData()}catch(e){console.error(e)}}finally{btn.disabled=false}}
 async function loadRoles(){if(state.role!=='admin')return;$('roleList').textContent='Wczytywanie…';try{const rows=unpack(await state.db.from('user_roles').select('*').order('created_at'));$('roleList').innerHTML=rows.map(r=>'<div class="line"><div style="overflow-wrap:anywhere"><strong>'+esc(r.user_id)+'</strong><div class="muted">'+esc(r.role)+'</div></div>'+(r.user_id===state.session.user.id?'<span class="role">Twoje konto</span>':'<select style="max-width:145px" data-role-select="'+esc(r.user_id)+'">'+['buyer','seller','admin'].map(t=>option(t,({buyer:'Kupujący',seller:'Sprzedawca',admin:'Administrator'})[t],t===r.role)).join('')+'</select><button class="tiny" data-role-save="'+esc(r.user_id)+'">Zapisz</button>')+'</div>').join('')}catch(e){fail(e)}}
