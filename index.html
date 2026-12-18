@@ -200,6 +200,19 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
  .product-interactive .product-media::before,.product-interactive .product-media::after{display:none}
 }
 
+
+/* Skrzydła są zawsze ZA treścią karty: obraz i opis tworzą nieprzezroczystą osłonę. */
+.product-interactive .product-media{z-index:0}
+.product-interactive .product-body{position:relative;z-index:2;background:inherit;border-radius:0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px)}
+/* Całe zdjęcie mieści się w ramce; podgląd od 94% do 100% nie przycina głowy ani krawędzi. */
+.product .product-picture>img{object-fit:contain;object-position:center;background:transparent;transform:scale(.94)}
+@media (hover:hover) and (pointer:fine){
+ .product-interactive:hover .product-picture>img{transform:scale(1)}
+}
+@media (prefers-reduced-motion:reduce){
+ .product .product-picture>img{transform:none!important}
+}
+
 </style>
 </head>
 <body>
