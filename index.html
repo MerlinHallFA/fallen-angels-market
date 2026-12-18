@@ -367,6 +367,25 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
  #featured .featured-grid{margin-top:16px;align-items:stretch}
  @media(max-width:500px){#featured.featured-departments{gap:26px;margin-top:18px}.featured-heading{gap:8px}.featured-heading h3{font-size:19px}.featured-icon{font-size:20px;min-width:23px}.featured-link{font-size:12px;padding:8px 10px}#featured .featured-grid{margin-top:12px}}
 
+
+ /* Zarządzanie widocznością: akcja oddzielona od formularza produktu. */
+ .product-visibility{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid #49635e;border-radius:12px;background:#152720;padding:14px 16px}
+ .product-visibility[data-visibility="hidden"]{border-color:#516171;background:#17232e}
+ .product-visibility[data-visibility="archived"]{border-color:#625968;background:#211e2a}
+ .product-visibility-info{display:grid;gap:5px;flex:1 1 260px;min-width:0}
+ .visibility-status{font-size:15px;font-weight:800;color:#a6e2b9}
+ .visibility-status::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin:0 9px 1px 0}
+ .product-visibility[data-visibility="hidden"] .visibility-status{color:#c1cedb}
+ .product-visibility[data-visibility="archived"] .visibility-status{color:#c1acc9}
+ .visibility-action{font-weight:750;min-height:44px;white-space:normal}
+ .product-visibility button.danger,.saddle-offer-actions button.danger{color:#ffd2d4;background:#572b34;border:1px solid #a85863}
+ .product-visibility button.danger:hover,.product-visibility button.danger:focus-visible,.saddle-offer-actions button.danger:hover,.saddle-offer-actions button.danger:focus-visible{background:#713542;border-color:#ff8f91}
+ button.restore-offer{color:#c7f5d6;background:#254437;border:1px solid #54a97a}
+ button.restore-offer:hover,button.restore-offer:focus-visible{background:#325b46;border-color:#8ce3a9}
+ button.visibility-action:disabled{opacity:.55;cursor:not-allowed}
+ .saddle-offer-actions{display:grid;gap:4px;min-width:0}
+ @media(max-width:500px){.product-visibility{padding:12px;gap:10px}.product-visibility .visibility-action{width:100%}}
+
 </style>
 </head>
 <body>
@@ -405,7 +424,7 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 <section id="orders" class="page" hidden><div class="sectionhead"><h2>Moje zamówienia</h2><div class="row"><button class="ghost tiny" id="manageDiscordOrders">Powiadomienia Discord</button><button class="ghost tiny" id="refreshOrders">Odśwież</button></div></div><div class="panel stack" style="margin-bottom:20px"><form id="recoverOrderForm" class="stack"><div><label for="recoverOrderCode">Odzyskaj zamówienie z innego urządzenia</label><input id="recoverOrderCode" maxlength="100" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Prywatny kod dostępu" required></div><div><button id="recoverOrderBtn" type="submit" class="primary">Odzyskaj zamówienie</button></div><small class="muted">Kod daje dostęp do zamówienia. Zachowaj go dla siebie.</small></form></div><div id="orderList"></div></section>
 <section id="seller" class="page" hidden><div class="sectionhead"><div><div class="eyebrow">Fallen Angels</div><h2>Panel plemienia</h2></div><span id="roleLabel" class="role"></span></div><div class="filters seller-tabs"><button id="tabProducts" class="filter selected">Produkty i warianty</button><button id="tabSaddles" class="filter">Lista siodeł</button><button id="tabOrders" class="filter">Zamówienia klientów</button><button id="tabRoles" class="filter" hidden>Uprawnienia</button><button id="tabAppearance" class="filter" hidden>Wygląd sklepu</button></div>
 <div id="sellerProducts" class="seller-editor">
-<div class="panel stack"><h3>Produkt</h3><label for="editProduct">Wybierz produkt do edycji</label><select id="editProduct"></select><form id="productForm" class="formgrid"><div><label for="pName">Nazwa produktu *</label><input id="pName" maxlength="100" required placeholder="np. Rex"></div><div><label for="pType">Rodzaj *</label><select id="pType"><option value="dino">Dinozaur</option><option value="blueprint">Blueprint</option><option value="item">Gotowy przedmiot</option><option value="crafting">Na zamówienie</option><option value="other">Pozostałe</option></select><small id="pTypeHint" class="muted" hidden></small></div><div><label for="pGroupMode">Grupowanie w katalogu</label><select id="pGroupMode"><option value="az">Alfabetycznie</option><option value="family">Według rodziny</option></select></div><div id="pFamilyWrap" hidden><label for="pFamily">Nazwa rodziny *</label><input id="pFamily" maxlength="100" placeholder="np. Rex" list="pFamilySuggestions"><datalist id="pFamilySuggestions"></datalist><small class="muted">Podaj wspólną nazwę, np. Rex dla Tek Rex i X-Rex. Przy sortowaniu po nazwie staną obok Rexa.</small></div><div class="full" id="pSaddleWrap" hidden><label for="pSaddleCreature">Stworzenie, do którego pasuje siodło</label><input id="pSaddleCreature" maxlength="100" list="pSaddleChoices" placeholder="Wybierz z listy albo dopisz stworzenie modowane"><datalist id="pSaddleChoices"></datalist><small class="muted">Jeżeli to siodło, wybierz stworzenie. Produkt automatycznie pojawi się w kategorii Siodła; inne przedmioty pozostaw bez przypisania.</small></div><div class="full"><label for="pDesc">Opis</label><textarea id="pDesc" maxlength="3000"></textarea></div><div class="full product-image-editor"><label for="pImageFile">Grafika produktu</label><div class="row"><input id="pImageFile" type="file" accept="image/webp,image/jpeg,image/png" aria-describedby="pImageFeedback"><button id="pImageClear" type="button" class="ghost tiny" hidden>Usuń grafikę</button></div><small class="muted">Wybierz JPG, PNG lub WEBP do 15 MB. Grafika zostanie skompresowana i opublikowana po zapisaniu produktu.</small><div><label for="pImage">Lub adres zdjęcia (HTTPS)</label><input id="pImage" type="url" placeholder="https://…"></div><input id="pImageData" type="hidden"><img id="pImagePreview" class="product-image-preview" alt="Podgląd zdjęcia produktu" hidden><small id="pImageFeedback" class="muted" role="status"></small></div><div class="full"><label id="pCategoriesLabel">Kategorie</label><div id="editCategories" class="checks" role="group" aria-labelledby="pCategoriesLabel"></div></div><div id="pServiceWrap" class="full form-section service-editor" hidden><h3>Usługa wykonania przedmiotu</h3><label class="check"><input id="pServiceEnabled" type="checkbox"> Oferuj wykonanie z naszego blueprintu</label><div id="pServiceFields" class="formgrid" hidden><div><label for="pServiceParam">Główny parametr</label><select id="pServiceParam"><option value="armor">Armor</option><option value="damage">Damage (%)</option><option value="none">Bez określonego parametru</option></select></div><div id="pServiceMaxWrap"><label for="pServiceMax">Maksymalna wartość (opcjonalnie)</label><input id="pServiceMax" type="number" min="0.0001" step="any" placeholder="np. 352,7"></div><div><label for="pServiceOwn">Cena MAX (DD) — surowce klienta</label><input id="pServiceOwn" type="number" min="0" max="9999999999.99" step="0.01" placeholder="Wycena indywidualna"></div><div><label for="pServiceShop">Cena MAX (DD) — nasze surowce</label><input id="pServiceShop" type="number" min="0" max="9999999999.99" step="0.01" placeholder="Wycena indywidualna"></div><small class="muted full">Pozostałe wartości wyceniacie indywidualnie. Nie podajesz receptury prywatnego blueprintu. Aby oferować również gotowe sztuki, dodaj zwykłe warianty w sekcji obok. Sama usługa nie wymaga wariantu.</small></div></div><div class="full product-publish-options"><div id="pUpcomingWrap"><label class="check"><input id="pUpcoming" type="checkbox"> Wkrótce – cały produkt</label><small class="muted">Użyj np. przy łączeniu statystyk bazowych. Blokuje zakup wszystkich wersji produktu, lecz pozwala oglądać poziom i statystyki dinozaura. Jeśli sprzedajesz już bazowe dinozaury, pozostaw odznaczone i oznacz tylko mutacje przy cenniku wariantu.</small></div><label class="check"><input id="pActive" type="checkbox" checked> Widoczny w katalogu</label></div><button id="pSave" class="gold full" type="submit">Zapisz produkt</button></form></div>
+<div class="panel stack"><h3>Produkt</h3><label for="editProduct">Wybierz produkt do edycji</label><select id="editProduct"></select><div id="pVisibilityWrap" class="product-visibility" hidden><div class="product-visibility-info"><span id="pVisibilityStatus" class="visibility-status" role="status"></span><small class="muted" id="pVisibilityHint"></small></div><button id="pVisibilityToggle" type="button" class="visibility-action danger" hidden>Usuń z oferty</button></div><form id="productForm" class="formgrid"><div><label for="pName">Nazwa produktu *</label><input id="pName" maxlength="100" required placeholder="np. Rex"></div><div><label for="pType">Rodzaj *</label><select id="pType"><option value="dino">Dinozaur</option><option value="blueprint">Blueprint</option><option value="item">Gotowy przedmiot</option><option value="crafting">Na zamówienie</option><option value="other">Pozostałe</option></select><small id="pTypeHint" class="muted" hidden></small></div><div><label for="pGroupMode">Grupowanie w katalogu</label><select id="pGroupMode"><option value="az">Alfabetycznie</option><option value="family">Według rodziny</option></select></div><div id="pFamilyWrap" hidden><label for="pFamily">Nazwa rodziny *</label><input id="pFamily" maxlength="100" placeholder="np. Rex" list="pFamilySuggestions"><datalist id="pFamilySuggestions"></datalist><small class="muted">Podaj wspólną nazwę, np. Rex dla Tek Rex i X-Rex. Przy sortowaniu po nazwie staną obok Rexa.</small></div><div class="full" id="pSaddleWrap" hidden><label for="pSaddleCreature">Stworzenie, do którego pasuje siodło</label><input id="pSaddleCreature" maxlength="100" list="pSaddleChoices" placeholder="Wybierz z listy albo dopisz stworzenie modowane"><datalist id="pSaddleChoices"></datalist><small class="muted">Jeżeli to siodło, wybierz stworzenie. Produkt automatycznie pojawi się w kategorii Siodła; inne przedmioty pozostaw bez przypisania.</small></div><div class="full"><label for="pDesc">Opis</label><textarea id="pDesc" maxlength="3000"></textarea></div><div class="full product-image-editor"><label for="pImageFile">Grafika produktu</label><div class="row"><input id="pImageFile" type="file" accept="image/webp,image/jpeg,image/png" aria-describedby="pImageFeedback"><button id="pImageClear" type="button" class="ghost tiny" hidden>Usuń grafikę</button></div><small class="muted">Wybierz JPG, PNG lub WEBP do 15 MB. Grafika zostanie skompresowana i opublikowana po zapisaniu produktu.</small><div><label for="pImage">Lub adres zdjęcia (HTTPS)</label><input id="pImage" type="url" placeholder="https://…"></div><input id="pImageData" type="hidden"><img id="pImagePreview" class="product-image-preview" alt="Podgląd zdjęcia produktu" hidden><small id="pImageFeedback" class="muted" role="status"></small></div><div class="full"><label id="pCategoriesLabel">Kategorie</label><div id="editCategories" class="checks" role="group" aria-labelledby="pCategoriesLabel"></div></div><div id="pServiceWrap" class="full form-section service-editor" hidden><h3>Usługa wykonania przedmiotu</h3><label class="check"><input id="pServiceEnabled" type="checkbox"> Oferuj wykonanie z naszego blueprintu</label><div id="pServiceFields" class="formgrid" hidden><div><label for="pServiceParam">Główny parametr</label><select id="pServiceParam"><option value="armor">Armor</option><option value="damage">Damage (%)</option><option value="none">Bez określonego parametru</option></select></div><div id="pServiceMaxWrap"><label for="pServiceMax">Maksymalna wartość (opcjonalnie)</label><input id="pServiceMax" type="number" min="0.0001" step="any" placeholder="np. 352,7"></div><div><label for="pServiceOwn">Cena MAX (DD) — surowce klienta</label><input id="pServiceOwn" type="number" min="0" max="9999999999.99" step="0.01" placeholder="Wycena indywidualna"></div><div><label for="pServiceShop">Cena MAX (DD) — nasze surowce</label><input id="pServiceShop" type="number" min="0" max="9999999999.99" step="0.01" placeholder="Wycena indywidualna"></div><small class="muted full">Pozostałe wartości wyceniacie indywidualnie. Nie podajesz receptury prywatnego blueprintu. Aby oferować również gotowe sztuki, dodaj zwykłe warianty w sekcji obok. Sama usługa nie wymaga wariantu.</small></div></div><div class="full product-publish-options"><div id="pUpcomingWrap"><label class="check"><input id="pUpcoming" type="checkbox"> Wkrótce – cały produkt</label><small class="muted">Użyj np. przy łączeniu statystyk bazowych. Blokuje zakup wszystkich wersji produktu, lecz pozwala oglądać poziom i statystyki dinozaura. Jeśli sprzedajesz już bazowe dinozaury, pozostaw odznaczone i oznacz tylko mutacje przy cenniku wariantu.</small></div><label id="pActiveWrap" class="check"><input id="pActive" type="checkbox" checked> Widoczny w katalogu po zapisaniu</label></div><button id="pSave" class="gold full" type="submit">Zapisz produkt</button></form></div>
 <div class="panel stack"><h3>Warianty, statystyki i ceny</h3><div id="variantArea" class="muted">Najpierw zapisz lub wybierz produkt.</div></div>
 </div>
 <div id="sellerSaddles" class="panel stack" hidden><div class="sectionhead"><h3>Siodła do wykonania</h3><span id="saddleRosterCount" class="muted"></span></div><p class="muted">Wybierz stworzenie, dla którego macie siodło lub blueprint. Ustaw maksymalny armor i opcjonalne ceny; po zapisaniu widocznej oferty klient zobaczy stworzenie w katalogu Siodła. Sama obecność na liście nie publikuje oferty.</p><div class="formgrid"><div><label for="saddleRosterSearch">Szukaj stworzenia</label><input id="saddleRosterSearch" type="search"></div><div><label for="saddleCustomName">Stworzenie z moda / brakujące na liście</label><div class="row"><input id="saddleCustomName" maxlength="100" placeholder="np. S-Griffin"><button type="button" class="gold" id="saddleCustomAdd">Dodaj</button></div></div></div><label class="check"><input type="checkbox" id="saddleOnlyOwned"> Pokaż tylko te, które mamy w ofercie</label><div id="saddleRoster" class="saddle-roster"></div></div><div id="sellerOrders" hidden><div class="sectionhead"><h3>Wszystkie zamówienia</h3><button class="ghost tiny" id="refreshSellerOrders">Odśwież</button></div><div id="sellerOrderList"></div></div>
@@ -1067,7 +1086,7 @@ function showServiceQuote(p){
  syncServiceQuote();
 }
 function syncServiceQuote(){
- const p=productBy(serviceProductId),s=craftService(p);if(!s)return null;
+ const p=productBy(serviceProductId),s=craftService(p);if(!p?.active||!s)return null;
  const mode=$('svcMode').value,custom=$('svcCustom').value,source=$('svcSource').value,quantity=Number($('svcQuantity').value);
  $('svcCustomWrap').hidden=mode!=='custom'||s.parameter==='none';$('svcCustom').disabled=$('svcCustomWrap').hidden;
  const quote=quoteDetails(p,mode,source,custom,quantity);$('svcError').hidden=!quote?.error;$('svcError').textContent=quote?.error||'';$('svcPrice').textContent=quote?.priceText||'—';$('svcText').value=quote?.text||'';$('svcCopy').disabled=!quote?.text;return quote;
@@ -1865,8 +1884,55 @@ $('homeAppearanceForm').onsubmit=async e=>{
 
 function sellerTab(tab){if(['roles','appearance'].includes(tab)&&state.role!=='admin')tab='products';state.sellerTab=tab;for(const t of sellerViewTabs){$('seller'+t[0].toUpperCase()+t.slice(1)).hidden=t!==tab;$('tab'+t[0].toUpperCase()+t.slice(1)).classList.toggle('selected',t===tab)}if(tab==='saddles')renderSaddleRoster();if(tab==='orders')loadOrders(true);if(tab==='roles'&&state.role==='admin')loadRoles();if(tab==='appearance'&&state.role==='admin'&&(!homeEditorReady||homeEditorOwner!==state.session?.user?.id))loadHomeSettings(true);if(state.page==='seller')rememberBrowsingView()}
 $('tabProducts').onclick=()=>sellerTab('products');$('tabSaddles').onclick=()=>sellerTab('saddles');$('tabOrders').onclick=()=>sellerTab('orders');$('tabRoles').onclick=()=>sellerTab('roles');$('tabAppearance').onclick=()=>sellerTab('appearance');
-function renderSeller(){if(!isSeller())return;$('roleLabel').textContent=state.role==='admin'?'Administrator':'Sprzedawca';$('tabRoles').hidden=state.role!=='admin';$('tabAppearance').hidden=state.role!=='admin';$('editProduct').innerHTML=option('','+ Nowy produkt',!state.editingProduct)+state.products.map(p=>option(p.id,p.name+(p.fam_replaced_by?' (archiwalny)':p.active?'':' (ukryty)'),state.editingProduct===p.id)).join('');editProduct(state.editingProduct);sellerTab(state.sellerTab==='roles'&&state.role!=='admin'?'products':state.sellerTab)}
+function renderProductSelector(){const select=$('editProduct');select.innerHTML=option('','+ Nowy produkt',!state.editingProduct)+state.products.map(p=>option(p.id,p.name+(p.fam_replaced_by?' (archiwalny)':p.active?'':' (ukryty)'),state.editingProduct===p.id)).join('');select.value=state.editingProduct||'';}
+function renderSeller(){if(!isSeller())return;$('roleLabel').textContent=state.role==='admin'?'Administrator':'Sprzedawca';$('tabRoles').hidden=state.role!=='admin';$('tabAppearance').hidden=state.role!=='admin';renderProductSelector();editProduct(state.editingProduct);sellerTab(state.sellerTab==='roles'&&state.role!=='admin'?'products':state.sellerTab)}
 let productEditorGeneration=0,productImageGeneration=0,productImageLoading=false,productSaveBusy=false,editorCategoryType=null,editorCategoryChoices={};
+function syncProductVisibilityControls(){
+ const p=productBy(state.editingProduct),wrap=$('pVisibilityWrap'),status=$('pVisibilityStatus'),hint=$('pVisibilityHint'),btn=$('pVisibilityToggle');
+ const exists=!!p;wrap.hidden=!exists;$('pActiveWrap').hidden=exists;$('pActive').disabled=exists;
+ if(!p){btn.hidden=true;return}
+ // Existing products use the immediate visibility action, not an old local draft.
+ $('pActive').checked=!!p.active;
+ const archived=!!p.fam_replaced_by,visible=!!p.active;
+ wrap.setAttribute?.('data-visibility',archived?'archived':visible?'visible':'hidden');
+ status.textContent=archived?'Archiwalna wersja':visible?(isUpcoming(p)?'Widoczny — wkrótce':'Widoczny w sklepie'):'Ukryty w sklepie';
+ hint.textContent=archived?'Ta wersja jest archiwalna. Wybierz jej następcę.':visible?'Ukrycie zachowa ceny, warianty i historię zamówień.':'Klienci nie widzą tej oferty. Możesz ją przywrócić w każdej chwili.';
+ btn.hidden=archived;btn.disabled=archived||productSaveBusy||productImageLoading||!isSeller();
+ btn.textContent=visible?'Usuń z oferty':'Przywróć do oferty';
+ btn.className='visibility-action '+(visible?'danger':'restore-offer');
+}
+async function setProductVisibility(id,next){
+ if(!isSeller()||!state.db||productSaveBusy||productImageLoading||typeof next!=='boolean')return false;
+ const p=productBy(id);if(!p||p.fam_replaced_by||p.active===next)return false;
+ const owner=state.session.user.id,previous=!!p.active;
+ if(!confirm((next?'Przywrócić do oferty: ':'Usunąć z oferty: ')+p.name+'? '+(next?'Produkt znów będzie widoczny dla klientów.':'Karta zniknie ze sklepu, ale dane i historia zamówień pozostaną zachowane.')))return false;
+ const form=$('productForm'),select=$('editProduct'),save=$('pSave');
+ productSaveBusy=true;form.inert=true;select.disabled=true;save.disabled=true;syncProductVisibilityControls();
+ let changed=false;
+ try{
+  // Atomic compare-and-set: do not touch prices, categories, service settings, descriptions or variants.
+  const row=unpack(await state.db.from('products').update({active:next}).eq('id',id).eq('active',previous).is('fam_replaced_by',null).select('id,active').single());
+  if(!row||row.id!==id||row.active!==next)throw Error('Nie potwierdzono zmiany widoczności. Odśwież panel i spróbuj ponownie.');
+  if(state.session?.user?.id!==owner||!isSeller())return false;
+  const current=productBy(id);if(current)current.active=next;
+  // Preserve all unsaved edits; replace only the local visibility checkbox value.
+  const draft=drafts.forms['product:'+id];if(draft&&typeof draft==='object'){draft['id:pActive']=next;persistDrafts()}
+  if(state.editingProduct===id)$('pActive').checked=next;
+  changed=true;renderProductSelector();
+  if(!next&&(state.config?.product_id===id||serviceProductId===id)){$('configDialog').close();state.config=null;serviceProductId=null}
+  renderHome();renderCatalog();updateCartHeader();if(state.page==='cart')renderCart();
+  showToast(next?'Przywrócono produkt do oferty.':'Usunięto produkt z oferty. Dane zostały zachowane.');
+  return true;
+ }catch(error){
+  if(state.session?.user?.id===owner){console.error(error);showToast('Nie udało się zmienić widoczności: '+(error?.message||'sprawdź połączenie i uprawnienia.'),true)}
+  return false;
+ }finally{
+  productSaveBusy=false;form.inert=false;select.disabled=false;save.disabled=!!productBy(state.editingProduct)?.fam_replaced_by||productImageLoading;
+  syncProductVisibilityControls();if(changed&&isSeller()&&state.sellerTab==='saddles')renderSaddleRoster();
+ }
+}
+$('pVisibilityToggle').onclick=()=>{const p=productBy(state.editingProduct);if(p)return setProductVisibility(p.id,!p.active)};
+
 function editorCategoriesFor(type){
  const root=categoryRoot(type);if(!root)return [];
  return state.categories.filter(c=>c.id!==root.id&&!hiddenCategory(c.name)&&!['Wkrótce','Wszystkie','Nowo dodane'].includes(c.name)&&departmentFor('cat:'+c.id,false)===type);
@@ -1900,14 +1966,14 @@ function allSaddleSpecies(){const names=new Map(saddleSeed.map(n=>[saddleKey(n),
 function productsForSaddle(name){const key=saddleKey(name);return state.products.filter(p=>!p.fam_replaced_by&&p.product_type==='item'&&isSaddleProduct(p)&&saddleKey(saddleCreatureName(p))===key);}
 function syncSaddleEditor(){const item=$('pType').value==='item';$('pSaddleWrap').hidden=!item;$('pSaddleCreature').disabled=!item;$('pSaddleChoices').innerHTML=allSaddleSpecies().map(n=>'<option value="'+esc(n)+'"></option>').join('');}
 $('pSaddleCreature').onchange=()=>{if($('pType').value==='item'&&$('pSaddleCreature').value.trim()){const c=saddleCategory();if(c)renderEditCategories([...new Set([...getEditorCategorySelection(),c.id])]);}saveProductDraft()};
-function renderSaddleRoster(){if(!isSeller())return;const query=saddleKey($('saddleRosterSearch').value),only=$('saddleOnlyOwned').checked,names=allSaddleSpecies();let owned=0;const rows=names.map(name=>{const ps=productsForSaddle(name),active=ps.filter(saddleOfferAvailable),hasBP=active.some(p=>craftService(p));if(active.length)owned++;if(query&&!saddleKey(name).includes(query)||only&&!active.length)return '';const label=hasBP?'Mamy BP do wykonania':active.length?'Gotowe w sprzedaży':ps.length?'Nieopublikowane':'Brak oferty';return '<div class="saddle-roster-row"><div class="saddle-roster-image">'+saddleImageMarkup(name,ps)+'</div><div class="saddle-roster-name"><strong>'+esc(name)+'</strong><small class="'+(active.length?'good':'muted')+'">'+label+'</small></div><div class="saddle-roster-actions">'+(ps.length?ps.map(p=>'<button type="button" class="ghost tiny" data-saddle-edit="'+esc(p.id)+'">'+(ps.length===1?'Konfiguruj':'Edytuj: '+esc(p.name))+'</button>').join(''):'<button type="button" class="ghost tiny" data-saddle-create="'+esc(name)+'">Dodaj ofertę BP</button>')+(ps.length&&!ps.some(p=>craftService(p))?'<button type="button" class="gold tiny" data-saddle-enable="'+esc(ps[0].id)+'">Włącz wykonanie</button>':'')+'</div></div>';}).filter(Boolean);$('saddleRosterCount').textContent=owned+' stworzeń w ofercie';$('saddleRoster').innerHTML=rows.join('')||'<p class="muted">Nie znaleziono stworzeń.</p>';}
+function renderSaddleRoster(){if(!isSeller())return;const query=saddleKey($('saddleRosterSearch').value),only=$('saddleOnlyOwned').checked,names=allSaddleSpecies();let owned=0;const rows=names.map(name=>{const ps=productsForSaddle(name),active=ps.filter(saddleOfferAvailable),hasBP=active.some(p=>craftService(p));if(active.length)owned++;if(query&&!saddleKey(name).includes(query)||only&&!active.length)return '';const label=hasBP?'Mamy BP do wykonania':active.length?'Gotowe w sprzedaży':ps.length?'Nieopublikowane':'Brak oferty';return '<div class="saddle-roster-row"><div class="saddle-roster-image">'+saddleImageMarkup(name,ps)+'</div><div class="saddle-roster-name"><strong>'+esc(name)+'</strong><small class="'+(active.length?'good':'muted')+'">'+label+'</small></div><div class="saddle-roster-actions">'+(ps.length?ps.map(p=>'<div class="saddle-offer-actions"><button type="button" class="ghost tiny" data-saddle-edit="'+esc(p.id)+'">'+(ps.length===1?'Konfiguruj':'Edytuj: '+esc(p.name))+'</button><button type="button" class="tiny '+(p.active?'danger':'restore-offer')+'" data-saddle-visibility="'+esc(p.id)+'" aria-label="'+esc((p.active?'Usuń z oferty: ':'Przywróć do oferty: ')+p.name)+'">'+(p.active?'Usuń z oferty':'Przywróć do oferty')+'</button></div>').join(''):'<button type="button" class="ghost tiny" data-saddle-create="'+esc(name)+'">Dodaj ofertę BP</button>')+(ps.length&&!ps.some(p=>craftService(p))?'<button type="button" class="gold tiny" data-saddle-enable="'+esc(ps[0].id)+'">Włącz wykonanie</button>':'')+'</div></div>';}).filter(Boolean);$('saddleRosterCount').textContent=owned+' stworzeń w ofercie';$('saddleRoster').innerHTML=rows.join('')||'<p class="muted">Nie znaleziono stworzeń.</p>';}
 function startSaddleOffer(name,id=null,enable=true){if(!isSeller()||productSaveBusy)return;name=canonicalSaddleName(name);if(!id&&!name)return showToast('Wpisz nazwę stworzenia z siodłem.',true);if(name.length>100)return showToast('Nazwa może mieć maks. 100 znaków.',true);
  const existing=id?productBy(id):productsForSaddle(name)[0];if(existing&&!id){id=existing.id;enable=true}const c=saddleCategory();if(!c)return showToast('Brak kategorii Siodła w bazie sklepu.',true);
  if(id){if(!existing||!isSaddleProduct(existing))return;editProduct(id);$('pType').value='item';if(!$('pSaddleCreature').value)$('pSaddleCreature').value=saddleCreatureName(existing);if(enable){$('pServiceEnabled').checked=true;$('pServiceParam').value='armor';}renderEditCategories([...new Set([...getEditorCategorySelection(),c.id])]);}
  else{if(drafts.forms['product:new']&&!confirm('Masz niezapisany szkic nowego produktu. Zastąpić go szkicem siodła?'))return;if(drafts.forms['product:new'])clearDraft('product:new');editProduct('');$('pType').value='item';$('pName').value=('Siodło – '+name).slice(0,100);$('pSaddleCreature').value=name;$('pServiceEnabled').checked=true;$('pServiceParam').value='armor';$('pActive').checked=true;$('pUpcoming').checked=false;renderEditCategories([c.id]);}
  syncProductGrouping();renderProductTypeHint();renderVariantForm();saveProductDraft();sellerTab('products');$('pServiceEnabled').focus?.();}
 $('saddleRosterSearch').oninput=renderSaddleRoster;$('saddleOnlyOwned').onchange=renderSaddleRoster;$('saddleCustomAdd').onclick=()=>startSaddleOffer($('saddleCustomName').value);
-$('saddleRoster').addEventListener('click',e=>{const b=e.target.closest('[data-saddle-create],[data-saddle-edit],[data-saddle-enable]');if(!b)return;if(b.dataset.saddleCreate)startSaddleOffer(b.dataset.saddleCreate);else if(b.dataset.saddleEnable)startSaddleOffer('',b.dataset.saddleEnable,true);else if(b.dataset.saddleEdit)startSaddleOffer('',b.dataset.saddleEdit,false)});
+$('saddleRoster').addEventListener('click',e=>{const b=e.target.closest('[data-saddle-create],[data-saddle-edit],[data-saddle-enable],[data-saddle-visibility]');if(!b)return;if(b.dataset.saddleVisibility){const p=productBy(b.dataset.saddleVisibility);if(p)setProductVisibility(p.id,!p.active);return}if(b.dataset.saddleCreate)startSaddleOffer(b.dataset.saddleCreate);else if(b.dataset.saddleEnable)startSaddleOffer('',b.dataset.saddleEnable,true);else if(b.dataset.saddleEdit)startSaddleOffer('',b.dataset.saddleEdit,false)});
 function renderProductTypeHint(){
  const p=productBy(state.editingProduct),hint=$('pTypeHint'),changed=!!p&&p.product_type!==$('pType').value;
  const hideUpcoming=['blueprint','item'].includes($('pType').value);$('pUpcomingWrap').hidden=hideUpcoming;$('pUpcoming').disabled=hideUpcoming;syncServiceEditor();syncSaddleEditor();
@@ -1933,7 +1999,7 @@ function editProduct(id){
  state.editingProduct=p?.id||null;$('editProduct').value=p?.id||'';$('pName').value=p?.name||'';
  $('pType').value=p?.product_type||'dino';$('pType').disabled=!!p?.fam_replaced_by;
  $('pSaddleCreature').disabled=false;$('pSaddleCreature').value=p?.fam_saddle_creature||'';$('pDesc').value=p?.description||'';$('pImage').value=p?.image_url||'';$('pImageData').value='';$('pImageFile').value='';
- $('pActive').checked=p?.active??true;$('pUpcoming').checked=isUpcoming(p);
+ $('pActive').checked=p?.active??true;$('pUpcoming').checked=isUpcoming(p);syncProductVisibilityControls();
  const svc=craftService(p);for(const id of serviceEditorIds)$(id).disabled=false;$('pServiceEnabled').checked=!!svc;$('pServiceParam').value=svc?.parameter||'armor';$('pServiceMax').value=svc?.max_value??'';$('pServiceOwn').value=svc?.price_own??'';$('pServiceShop').value=svc?.price_shop??'';
  $('pGroupMode').value=p?.fam_catalog_family?'family':'az';$('pFamily').value=p?.fam_catalog_family||'';
  const draft=drafts.forms[productDraftKey()],draftType=draft?.['id:pType'];
@@ -1948,7 +2014,7 @@ function editProduct(id){
  $('pSave').disabled=!!p?.fam_replaced_by||productSaveBusy;
  $('pImageFile').disabled=!!p?.fam_replaced_by;
  productImageFeedback($('pImageData').value?'Wczytano grafikę z lokalnego szkicu. Zapisz produkt, aby ją opublikować.':'');
- renderProductImagePreview();renderProductTypeHint();renderVariantForm();rememberEditorSelection();
+ renderProductImagePreview();renderProductTypeHint();renderVariantForm();rememberEditorSelection();syncProductVisibilityControls();
 }
 function syncProductGrouping(){
  const family=$('pGroupMode').value==='family';
@@ -1967,13 +2033,13 @@ $('pType').onchange=()=>{
 $('pImagePreview').onerror=()=>{if(!$('pImagePreview').hidden)productImageFeedback('Nie udało się wyświetlić grafiki. Sprawdź adres lub wybierz inny plik.',true)};
 $('pImage').oninput=()=>{
  if(!isSeller()||productSaveBusy)return;
- productImageGeneration++;productImageLoading=false;$('pSave').disabled=!!productBy(state.editingProduct)?.fam_replaced_by;
+ productImageGeneration++;productImageLoading=false;$('pSave').disabled=!!productBy(state.editingProduct)?.fam_replaced_by;syncProductVisibilityControls();
  $('pImageData').value='';$('pImageFile').value='';
  renderProductImagePreview();productImageFeedback($('pImage').value.trim()&&!productImageUrl($('pImage').value.trim())?'Wpisz prawidłowy adres HTTPS.':'',!!$('pImage').value.trim()&&!productImageUrl($('pImage').value.trim()));saveProductDraft();
 };
 $('pImageClear').onclick=()=>{
  if(!isSeller()||productSaveBusy||productBy(state.editingProduct)?.fam_replaced_by)return;
- productImageGeneration++;productImageLoading=false;$('pSave').disabled=false;
+ productImageGeneration++;productImageLoading=false;$('pSave').disabled=false;syncProductVisibilityControls();
  $('pImage').value='';$('pImageData').value='';$('pImageFile').value='';renderProductImagePreview();productImageFeedback('Grafika zostanie usunięta z karty produktu po zapisaniu.');saveProductDraft();
 };
 async function compressProductImage(file){
@@ -1994,13 +2060,13 @@ async function compressProductImage(file){
 $('pImageFile').onchange=async e=>{
  const file=e.target.files?.[0];if(!file||!isSeller()||productSaveBusy||productBy(state.editingProduct)?.fam_replaced_by)return;
  const token=++productImageGeneration,editorToken=productEditorGeneration,owner=state.session?.user?.id;
- productImageLoading=true;$('pSave').disabled=true;productImageFeedback('Przygotowywanie grafiki…');
+ productImageLoading=true;$('pSave').disabled=true;syncProductVisibilityControls();productImageFeedback('Przygotowywanie grafiki…');
  try{
   const data=await compressProductImage(file);
   if(token!==productImageGeneration||editorToken!==productEditorGeneration||state.session?.user?.id!==owner||!isSeller())return;
   $('pImage').value='';$('pImageData').value=data;renderProductImagePreview();productImageFeedback('Grafika gotowa. Zapisz produkt, aby ją opublikować.');saveProductDraft();
  }catch(err){if(token===productImageGeneration&&editorToken===productEditorGeneration)productImageFeedback(err.message,true)}
- finally{if(token===productImageGeneration&&editorToken===productEditorGeneration){productImageLoading=false;$('pSave').disabled=false;e.target.value=''}}
+ finally{if(token===productImageGeneration&&editorToken===productEditorGeneration){productImageLoading=false;$('pSave').disabled=productSaveBusy;e.target.value='';syncProductVisibilityControls()}}
 };
 async function uploadProductImage(data,owner){
  if(!productImageDataValid(data))throw Error('Nieprawidłowa grafika. Wybierz plik ponownie.');
@@ -2017,7 +2083,7 @@ $('productForm').onsubmit=async e=>{
  e.preventDefault();if(!isSeller()||productSaveBusy||productImageLoading)return;
  const p=productBy(state.editingProduct);if(p?.fam_replaced_by)return;
  const type=$('pType').value,oldType=p?.product_type||null,draftKey=productDraftKey(),creatingVersion=productTypeNeedsVersion(p,type),owner=state.session.user.id,editorToken=productEditorGeneration;
- const payload={p_product_id:p?.id||null,p_name:$('pName').value.trim(),p_product_type:type,p_description:$('pDesc').value.trim()||null,p_image_url:$('pImage').value.trim()||null,p_active:$('pActive').checked,p_category_ids:[...new Set(getEditorCategorySelection())],p_upcoming:!['blueprint','item'].includes(type)&&$('pUpcoming').checked,p_expected_type:oldType,p_create_version:creatingVersion,p_family:$('pGroupMode').value==='family'?$('pFamily').value.trim():null};
+ const payload={p_product_id:p?.id||null,p_name:$('pName').value.trim(),p_product_type:type,p_description:$('pDesc').value.trim()||null,p_image_url:$('pImage').value.trim()||null,p_active:p?.active??$('pActive').checked,p_category_ids:[...new Set(getEditorCategorySelection())],p_upcoming:!['blueprint','item'].includes(type)&&$('pUpcoming').checked,p_expected_type:oldType,p_create_version:creatingVersion,p_family:$('pGroupMode').value==='family'?$('pFamily').value.trim():null};
  let service;try{service=readServiceEditor(type)}catch(error){return showToast(error.message,true)}
  const saddle=type==='item'?canonicalSaddleName($('pSaddleCreature').value):'';if(saddle.length>100)return showToast('Nazwa stworzenia może mieć maks. 100 znaków.',true);
  const saddleWrite=!!saddle||!!p?.fam_saddle_creature;
@@ -2029,7 +2095,7 @@ $('productForm').onsubmit=async e=>{
  if(!payload.p_name)return showToast('Podaj nazwę produktu.',true);
  if(payload.p_image_url&&!productImageUrl(payload.p_image_url))return showToast('Podaj prawidłowy adres HTTPS lub wybierz grafikę.',true);
  if(creatingVersion&&!confirm('Zmienić rodzaj produktu? Powstanie nowa wersja bez wariantów. Poprzednia wersja stanie się archiwalna, ale zachowa ceny, magazyn i historię zamówień. Jeśli są niezakończone zamówienia, zapis zostanie zablokowany.'))return;
- const form=$('productForm'),btn=$('pSave');productSaveBusy=true;form.inert=true;btn.disabled=true;$('editProduct').disabled=true;
+ const form=$('productForm'),btn=$('pSave');productSaveBusy=true;form.inert=true;btn.disabled=true;$('editProduct').disabled=true;syncProductVisibilityControls();
  try{
   const data=$('pImageData').value;
   if(data){
@@ -2045,7 +2111,7 @@ $('productForm').onsubmit=async e=>{
   if(state.session?.user?.id!==owner||!isSeller())return;
   renderSeller();showToast(result.created_version?'Utworzono nową wersję produktu. Dodaj jej warianty.':'Zapisano produkt.');
  }catch(err){if(state.session?.user?.id===owner){fail(err);productImageFeedback(err.message||'Nie udało się zapisać produktu.',true)}}
- finally{productSaveBusy=false;form.inert=false;$('editProduct').disabled=false;btn.disabled=!!productBy(state.editingProduct)?.fam_replaced_by||productImageLoading}
+ finally{productSaveBusy=false;form.inert=false;$('editProduct').disabled=false;btn.disabled=!!productBy(state.editingProduct)?.fam_replaced_by||productImageLoading;syncProductVisibilityControls()}
 };
 function mutationPublishOptions(v){
  return '<div class="mutation-publish-options">'+[98,255].map(t=>{
