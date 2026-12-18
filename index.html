@@ -126,6 +126,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #f4cb83!important;outline
 <dialog id="configDialog"><div class="dialog-header"><div><div class="eyebrow">Konfiguracja produktu</div><h2 id="configTitle"></h2></div><button class="ghost" data-close="configDialog" aria-label="Zamknij">✕</button></div><div id="configBody"></div></dialog>
 <dialog id="authDialog"><div class="dialog-header"><h2 id="authTitle">Twoje konto</h2><button class="ghost" data-close="authDialog" aria-label="Zamknij">✕</button></div><div id="authBody"></div></dialog>
 <dialog id="guestCodeDialog"><div class="dialog-header"><h2 id="guestCodeTitle">Kod dostępu</h2><button class="ghost" data-close="guestCodeDialog" aria-label="Zamknij">✕</button></div><div class="stack"><p>Zachowaj ten prywatny kod. Umożliwi Ci odzyskanie zamówienia na innym urządzeniu lub po wyczyszczeniu danych przeglądarki.</p><input id="guestAccessCode" readonly autocomplete="off" spellcheck="false" aria-label="Prywatny kod dostępu"><button type="button" class="gold" id="copyGuestCode">Kopiuj kod</button><button type="button" class="ghost" data-close="guestCodeDialog">Gotowe</button><small class="muted">Nie udostępniaj kodu innym osobom.</small></div></dialog>
+<dialog id="captchaDialog" aria-labelledby="captchaTitle" style="width:min(440px,94vw)"><div class="stack"><h2 id="captchaTitle" style="font-size:26px;margin:0">Weryfikacja bezpieczeństwa</h2><p class="muted" id="captchaStatus" role="status" style="margin:0">Sprawdzanie połączenia…</p><div id="captchaWidget" style="display:flex;justify-content:center;min-height:75px"></div><button id="captchaCancel" type="button" class="ghost">Anuluj</button></div></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
@@ -473,13 +474,82 @@ function renderCart(){
 }
 $('cartLines').addEventListener('click',e=>{if(state.busy)return;const edit=e.target.closest('[data-edit-line]');if(edit){openCartLine(Number(edit.dataset.editLine));return}if(e.target.dataset.remove!=null){state.cart.splice(Number(e.target.dataset.remove),1);storeCart();renderCart()}});
 $('cartLines').addEventListener('change',e=>{if(state.busy)return;if(e.target.dataset.quantity!=null){const l=state.cart[Number(e.target.dataset.quantity)];l.quantity=Math.max(1,Math.min(100,Math.floor(Number(e.target.value))||1));storeCart();renderCart()}});
+// Publiczny klucz widgetu. Sekret Turnstile pozostaje wyłącznie w konfiguracji Supabase.
+const TURNSTILE_SITE_KEY='0x4AAAAAAG1HGhO2Rza1e1_R';
+let turnstileLoading=null,captchaActive=false,authBusy=false;
+function loadTurnstile(){
+ if(window.turnstile?.render)return Promise.resolve(window.turnstile);
+ if(!turnstileLoading){
+  turnstileLoading=new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+   script.async=true;
+   let done=false;
+   const finish=err=>{
+    if(done)return;done=true;clearTimeout(timer);
+    script.onload=null;script.onerror=null;
+    if(err){script.remove();reject(err)}
+    else resolve(window.turnstile);
+   };
+   const timer=setTimeout(()=>finish(new Error('Nie udało się wczytać weryfikacji. Sprawdź połączenie lub blokowanie skryptów i spróbuj ponownie.')),15000);
+   script.onload=()=>{
+    if(!window.turnstile?.render)return finish(new Error('Nie udało się uruchomić weryfikacji.'));
+    try{if(window.turnstile.ready)window.turnstile.ready(()=>finish());else finish()}catch{finish(new Error('Nie udało się uruchomić weryfikacji.'))}
+   };
+   script.onerror=()=>finish(new Error('Nie udało się wczytać weryfikacji. Sprawdź połączenie lub blokowanie skryptów i spróbuj ponownie.'));
+   document.head.appendChild(script);
+  }).catch(err=>{turnstileLoading=null;throw err});
+ }
+ return turnstileLoading;
+}
+async function requestCaptcha(){
+ if(captchaActive)throw new Error('Zaczekaj na zakończenie weryfikacji.');
+ captchaActive=true;
+ const modal=$('captchaDialog'),host=$('captchaWidget'),status=$('captchaStatus'),cancelButton=$('captchaCancel');
+ try{
+  return await new Promise((resolve,reject)=>{
+   let finished=false,api=null,widget=null,timer;
+   function removeWidget(){
+    if(api&&widget!=null){try{api.remove(widget)}catch{}widget=null}
+   }
+   function finish(error,token){
+    if(finished)return;finished=true;clearTimeout(timer);removeWidget();
+    modal.oncancel=null;cancelButton.onclick=null;host.textContent='';
+    if(modal.open)modal.close();
+    if(error)reject(error);else resolve(token);
+   }
+   const cancel=()=>finish(new Error('Anulowano weryfikację bezpieczeństwa. Spróbuj ponownie.'));
+   cancelButton.onclick=cancel;modal.oncancel=e=>{e.preventDefault();cancel()};
+   host.textContent='';status.textContent='Sprawdzanie bezpieczeństwa…';
+   try{modal.showModal()}catch{finish(new Error('Nie można otworzyć weryfikacji. Spróbuj ponownie.'));return}
+   timer=setTimeout(()=>finish(new Error('Weryfikacja trwała zbyt długo. Spróbuj ponownie.')),180000);
+   loadTurnstile().then(loaded=>{
+    if(finished)return;
+    api=loaded;
+    try{
+     widget=api.render(host,{
+      sitekey:TURNSTILE_SITE_KEY,theme:'dark',language:'pl',size:window.innerWidth<380?'compact':'normal',
+      'response-field':false,appearance:'always',retry:'never',
+      callback:token=>{if(typeof token==='string'&&token.length>0)finish(null,token);else finish(new Error('Nie udało się potwierdzić weryfikacji.'))},
+      'error-callback':()=>{finish(new Error('Weryfikacja nie powiodła się. Sprawdź połączenie lub spróbuj w innej przeglądarce.'));return true},
+      'expired-callback':()=>finish(new Error('Weryfikacja wygasła. Spróbuj ponownie.')),
+      'timeout-callback':()=>finish(new Error('Weryfikacja trwała zbyt długo. Spróbuj ponownie.')),
+      'unsupported-callback':()=>finish(new Error('Ta przeglądarka nie obsługuje weryfikacji. Spróbuj w innej przeglądarce.'))
+     });
+     if(finished)removeWidget();
+    }catch{finish(new Error('Nie udało się uruchomić weryfikacji. Spróbuj ponownie.'))}
+   }).catch(err=>finish(err));
+  });
+ }finally{captchaActive=false}
+}
 let guestPending=null;
 async function ensureGuestSession(){
  if(state.session)return state.session;
+ if(authBusy)throw new Error('Poczekaj na zakończenie logowania.');
  if(!state.db)throw new Error('Sklep nie jest jeszcze połączony. Spróbuj ponownie.');
  if(!guestPending)guestPending=(async()=>{
   const existing=unpack(await state.db.auth.getSession()).session;
-  const session=existing||unpack(await state.db.auth.signInAnonymously()).session;
+  const session=existing||unpack(await state.db.auth.signInAnonymously({options:{captchaToken:await requestCaptcha()}})).session;
   if(!session)throw new Error('Nie udało się utworzyć sesji gościa.');
   if(state.session?.user?.id!==session.user.id)await syncAuth(session);
   if(state.session?.user?.id!==session.user.id)throw new Error('Sesja uległa zmianie. Spróbuj ponownie.');
@@ -535,17 +605,19 @@ $('checkout').addEventListener('submit',async e=>{
 
 function authForm(mode='login'){
  const body=$('authBody');$('authTitle').textContent=mode==='signup'?'Utwórz konto':mode==='reset'?'Odzyskaj hasło':mode==='recovery'?'Ustaw nowe hasło':'Logowanie plemienia';
- body.innerHTML='<form id="authForm" class="stack">'+(mode!=='recovery'?'<div><label for="email">Adres e-mail</label><input id="email" type="email" autocomplete="email" required></div>':'')+(mode!=='reset'?'<div><label for="password">'+(mode==='recovery'?'Nowe hasło':'Hasło')+'</label><input id="password" type="password" minlength="'+(mode==='login'?1:8)+'" autocomplete="'+(mode==='login'?'current-password':'new-password')+'" required></div>':'')+'<button class="gold" type="submit">'+({login:'Zaloguj się',signup:'Zarejestruj',reset:'Wyślij link',recovery:'Zapisz nowe hasło'})[mode]+'</button></form><div class="row" style="margin-top:15px">'+(mode!=='login'?'<button class="ghost tiny" id="showLogin">Logowanie</button>':'<button class="ghost tiny" id="showSignup">Załóż konto</button><button class="ghost tiny" id="showReset">Nie pamiętam hasła</button>')+'</div>';
+ body.innerHTML='<form id="authForm" class="stack">'+(mode!=='recovery'?'<div><label for="email">Adres e-mail</label><input id="email" type="email" autocomplete="email" required></div>':'')+(mode!=='reset'?'<div><label for="password">'+(mode==='recovery'?'Nowe hasło':'Hasło')+'</label><input id="password" type="password" minlength="'+(mode==='login'?1:8)+'" autocomplete="'+(mode==='login'?'current-password':'new-password')+'" required></div>':'')+'<button class="gold" type="submit">'+({login:'Zaloguj się',signup:'Zarejestruj',reset:'Wyślij link',recovery:'Zapisz nowe hasło'})[mode]+'</button><p id="authFeedback" class="bad" role="status" hidden></p></form><div class="row" style="margin-top:15px">'+(mode!=='login'?'<button class="ghost tiny" id="showLogin">Logowanie</button>':'<button class="ghost tiny" id="showSignup">Załóż konto</button><button class="ghost tiny" id="showReset">Nie pamiętam hasła</button>')+'</div>';
  if($('showLogin'))$('showLogin').onclick=()=>authForm('login');if($('showSignup'))$('showSignup').onclick=()=>authForm('signup');if($('showReset'))$('showReset').onclick=()=>authForm('reset');
- $('authForm').onsubmit=async e=>{e.preventDefault();if(!state.db)return showToast('Brak połączenia z bazą.',true);const btn=e.target.querySelector('button');btn.disabled=true;const email=$('email')?.value.trim(),password=$('password')?.value;try{
+ $('authForm').onsubmit=async e=>{e.preventDefault();if(!state.db)return showToast('Brak połączenia z bazą.',true);if(authBusy||state.busy)return;authBusy=true;const btn=e.target.querySelector('button'),feedback=$('authFeedback');btn.disabled=true;feedback.hidden=true;const email=$('email')?.value.trim(),password=$('password')?.value;try{
  const redirect=new URL('./',location.href).href;
- if(mode==='login'){unpack(await state.db.auth.signInWithPassword({email,password}));$('authDialog').close();showToast('Zalogowano.')}
- else if(mode==='signup'){const data=unpack(await state.db.auth.signUp({email,password,options:{emailRedirectTo:redirect}}));if(data.session){$('authDialog').close();showToast('Konto utworzone.')}else{authForm('login');showToast('Sprawdź skrzynkę e-mail, aby potwierdzić rejestrację.')}}
- else if(mode==='reset'){unpack(await state.db.auth.resetPasswordForEmail(email,{redirectTo:redirect}));showToast('Jeżeli konto istnieje i wysyłka jest dostępna, otrzymasz link.');authForm('login')}
+ const captchaToken=mode==='recovery'?undefined:await requestCaptcha();
+ if(mode==='login'){unpack(await state.db.auth.signInWithPassword({email,password,options:{captchaToken}}));$('authDialog').close();showToast('Zalogowano.')}
+ else if(mode==='signup'){const data=unpack(await state.db.auth.signUp({email,password,options:{emailRedirectTo:redirect,captchaToken}}));if(data.session){$('authDialog').close();showToast('Konto utworzone.')}else{authForm('login');showToast('Sprawdź skrzynkę e-mail, aby potwierdzić rejestrację.')}}
+ else if(mode==='reset'){unpack(await state.db.auth.resetPasswordForEmail(email,{redirectTo:redirect,captchaToken}));showToast('Jeżeli konto istnieje i wysyłka jest dostępna, otrzymasz link.');authForm('login')}
  else {unpack(await state.db.auth.updateUser({password}));$('authDialog').close();showToast('Zmieniono hasło.')}
- }catch(err){fail(err)}finally{btn.disabled=false}};
+ }catch(err){feedback.textContent=err?.message||'Nie udało się wykonać operacji.';feedback.hidden=false;fail(err)}finally{btn.disabled=false;authBusy=false}};
 }
 function openAuth(){
+ if(state.busy||authBusy)return;
  if(state.session&&!state.session.user.is_anonymous){$('authTitle').textContent='Twoje konto';$('authBody').innerHTML='<div class="stack"><div><label>E-mail</label><p>'+esc(state.session.user.email)+'</p><span class="role">'+esc({buyer:'Kupujący',seller:'Sprzedawca',admin:'Administrator'}[state.role])+'</span></div><div><label>Identyfikator konta (UID)</label><input id="ownUid" readonly value="'+esc(state.session.user.id)+'"><small class="muted">Przekaż ten identyfikator administratorowi, jeśli jesteś członkiem plemienia.</small></div><button id="copyUid" class="ghost">Kopiuj identyfikator</button><button id="logout" class="primary">Wyloguj</button></div>';$('copyUid').onclick=async()=>{try{await navigator.clipboard.writeText(state.session.user.id);showToast('Skopiowano UID.')}catch{ $('ownUid').select();showToast('Zaznaczony UID możesz skopiować ręcznie.')}};$('logout').onclick=async()=>{try{unpack(await state.db.auth.signOut());$('authDialog').close();showToast('Wylogowano.')}catch(e){fail(e)}}}
  else{authForm();if(state.session?.user?.is_anonymous)$('authBody').insertAdjacentHTML('afterbegin','<p class="notice">Zalogowanie na konto plemienia zmieni sesję gościa. Zachowaj prywatne kody dostępu do swoich zamówień.</p>')}if(!$('authDialog').open)$('authDialog').showModal()
 }
