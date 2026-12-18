@@ -467,6 +467,7 @@ function applyConfigTier(c,v,t){
 }
 
 const statNames={health:'HP',weight:'Waga',stamina:'Stamina',melee_damage:'DMG',food:'Food',oxygen:'Oxygen'};
+const statShortNames={health:'HP',melee_damage:'DMG',stamina:'ST',weight:'WG',oxygen:'TL',food:'FD'};
 // Zachowujemy klucz bazy „egg” dla zgodności z istniejącymi zamówieniami.
 const stages={adult:'Dorosły',egg:'Wyklucie przy odbiorze (imprint kupującego)'};
 const genders={male:'Samiec',female:'Samica'};
@@ -734,7 +735,7 @@ function availableMutationStatsByTier(p){
    const pending=new Set(pendingMutationStats(v,tier));
    for(const key of v.available_mutation_stats||[])if(!pending.has(key)&&Object.hasOwn(statNames,key))stats.add(key);
   }
-  const names=dinoStatMeta.filter(([key])=>stats.has(key)).map(([key])=>statNames[key]);
+  const names=dinoStatMeta.filter(([key])=>stats.has(key)).map(([key])=>statShortNames[key]);
   return names.length?[{tier,names}]:[];
  });
 }
@@ -929,7 +930,7 @@ function renderDinoStats(v,c){
   const control=selectable?'<span class="gene-choice"><input type="checkbox" class="dino-stat-check" data-stat="'+key+'" aria-label="Mutacja: '+esc(name)+(soon?' (wkrótce)':'')+'"'+checked(selected)+'><span>'+(selected?'Wybrano':'Dodaj')+'</span></span>':tier?'<span class="gene-unavailable">—</span>':'';
   const status=selected?(hasBase?'Po mutacji: '+(base+tier):'Nie podano wartości bazowej'):tier&&!selectable?'Mutacja niedostępna':!hasBase?'Brak danych':'';
   const tag=selectable?'label':'div';
-  return '<'+tag+' class="dino-stat'+(selectable?' selectable':'')+(selected?' selected':'')+(soon?' gene-upcoming':'')+'" style="--stat-color:'+color+'"><span class="dino-stat-header"><span class="dino-stat-icon" aria-hidden="true">'+icon+'</span><span class="gene-name-block"><span class="dino-stat-name">'+esc(name)+'</span>'+(soon?'<span class="gene-soon">◷ Wkrótce</span>':'')+'</span></span><span class="gene-points"><span class="dino-stat-value"><strong class="dino-stat-base">'+(hasBase?esc(base):'—')+'</strong>'+(selected?'<strong class="dino-stat-bonus">+'+tier+'</strong>':'')+'</span>'+(status?'<span class="dino-stat-status">'+esc(status)+'</span>':'')+'</span>'+control+'</'+tag+'>';
+  return '<'+tag+' class="dino-stat'+(selectable?' selectable':'')+(selected?' selected':'')+(soon?' gene-upcoming':'')+'" style="--stat-color:'+color+'"><span class="dino-stat-header"><span class="dino-stat-icon" aria-hidden="true">'+icon+'</span><span class="gene-name-block"><span class="dino-stat-name">'+esc(name+' ('+statShortNames[key]+')')+'</span>'+(soon?'<span class="gene-soon">◷ Wkrótce</span>':'')+'</span></span><span class="gene-points"><span class="dino-stat-value"><strong class="dino-stat-base">'+(hasBase?esc(base):'—')+'</strong>'+(selected?'<strong class="dino-stat-bonus">+'+tier+'</strong>':'')+'</span>'+(status?'<span class="dino-stat-status">'+esc(status)+'</span>':'')+'</span>'+control+'</'+tag+'>';
  }).join('');
  return '<section class="dino-stats-panel'+(tier?'':' gene-base-only')+'" aria-labelledby="dinoStatsHeading">'+header+headings+'<div class="gene-profile">'+rows+'</div></section>';
 }
