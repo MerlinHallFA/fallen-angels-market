@@ -291,6 +291,12 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 #catalog .catalog-search-field .search{width:100%;max-width:none;min-width:0;flex:1;padding:12px 12px 12px 39px;min-height:45px;border-color:#435f70;background:#0d1822;border-radius:8px}
 .catalog-tools select{height:45px;padding:0 12px;font-weight:650;background:#0d1822;border-color:#435f70}
 .catalog-budget-label{display:block}
+.catalog-control-heading{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-width:0;margin-bottom:7px;min-height:17px}
+.catalog-control-heading label,.catalog-control-heading .catalog-budget-label{margin:0!important}
+.catalog-tools .catalog-clear{background:none;border:0;border-bottom:1px solid transparent;border-radius:0;padding:0;color:#ffbd8b;font-size:11px;font-weight:800;line-height:1.35;white-space:nowrap;min-height:0;cursor:pointer}
+.catalog-tools .catalog-clear:hover:not(:disabled){color:#ffe0bd;border-bottom-color:currentColor}
+.catalog-tools .catalog-clear:disabled{opacity:.42;cursor:default}
+
 .catalog-price-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
 .catalog-price-range .catalog-price-field{min-width:0;display:flex;align-items:center;gap:7px;height:45px;padding:0 10px;margin:0;color:#a8becd;background:#0d1822;border:1px solid #435f70;border-radius:8px;font-size:12px;font-weight:750;cursor:text}
 .catalog-price-field:focus-within{border-color:#ffbb83;box-shadow:0 0 0 1px #ffbb83}
@@ -320,8 +326,8 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 <section id="catalog" class="page" hidden>
 <div class="catalog-path"><button class="ghost tiny" data-scroll-departments>← Wybierz inny relikt</button><span>Oferta / <span id="catalogPath">Dinozaury</span></span></div><div class="sectionhead"><h2 id="catalogTitle">Dinozaury</h2></div>
 <div class="catalog-tools" role="group" aria-label="Wyszukiwanie i sortowanie oferty">
- <div class="catalog-search-control"><label for="search">Szukaj w katalogu</label><div class="catalog-search-field"><span class="catalog-magnifier" aria-hidden="true"></span><input class="search" id="search" type="search" autocomplete="off"></div></div>
- <div class="catalog-budget-control" role="group" aria-labelledby="catalogPriceLabel"><div class="catalog-budget-label" id="catalogPriceLabel">Cena (DD)</div><div class="catalog-price-range"><label class="catalog-price-field" for="catalogPriceMin"><span>Od</span><input id="catalogPriceMin" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off" aria-label="Cena od w DD" aria-describedby="catalogPriceError"></label><label class="catalog-price-field" for="catalogPriceMax"><span>Do</span><input id="catalogPriceMax" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off" aria-label="Cena do w DD" aria-describedby="catalogPriceError"></label></div><small class="catalog-price-error" id="catalogPriceError" role="status" hidden></small></div>
+ <div class="catalog-search-control"><div class="catalog-control-heading"><label for="search">Szukaj w katalogu</label><button type="button" class="catalog-clear" id="clearCatalogSearch" aria-label="Wyczyść wyszukiwanie" disabled>Wyczyść</button></div><div class="catalog-search-field"><span class="catalog-magnifier" aria-hidden="true"></span><input class="search" id="search" type="search" autocomplete="off"></div></div>
+ <div class="catalog-budget-control" role="group" aria-labelledby="catalogPriceLabel"><div class="catalog-control-heading"><div class="catalog-budget-label" id="catalogPriceLabel">Cena (DD)</div><button type="button" class="catalog-clear" id="clearCatalogPrice" aria-label="Wyczyść cenę od i do" disabled>Wyczyść</button></div><div class="catalog-price-range"><label class="catalog-price-field" for="catalogPriceMin"><span>Od</span><input id="catalogPriceMin" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off" aria-label="Cena od w DD" aria-describedby="catalogPriceError"></label><label class="catalog-price-field" for="catalogPriceMax"><span>Do</span><input id="catalogPriceMax" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off" aria-label="Cena do w DD" aria-describedby="catalogPriceError"></label></div><small class="catalog-price-error" id="catalogPriceError" role="status" hidden></small></div>
  <div class="catalog-sort-control"><label for="catalogSort">Sortuj według</label><select id="catalogSort"><option value="az">Nazwa: A–Z (z rodzinami)</option><option value="za">Nazwa: Z–A (z rodzinami)</option><option value="priceAsc">Cena: od najniższej</option><option value="priceDesc">Cena: od najwyższej</option><option value="newest">Najnowsze</option></select></div>
 </div>
 <div id="filters" class="filters"></div><div id="catalogCount" class="muted" aria-live="polite"></div><div id="products" class="grid" style="margin-top:15px"></div>
@@ -565,6 +571,63 @@ const playerOrderNumber=o=>o.player_order_number??o.order_number;
 const playerOrderName=o=>o.player_order_name||o.buyer_name||'';
 const playerOrderLabel=o=>'#'+playerOrderNumber(o)+(playerOrderName(o)?' · '+playerOrderName(o):'');
 function updateCartHeader(){let total=state.cart.reduce((sum,l)=>sum+(state.loaded?lineInfo(l).price:Number(l.expected_unit_price_dd)||0)*l.quantity,0);$('cartNav').textContent=(state.editOrder?'Edycja #'+state.editOrder.number:'Koszyk')+' ('+state.cart.reduce((s,l)=>s+l.quantity,0)+') • '+dd(total)}
+// Widok katalogu zapamiętujemy w bieżącej karcie; odświeżenie nie resetuje filtrów.
+const VIEW_STORAGE_KEY='fam-market-view-v1';
+const publicViewPages=['home','catalog','contact','cart','orders'];
+const catalogSortModes=['az','za','priceAsc','priceDesc','newest'];
+const sellerViewTabs=['products','orders','roles','appearance'];
+let viewRememberEnabled=false,pendingSellerView=null,pendingCatalogScroll=null;
+function rememberBrowsingView(){
+ if(!viewRememberEnabled||pendingSellerView)return;
+ try{
+  const catalog=state.page==='catalog';
+  const scrollY=catalog?(pendingCatalogScroll??Math.max(0,Number(window.scrollY)||0)):0;
+  sessionStorage.setItem(VIEW_STORAGE_KEY,JSON.stringify({
+   page:state.page,filter:state.filter,sort:state.catalogSort,search:$('search').value,
+   min:$('catalogPriceMin').value,max:$('catalogPriceMax').value,scrollY,
+   sellerTab:state.sellerTab,sellerOwner:state.page==='seller'?state.session?.user?.id||null:null
+  }));
+ }catch{/* Brak pamięci sesji nie blokuje działania sklepu. */}
+}
+function validSavedFilter(value){
+ if(typeof value!=='string'||value.length>240)return 'type:dino';
+ const [mode,dept,...rest]=value.split(':');
+ if(!Object.hasOwn(typeNames,dept))return 'type:dino';
+ if(['type','new','upcoming'].includes(mode)&&rest.length===0)return value;
+ if(mode==='facet'&&rest.length&&rest.join(':').trim())return value;
+ return 'type:'+dept;
+}
+function restoreBrowsingView(){
+ viewRememberEnabled=true;
+ let saved=null;try{saved=JSON.parse(sessionStorage.getItem(VIEW_STORAGE_KEY)||'null')}catch{}
+ if(!saved||typeof saved!=='object')return;
+ state.filter=validSavedFilter(saved.filter);
+ state.catalogSort=catalogSortModes.includes(saved.sort)?saved.sort:'az';
+ const dept=departmentFor(state.filter);
+ state.catalogPriceScope=dept+':'+(state.filter.startsWith('upcoming:')?'preview':'sale');
+ $('search').value=typeof saved.search==='string'?saved.search.slice(0,500):'';
+ for(const [id,value] of [['catalogPriceMin',saved.min],['catalogPriceMax',saved.max]]){
+  $(id).value=typeof value==='string'&&value.length<=32&&value.trim()!==''&&Number.isFinite(Number(value))?value:'';
+ }
+ if(saved.page==='seller'&&typeof saved.sellerOwner==='string'&&saved.sellerOwner){
+  pendingSellerView={owner:saved.sellerOwner,tab:sellerViewTabs.includes(saved.sellerTab)?saved.sellerTab:'products'};
+ }else if(publicViewPages.includes(saved.page)){
+  state.page=saved.page;
+  if(state.page==='catalog'&&Number.isFinite(saved.scrollY)&&saved.scrollY>0){
+   pendingCatalogScroll=Math.min(saved.scrollY,10000000);
+   try{history.scrollRestoration='manual'}catch{}
+  }
+ }
+ document.querySelectorAll('.page').forEach(el=>el.hidden=el.id!==state.page);
+}
+function restoreCatalogScroll(){
+ if(pendingCatalogScroll===null||state.page!=='catalog'||!state.loaded)return;
+ const target=pendingCatalogScroll;
+ const apply=()=>{if(state.page==='catalog'&&pendingCatalogScroll===target){pendingCatalogScroll=null;window.scrollTo({top:target,behavior:'instant'});rememberBrowsingView()}};
+ if(window.requestAnimationFrame)window.requestAnimationFrame(apply);else apply();
+}
+function updateCatalogFilters(){pendingCatalogScroll=null;renderCatalog()}
+window.addEventListener?.('pagehide',rememberBrowsingView);
 let offerPinned=false;
 function setOfferOpen(open){const box=$('offerLinks'),toggle=$('offerToggle');if(!open)offerPinned=false;box.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
 function renderOfferMenu(){
@@ -577,10 +640,11 @@ function syncNavigation(){
  document.querySelectorAll('[data-menu-dept]').forEach(b=>{const current=state.page==='catalog'&&b.dataset.menuDept===departmentFor(state.filter);b.classList.toggle('current',current);if(current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
 }
 function setPage(page){
- if(page==='seller'&&!isSeller()){openAuth();return}if(!$(page))return;
+ if(page==='seller'&&!isSeller()){openAuth();return}if(![...publicViewPages,'seller'].includes(page)||!$(page))return;
+ pendingSellerView=null;pendingCatalogScroll=null;
  state.page=page;document.querySelectorAll('.page').forEach(el=>el.hidden=el.id!==page);setOfferOpen(false);
  if(page==='catalog')renderCatalog();else syncNavigation();
- if(page==='cart')renderCart();if(page==='orders')loadOrders(false);if(page==='seller')renderSeller();window.scrollTo({top:0,behavior:'instant'})
+ if(page==='cart')renderCart();if(page==='orders')loadOrders(false);if(page==='seller')renderSeller();window.scrollTo({top:0,behavior:'instant'});rememberBrowsingView()
 }
 function openDepartment(dept){if(!Object.prototype.hasOwnProperty.call(typeNames,dept))return;state.filter='type:'+dept;clearCatalogBudget();$('search').value='';setPage('catalog');$('filters').querySelector('button')?.focus({preventScroll:true})}
 function showDepartments(){setPage('home');$('homeCategories').scrollIntoView({block:'start',behavior:'smooth'});$('homeCategories').querySelector('button')?.focus({preventScroll:true})}
@@ -777,11 +841,14 @@ function compareCatalogItems(a,b,mode){
 function renderCatalog(){
  let dept=departmentFor(state.filter);
  if(dept==='all'){dept='dino';state.filter='type:dino'}
+ if(state.loaded&&state.filter.startsWith('facet:')&&!departmentCategories(dept).includes(state.filter.split(':').slice(2).join(':')))state.filter='type:'+dept;
  const name=typeNames[dept],search=normalizeCatalogText($('search').value).trim().split(/\s+/).filter(Boolean),preview=state.filter.startsWith('upcoming:');
  $('catalogTitle').textContent=name;$('catalogPath').textContent=name;
  const filters=[['type:'+dept,'Wszystkie'],['new:'+dept,'Nowo dodane'],...departmentCategories(dept).map(n=>['facet:'+dept+':'+n,n]),['upcoming:'+dept,'Wkrótce']];
  const pool=activeProducts().filter(p=>p.product_type===dept&&(preview?(isUpcoming(p)||productUpcomingTiers(p).length>0):!isUpcoming(p))).map(p=>({p,price:catalogPrice(p,preview)}));
  const budget=syncCatalogBudget(dept,preview);
+ $('clearCatalogSearch').disabled=!$('search').value;
+ $('clearCatalogPrice').disabled=!$('catalogPriceMin').value&&!$('catalogPriceMax').value&&!budget.error;
  const hasBudget=budget.min!==null||budget.max!==null;
  const items=pool.filter(({p,price})=>{
   if(!categoryMatches(p,state.filter)||budget.error||hasBudget&&(price===null||budget.min!==null&&price<budget.min||budget.max!==null&&price>budget.max))return false;
@@ -793,17 +860,19 @@ function renderCatalog(){
  $('catalogCount').textContent=count+' '+(count===1?'produkt':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'produkty':'produktów');
  const limited=search.length>0||hasBudget;
  $('products').innerHTML=items.length?items.map(p=>card(p,preview,state.filter)).join(''):'<div class="empty full">'+(budget.error?'Popraw zakres cen.':limited?'Brak produktów pasujących do wyszukiwania lub ceny.':preview?'Nie ma jeszcze zapowiedzi.':'Brak produktów w tej kategorii.')+'</div>';
- syncNavigation();
+ syncNavigation();if(state.page==='catalog')rememberBrowsingView();
 }
-$('search').addEventListener('input',renderCatalog);
-$('catalogPriceMin').addEventListener('input',renderCatalog);
-$('catalogPriceMax').addEventListener('input',renderCatalog);
-$('catalogSort').addEventListener('change',e=>{if(['az','za','priceAsc','priceDesc','newest'].includes(e.target.value)){state.catalogSort=e.target.value;renderCatalog()}});
-document.addEventListener('click',e=>{const f=e.target.closest('[data-filter-select]');if(f){state.filter=f.dataset.filterSelect;renderCatalog();[...$('filters').querySelectorAll('[data-filter-select]')].find(b=>b.dataset.filterSelect===state.filter)?.focus()}const p=e.target.closest('[data-product]');if(p)openProduct(p.dataset.product,p.dataset.productPreview==='true')});
+$('search').addEventListener('input',updateCatalogFilters);
+$('catalogPriceMin').addEventListener('input',updateCatalogFilters);
+$('catalogPriceMax').addEventListener('input',updateCatalogFilters);
+$('clearCatalogSearch').addEventListener('click',()=>{$('search').value='';updateCatalogFilters();$('search').focus?.()});
+$('clearCatalogPrice').addEventListener('click',()=>{clearCatalogBudget();updateCatalogFilters();$('catalogPriceMin').focus?.()});
+$('catalogSort').addEventListener('change',e=>{if(catalogSortModes.includes(e.target.value)){state.catalogSort=e.target.value;updateCatalogFilters()}});
+document.addEventListener('click',e=>{const f=e.target.closest('[data-filter-select]');if(f){state.filter=f.dataset.filterSelect;updateCatalogFilters();[...$('filters').querySelectorAll('[data-filter-select]')].find(b=>b.dataset.filterSelect===state.filter)?.focus()}const p=e.target.closest('[data-product]');if(p)openProduct(p.dataset.product,p.dataset.productPreview==='true')});
 async function loadData(){
  if(!state.db)return;const db=state.db;
  const results=await Promise.all([db.from('products').select('*').order('created_at',{ascending:false}),db.from('product_variants').select('*'),db.from('dino_prices').select('*'),db.from('categories').select('*').order('name'),db.from('product_categories').select('*')]);
- [state.products,state.variants,state.prices,state.categories,state.links]=results.map(unpack);state.loaded=true;connection('Połączono z katalogiem','ok');renderHome();renderCatalog();updateCartHeader();if(state.page==='cart')renderCart();
+ [state.products,state.variants,state.prices,state.categories,state.links]=results.map(unpack);state.loaded=true;connection('Połączono z katalogiem','ok');renderHome();renderCatalog();updateCartHeader();if(state.page==='cart')renderCart();restoreCatalogScroll();
 }
 function resetConfig(v,preferUpcoming=false){
  const p=productBy(v.product_id),tiers=configTiers(v),pending=upcomingMutationTiers(v);
@@ -1266,7 +1335,11 @@ async function syncAuth(session){
  // Powrót do karty/odświeżenie tokenu nie powinny przebudowywać edytora.
  try{await loadData()}catch(e){connection('Nie udało się pobrać katalogu','err');fail(e)}
  if(generation!==authGeneration)return;
- if(state.page==='seller'&&isSeller()&&(!sameUser||oldRole!==state.role))renderSeller();
+ if(pendingSellerView){
+  const resume=pendingSellerView;pendingSellerView=null;
+  if(isSeller()&&resume.owner===state.session?.user?.id){state.sellerTab=resume.tab;setPage('seller')}
+  else rememberBrowsingView();
+ }else if(state.page==='seller'&&isSeller()&&(!sameUser||oldRole!==state.role))renderSeller();
  if(state.page==='orders')loadOrders(false);
  if(!sameUser&&session)refreshDiscordProfile();
 }
@@ -1599,7 +1672,7 @@ $('homeAppearanceForm').onsubmit=async e=>{
  }catch(err){if(token===homeEditorGeneration)homeFeedback(err.message||'Nie udało się zapisać ustawień.',true)}finally{setHomeBusy(false)}
 };
 
-function sellerTab(tab){if(['roles','appearance'].includes(tab)&&state.role!=='admin')tab='products';state.sellerTab=tab;for(const t of ['products','orders','roles','appearance']){$('seller'+t[0].toUpperCase()+t.slice(1)).hidden=t!==tab;$('tab'+t[0].toUpperCase()+t.slice(1)).classList.toggle('selected',t===tab)}if(tab==='orders')loadOrders(true);if(tab==='roles'&&state.role==='admin')loadRoles();if(tab==='appearance'&&state.role==='admin'&&(!homeEditorReady||homeEditorOwner!==state.session?.user?.id))loadHomeSettings(true)}
+function sellerTab(tab){if(['roles','appearance'].includes(tab)&&state.role!=='admin')tab='products';state.sellerTab=tab;for(const t of ['products','orders','roles','appearance']){$('seller'+t[0].toUpperCase()+t.slice(1)).hidden=t!==tab;$('tab'+t[0].toUpperCase()+t.slice(1)).classList.toggle('selected',t===tab)}if(tab==='orders')loadOrders(true);if(tab==='roles'&&state.role==='admin')loadRoles();if(tab==='appearance'&&state.role==='admin'&&(!homeEditorReady||homeEditorOwner!==state.session?.user?.id))loadHomeSettings(true);if(state.page==='seller')rememberBrowsingView()}
 $('tabProducts').onclick=()=>sellerTab('products');$('tabOrders').onclick=()=>sellerTab('orders');$('tabRoles').onclick=()=>sellerTab('roles');$('tabAppearance').onclick=()=>sellerTab('appearance');
 function renderSeller(){if(!isSeller())return;$('roleLabel').textContent=state.role==='admin'?'Administrator':'Sprzedawca';$('tabRoles').hidden=state.role!=='admin';$('tabAppearance').hidden=state.role!=='admin';$('editProduct').innerHTML=option('','+ Nowy produkt',!state.editingProduct)+state.products.map(p=>option(p.id,p.name+(p.fam_replaced_by?' (archiwalny)':p.active?'':' (ukryty)'),state.editingProduct===p.id)).join('');editProduct(state.editingProduct);sellerTab(state.sellerTab==='roles'&&state.role!=='admin'?'products':state.sellerTab)}
 let productEditorGeneration=0,productImageGeneration=0,productImageLoading=false,productSaveBusy=false,editorCategoryType=null,editorCategoryChoices={};
@@ -1887,8 +1960,9 @@ function initHeroFire(){
 }
 
 async function init(){
- cleanChatGptSource();initHeroFire();
+ cleanChatGptSource();restoreBrowsingView();initHeroFire();
  renderHomeSettings();loadCart();renderOfferMenu();renderHome();renderCatalog();updateCartHeader();$('discordOrderOptIn').checked=false;renderDiscordProfile();
+ if(state.page==='cart')renderCart();if(state.page==='orders')loadOrders(false);
  let discordReturn=takeDiscordReturn();
  try{if(!window.FAM_CONFIG?.url||!window.FAM_CONFIG?.key||!window.supabase?.createClient)throw new Error('Sprawdź plik config.js i dostępność biblioteki Supabase.');
  state.db=window.supabase.createClient(window.FAM_CONFIG.url,window.FAM_CONFIG.key);
