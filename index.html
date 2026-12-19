@@ -451,6 +451,25 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 
 
 .creature-dlc-tag{--badge-color:#96ebd4;color:#96ebd4;border-color:#538c83}
+
+/* Miniatura w konfiguracji i niezależny podgląd zdjęcia. */
+.config-dialog-header{align-items:flex-start;gap:14px}
+.config-heading{flex:1;min-width:0;overflow-wrap:anywhere}
+.config-heading h2{margin-bottom:0}
+.config-header-actions{display:flex;align-items:flex-start;gap:10px;flex:none}
+.config-header-actions>[data-close],#configImageDialog [data-close]{flex:none;min-width:42px}
+.config-thumbnail{position:relative;display:block;width:106px;height:106px;padding:0;overflow:hidden;border:1px solid #536e7b;border-radius:10px;background:#0d1920;cursor:zoom-in;flex:none}
+.config-thumbnail:hover:not(:disabled){border-color:var(--gold);filter:brightness(1.08)}
+.config-thumbnail:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.config-thumbnail img{display:block;width:100%;height:100%;object-fit:contain}
+.config-zoom-icon{position:absolute;right:5px;bottom:5px;display:grid;place-items:center;width:25px;height:25px;border:1px solid #75909e;border-radius:6px;color:#fff;background:#08121cdd;font:700 19px/1 system-ui,sans-serif;pointer-events:none}
+#configImageDialog{width:min(920px,94vw);max-height:92vh;padding:14px;background:#10171d;border-color:#536e7b}
+#configImageDialog::backdrop{background:#02060aeb}
+#configImageDialog .dialog-header{align-items:center;margin-bottom:12px}
+#configImageTitle{font-size:clamp(17px,2.4vw,25px);margin:0;min-width:0;overflow-wrap:anywhere}
+#configImageBody{display:grid;place-items:center;min-height:80px;text-align:center;border-radius:8px;overflow:hidden;background:#071218}
+#configImageBody img{display:block;width:auto;height:auto;max-width:100%;max-height:min(75vh,calc(92vh - 94px));object-fit:contain}
+@media(max-width:520px){.config-dialog-header{gap:9px}.config-header-actions{gap:7px}.config-thumbnail{width:72px;height:72px;border-radius:8px}.config-zoom-icon{right:3px;bottom:3px;width:21px;height:21px;font-size:16px}.config-header-actions>[data-close]{min-width:36px;padding:8px 10px}.config-heading h2{font-size:clamp(20px,5.8vw,30px)}#configImageDialog{padding:10px}}
 </style>
 </head>
 <body>
@@ -558,7 +577,8 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 </section>
 </main>
 <footer>Fallen Angels Market • Nieoficjalny sklep społeczności ARK: Survival Ascended.</footer>
-<dialog id="configDialog"><div class="dialog-header"><div><div class="eyebrow">Konfiguracja produktu</div><h2 id="configTitle"></h2></div><button class="ghost" data-close="configDialog" aria-label="Zamknij">✕</button></div><div id="configBody"></div></dialog>
+<dialog id="configDialog" aria-labelledby="configTitle"><div class="dialog-header config-dialog-header"><div class="config-heading"><div class="eyebrow">Konfiguracja produktu</div><h2 id="configTitle"></h2></div><div class="config-header-actions"><button type="button" class="config-thumbnail" id="configThumb" aria-label="Powiększ zdjęcie produktu" title="Powiększ zdjęcie" aria-haspopup="dialog" aria-controls="configImageDialog" hidden></button><button type="button" class="ghost" data-close="configDialog" aria-label="Zamknij">✕</button></div></div><div id="configBody"></div></dialog>
+<dialog id="configImageDialog" aria-labelledby="configImageTitle"><div class="dialog-header"><h2 id="configImageTitle"></h2><button type="button" class="ghost" data-close="configImageDialog" aria-label="Zamknij podgląd zdjęcia" autofocus>✕</button></div><div id="configImageBody"></div></dialog>
 <dialog id="authDialog"><div class="dialog-header"><h2 id="authTitle">Twoje konto</h2><button class="ghost" data-close="authDialog" aria-label="Zamknij">✕</button></div><div id="authBody"></div></dialog>
 <dialog id="guestCodeDialog"><div class="dialog-header"><h2 id="guestCodeTitle">Kod dostępu</h2><button class="ghost" data-close="guestCodeDialog" aria-label="Zamknij">✕</button></div><div class="stack"><p>Zachowaj ten prywatny kod. Umożliwi Ci odzyskanie zamówienia na innym urządzeniu lub po wyczyszczeniu danych przeglądarki.</p><input id="guestAccessCode" readonly autocomplete="off" spellcheck="false" aria-label="Prywatny kod dostępu"><button type="button" class="gold" id="copyGuestCode">Kopiuj kod</button><button type="button" class="ghost" data-close="guestCodeDialog">Gotowe</button><small class="muted">Nie udostępniaj kodu innym osobom.</small></div></dialog>
 <dialog id="captchaDialog" aria-labelledby="captchaTitle" style="width:min(440px,94vw)"><div class="stack"><h2 id="captchaTitle" style="font-size:26px;margin:0">Weryfikacja bezpieczeństwa</h2><p class="muted" id="captchaStatus" role="status" style="margin:0">Sprawdzanie połączenia…</p><div id="captchaWidget" style="display:flex;justify-content:center;min-height:75px"></div><button id="captchaCancel" type="button" class="ghost">Anuluj</button></div></dialog>
@@ -1259,7 +1279,7 @@ function saddleCard(g){
  const labels=[...new Set(services.map(serviceMaxLabel))],price=minCatalogPrice(services.map(serviceMaxPrice)),kind=saddleEquipmentSpec(g.name).kind;
  return '<button type="button" class="saddle-card" data-saddle-key="'+esc(g.key)+'" aria-label="Wyposażenie: '+esc(g.name)+'"><span class="saddle-card-img">'+saddleImageMarkup(g.name,g.products)+equipmentMiniatureMarkup([g.name],saddlePicture(g.name,g.products))+'</span><span class="saddle-card-info"><strong>'+esc(equipmentDisplayName(g.name))+'</strong>'+(equipmentCompatibilityText(g.name)?'<span class="saddle-availability">'+esc(equipmentCompatibilityText(g.name))+'</span>':'')+'<span class="saddle-availability">'+(service?'Wykonamy '+(kind==='armor'?'pancerz':'siodło'):'')+(service&&stock?' · ':'')+(stock?'Gotowe w sprzedaży':'')+'</span>'+(service?'<span class="saddle-availability">'+esc(labels.length===1?labels[0]:'Różne warianty armoru')+'</span><span class="saddle-gallery-price">'+(price==null?'Wycena indywidualna':'MAX od '+dd(price))+'</span>':'')+'</span></button>';
 }
-function openSaddleGroup(key){const g=saddleGalleryGroups.get(key);if(!g)return;const products=g.products.filter(p=>saddleOfferAvailable(p));if(!products.length)return;if(products.length===1){const p=products[0];openProduct(p.id,false,!!craftService(p));return;}state.config=null;serviceProductId=null;$('configTitle').textContent=equipmentDisplayName(g.name)+' — wyposażenie';$('configBody').innerHTML='<div class="stack"><h3>Wybierz wyposażenie</h3>'+products.map(p=>'<button type="button" class="ghost saddle-choice" data-product="'+esc(p.id)+'"'+(craftService(p)?' data-product-service="true"':'')+'><strong>'+esc(p.name)+'</strong><span>'+(craftService(p)?esc(serviceMaxLabel(craftService(p))):fromPrice(p)==null?'Gotowy przedmiot':'od '+dd(fromPrice(p)))+'</span></button>').join('')+'</div>';$('configDialog').showModal();}
+function openSaddleGroup(key){const g=saddleGalleryGroups.get(key);if(!g)return;const products=g.products.filter(p=>saddleOfferAvailable(p));if(!products.length)return;if(products.length===1){const p=products[0];openProduct(p.id,false,!!craftService(p));return;}state.config=null;serviceProductId=null;setConfigHeader(equipmentDisplayName(g.name)+' — wyposażenie',saddlePicture(g.name,products));$('configBody').innerHTML='<div class="stack"><h3>Wybierz wyposażenie</h3>'+products.map(p=>'<button type="button" class="ghost saddle-choice" data-product="'+esc(p.id)+'"'+(craftService(p)?' data-product-service="true"':'')+'><strong>'+esc(p.name)+'</strong><span>'+(craftService(p)?esc(serviceMaxLabel(craftService(p))):fromPrice(p)==null?'Gotowy przedmiot':'od '+dd(fromPrice(p)))+'</span></button>').join('')+'</div>';$('configDialog').showModal();}
 function gearGalleryCard(p,category){
  const service=craftService(p),ready=fromPrice(p),price=serviceMaxPrice(service),src=catalogProductPicture(p),sty=categoryStyle(category),label=service&&ready!=null?'Gotowe lub na zamówienie':service?'Wykonanie na zamówienie':'Gotowy przedmiot';
  return '<button type="button" class="saddle-card gear-card" style="--gear-color:'+sty.color+'" data-product="'+esc(p.id)+'"'+(service?' data-product-service="true"':'')+' aria-label="'+esc(p.name)+'"><span class="saddle-card-img">'+(src?'<img loading="lazy" src="'+src+'" alt="'+esc(p.name)+'">':'<span class="gear-image-placeholder" aria-label="Brak zdjęcia z gry">'+esc(sty.icon)+'</span>')+'</span><span class="saddle-card-info"><strong>'+esc(p.name)+'</strong><span class="saddle-availability">'+label+'</span>'+(service?'<span class="saddle-availability">'+esc(serviceMaxLabel(service))+'</span>':'')+'<span class="saddle-gallery-price">'+(service?(price==null?'Wycena indywidualna':'MAX od '+dd(price))+(ready!=null?' · Gotowe od '+dd(ready):''):(ready==null?'Brak ceny':'od '+dd(ready)))+'</span></span></button>';
@@ -1313,10 +1333,36 @@ function resetConfig(v,preferUpcoming=false){
  const c={product_id:p.id,variant_id:v.id,tier,stats:[],neutered:false,stage:(v.available_life_stages||[]).includes('adult')?'adult':(v.available_life_stages||[])[0]??'',gender:(v.available_genders||[])[0]??'',quantity:1,preferUpcoming};
  applyConfigTier(c,v,tier);state.config=c;
 }
-let serviceProductId=null;
+let serviceProductId=null,configPhoto={title:'',src:''};
+function setConfigHeader(title,src){
+ configPhoto={title:String(title||''),src:src||''};
+ $('configTitle').textContent=configPhoto.title;
+ const thumb=$('configThumb');
+ thumb.hidden=!configPhoto.src;
+ thumb.setAttribute('aria-label','Powiększ zdjęcie: '+configPhoto.title);
+ thumb.innerHTML=configPhoto.src?'<img src="'+configPhoto.src+'" alt=""><span class="config-zoom-icon" aria-hidden="true">⤢</span>':'';
+}
+$('configThumb').addEventListener('click',()=>{
+ if(!configPhoto.src||$('configThumb').hidden||!$('configDialog').open||$('configImageDialog').open)return;
+ $('configImageTitle').textContent=configPhoto.title;
+ $('configImageBody').innerHTML='<img src="'+configPhoto.src+'" alt="'+esc(configPhoto.title)+'">';
+ $('configImageDialog').showModal();
+});
+$('configThumb').addEventListener('error',e=>{if(e.target?.tagName==='IMG')$('configThumb').hidden=true},true);
+$('configImageBody').addEventListener('error',e=>{if(e.target?.tagName==='IMG')$('configImageBody').textContent='Nie udało się wczytać zdjęcia.'},true);
+$('configImageDialog').addEventListener('click',e=>{
+ const dialog=$('configImageDialog');
+ if(e.target!==dialog)return;
+ const r=dialog.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+});
+$('configImageDialog').addEventListener('close',()=>{
+ $('configImageBody').innerHTML='';
+ if($('configDialog').open&&!$('configThumb').hidden)$('configThumb').focus?.({preventScroll:true});
+});
 function openProduct(id,preferUpcoming=false,preferService=false){
  const p=productBy(id);if(!p||!p.active||isUpcoming(p)&&p.product_type!=='dino')return;
- const vs=variantsFor(id);$('configTitle').textContent=p.name;serviceProductId=null;
+ const vs=variantsFor(id);setConfigHeader(p.name,catalogProductPicture(p));serviceProductId=null;
  if(craftService(p)&&(preferService||!vs.length)){showServiceQuote(p);$('configDialog').showModal();return}
  if(!vs.length){$('configBody').innerHTML='<p class="notice">'+(isUpcoming(p)?'Zapowiedź — poziomy i statystyki pojawią się po dodaniu wariantu.':'Brak aktywnych wariantów.')+'</p>';state.config=null}
  else{const starting=preferUpcoming?vs.find(v=>upcomingMutationTiers(v).length):null;resetConfig(starting||vs[0],preferUpcoming);renderConfig()}
@@ -1436,7 +1482,7 @@ function openCartLine(index){
  serviceProductId=null;resetConfig(v);const c=state.config,o=line.options||{};
  if(p.product_type==='dino'){c.tier=Number(o.mutation_tier);c.stats=Array.isArray(o.stats)?[...o.stats]:[];c.neutered=o.neutered===true;c.stage=o.life_stage;c.gender=o.gender;}
  c.quantity=line.quantity;c.editIndex=index;
- $('configTitle').textContent=p.name;renderConfig();$('configDialog').showModal();
+ setConfigHeader(p.name,catalogProductPicture(p));renderConfig();$('configDialog').showModal();
 }
 const DISCORD_APP_ID='1583243608746889280';
 const DISCORD_CALLBACK='https://ornoksmafsbvuaiqxypl.supabase.co/functions/v1/fam-discord-connect';
