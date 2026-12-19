@@ -632,7 +632,19 @@ function priceRowCanSell(v,r){
  const ready=(v.available_mutation_stats||[]).length-pendingMutationStats(v,r.mutation_tier).length;
  return Number.isInteger(r.mutated_stats_count)&&r.mutated_stats_count>0&&r.mutated_stats_count<=ready;
 }
-function tierSuffix(v,t){return fullTierUpcoming(v,t)?' — wkrótce':isMutationUpcoming(v,t)?' — wybrane statystyki wkrótce':''}
+function tierSuffix(v,t){
+ if(fullTierUpcoming(v,t))return ' — wkrótce';
+ const pending=new Set(pendingMutationStats(v,t));
+ if(!pending.size)return '';
+ const allowed=new Set(v.available_mutation_stats||[]);
+ const ordered=dinoStatMeta.map(([key])=>key).filter(key=>allowed.has(key));
+ const names=keys=>keys.map(key=>statShortNames[key]).join(', ');
+ const ready=ordered.filter(key=>!pending.has(key));
+ const soon=names(ordered.filter(key=>pending.has(key)));
+ if(!ready.length)return ' — wkrótce'+(soon?' ('+soon+')':'');
+ const salePrice=pricesFor(v.id).some(r=>r.mutation_tier===t&&priceRowCanSell(v,r)&&minCatalogPrice([r.price_dd])!==null);
+ return ' — '+names(ready)+' ('+(salePrice?'':'brak ceny sprzedaży; ')+soon+' wkrótce)';
+}
 const upcomingMutationTiers=v=>[98,255].filter(t=>isMutationUpcoming(v,t));
 function productUpcomingTiers(p){return p?.product_type==='dino'?[98,255].filter(t=>variantsFor(p.id).some(v=>isMutationUpcoming(v,t))):[]}
 function configTiers(v){const tiers=[...new Set([...pricesFor(v.id).map(r=>r.mutation_tier),...upcomingMutationTiers(v)])].filter(t=>[0,98,255].includes(t)).sort((a,b)=>a-b);return tiers.length?tiers:[0]}
@@ -2963,4 +2975,3 @@ async function init(){
 init();
 </script>
 </body></html>
-
