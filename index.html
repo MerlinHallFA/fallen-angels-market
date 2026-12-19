@@ -405,6 +405,21 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
  @media(max-width:420px){.seller-picker-filters{grid-template-columns:1fr}.seller-picker-filters>div:last-child{grid-column:auto}.seller-picker-row #sellerNewProduct{width:100%}.seller-department-tabs .color-filter{font-size:13px;padding:8px}}
 
 
+ .gear-category-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.gear-reference{display:inline-flex;align-items:center;padding:8px 12px;border:1px solid #536e7d;border-radius:9px;color:#bfdfec;text-decoration:none}.gear-shared-max{display:grid;gap:6px;max-width:500px}.gear-batch-panel .gear-photo-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gear-photo-upload{position:relative;display:inline-flex!important;align-items:center;justify-content:center;cursor:pointer;min-height:32px;text-align:center;padding:6px 10px;border:1px solid #6f8998;border-radius:8px;white-space:normal;overflow:hidden}
+.gear-photo-upload input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+.gear-photo-upload:focus-within{outline:2px solid #ebc384;outline-offset:2px}
+.gear-photo-upload:has(input:disabled){opacity:.5;pointer-events:none}
+.gear-group-heading{grid-column:1/-1;color:#c5d6e0;font-size:1rem;margin:10px 0 2px;padding:8px 0 4px;border-bottom:1px solid #44616c}
+.gear-roster-image{flex-basis:68px;height:68px}
+.gear-image-placeholder{display:grid;place-items:center;width:100%;height:100%;font-size:27px;color:#8f9ea9}
+.gear-card{border-color:var(--gear-color,#536979)}
+.gear-card:hover,.gear-card:focus-visible{border-color:var(--gear-color);box-shadow:0 0 17px color-mix(in srgb,var(--gear-color) 45%,transparent)}
+.gear-card .saddle-card-img{background:radial-gradient(ellipse at center,#253646,#0c1721)}
+.gear-card .saddle-card-img img{object-fit:contain}
+.gear-card .gear-image-placeholder{font-size:44px}
+.gear-card .saddle-card-info strong{overflow-wrap:anywhere}
+@media(max-width:600px){.gear-roster-image{flex-basis:46px;height:46px}.gear-photo-upload{font-size:12px}.gear-roster-actions{max-width:45%}}
 .saddle-gallery-price{color:#f3c38e;font-weight:700;font-size:.86rem}.saddle-roster-name .equipment-special{color:#ffbd83;font-weight:700}.saddle-batch-panel{display:grid;gap:12px;padding:18px;border:1px solid #8bb9b777;background:linear-gradient(130deg,#142c35,#14212e);border-radius:14px;min-width:0}
 .saddle-batch-panel .sectionhead{margin:0;gap:8px;flex-wrap:wrap}
 .saddle-batch-panel p{margin:0}
@@ -462,7 +477,7 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 </section>
 <section id="cart" class="page" hidden><div class="sectionhead"><h2 id="cartTitle">Twój koszyk</h2><div class="row"><button id="discardOrderEdit" type="button" class="ghost tiny" hidden>Porzuć zmiany</button><button class="ghost tiny" data-page="catalog">Wróć do oferty</button></div></div><p id="orderEditNotice" class="notice" hidden>Edytujesz istniejące zamówienie. Zmiany zostaną zatwierdzone dopiero po zapisaniu. Ceny i dostępność są sprawdzane ponownie.</p><div class="split"><div id="cartLines"></div><div class="panel stack"><div class="totals"><span>Razem</span><strong id="cartTotal" class="price">0 DD</strong></div><form id="checkout" class="stack"><div><label for="buyer">Nazwa gracza / nazwa na Discordzie *</label><input id="buyer" maxlength="80" required></div><div><label for="tribe">Plemię</label><input id="tribe" maxlength="80"></div><div class="map-picker" id="mapPicker"><label for="server">Preferowane mapy odbioru (opcjonalnie)</label><input id="server" maxlength="100" role="combobox" aria-autocomplete="list" aria-controls="mapSuggestions" aria-expanded="false" autocomplete="off" placeholder="np. The Island Ragnarok"><div id="mapSuggestions" class="map-suggestions" role="listbox" hidden></div><small class="muted">Wpisz mapy samodzielnie lub wybierz z listy.</small></div><div><label for="note">Uwagi do zamówienia</label><textarea id="note" maxlength="500"></textarea></div><div id="discordCheckoutBox" class="stack" style="border-top:1px solid var(--line);padding-top:12px"><label class="check"><input id="discordOrderOptIn" type="checkbox" autocomplete="off"> Powiadamiaj mnie na Discordzie o statusie zamówienia</label><div class="row"><small class="muted" id="discordCheckoutStatus">Discord niepołączony</small><button type="button" class="ghost tiny" id="manageDiscordCheckout">Połącz Discord</button></div></div><p class="notice">Płatność przy odbiorze.</p><button id="checkoutBtn" class="gold" type="submit">Złóż zamówienie</button></form></div></div></section>
 <section id="orders" class="page" hidden><div class="sectionhead"><h2>Moje zamówienia</h2><div class="row"><button class="ghost tiny" id="manageDiscordOrders">Powiadomienia Discord</button><button class="ghost tiny" id="refreshOrders">Odśwież</button></div></div><div class="panel stack" style="margin-bottom:20px"><form id="recoverOrderForm" class="stack"><div><label for="recoverOrderCode">Odzyskaj zamówienie z innego urządzenia</label><input id="recoverOrderCode" maxlength="100" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Prywatny kod dostępu" required></div><div><button id="recoverOrderBtn" type="submit" class="primary">Odzyskaj zamówienie</button></div><small class="muted">Kod daje dostęp do zamówienia. Zachowaj go dla siebie.</small></form></div><div id="orderList"></div></section>
-<section id="seller" class="page" hidden><div class="sectionhead"><div><div class="eyebrow">Fallen Angels</div><h2>Panel plemienia</h2></div><span id="roleLabel" class="role"></span></div><div class="filters seller-tabs"><button id="tabProducts" class="filter selected">Produkty i warianty</button><button id="tabSaddles" class="filter">Siodła i pancerze</button><button id="tabOrders" class="filter">Zamówienia klientów</button><button id="tabRoles" class="filter" hidden>Uprawnienia</button><button id="tabAppearance" class="filter" hidden>Wygląd sklepu</button></div>
+<section id="seller" class="page" hidden><div class="sectionhead"><div><div class="eyebrow">Fallen Angels</div><h2>Panel plemienia</h2></div><span id="roleLabel" class="role"></span></div><div class="filters seller-tabs"><button id="tabProducts" class="filter selected">Produkty i warianty</button><button id="tabSaddles" class="filter">Siodła i pancerze</button><button id="tabGear" class="filter">Broń, narzędzia i zbroje</button><button id="tabOrders" class="filter">Zamówienia klientów</button><button id="tabRoles" class="filter" hidden>Uprawnienia</button><button id="tabAppearance" class="filter" hidden>Wygląd sklepu</button></div>
 <div id="sellerProducts" class="seller-editor">
 <div class="panel stack"><h3>Produkty</h3>
 <div id="sellerProductDepartments" class="seller-department-tabs category-filters" aria-label="Dział produktów"></div>
@@ -472,7 +487,7 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
  <div><label for="sellerProductSearch">Szukaj produktu</label><div class="seller-search-control"><input id="sellerProductSearch" type="search" autocomplete="off"><button type="button" class="ghost tiny" id="clearSellerProductSearch" aria-label="Wyczyść wyszukiwanie">Wyczyść</button></div></div>
 </div>
 <div class="seller-picker-row"><div><label for="editProduct">Wybierz produkt do edycji</label><select id="editProduct"><option value="">Najpierw wybierz produkt</option></select><small id="sellerProductCount" class="muted" role="status"></small></div><button type="button" id="sellerNewProduct" class="gold">+ Dodaj nowy produkt</button></div>
-<div id="sellerEditorEmpty" class="muted">Wybierz produkt z wybranego działu lub dodaj nowy.</div><h3 id="sellerEditorHeading" class="seller-editor-heading" hidden></h3><div id="pVisibilityWrap" class="product-visibility" hidden><div class="product-visibility-info"><span id="pVisibilityStatus" class="visibility-status" role="status"></span><small class="muted" id="pVisibilityHint"></small></div><button id="pVisibilityToggle" type="button" class="visibility-action danger" hidden>Usuń z oferty</button></div><form id="productForm" class="formgrid" hidden><div><label for="pName">Nazwa produktu *</label><input id="pName" maxlength="100" required placeholder="np. Rex"></div><div><label for="pType">Rodzaj *</label><select id="pType"><option value="dino">Dinozaur</option><option value="blueprint">Blueprint</option><option value="item">Gotowy przedmiot</option><option value="crafting">Na zamówienie</option><option value="other">Pozostałe</option></select><small id="pTypeHint" class="muted" hidden></small></div><div><label for="pGroupMode">Grupowanie w katalogu</label><select id="pGroupMode"><option value="az">Alfabetycznie</option><option value="family">Według rodziny</option></select></div><div id="pFamilyWrap" hidden><label for="pFamily">Nazwa rodziny *</label><input id="pFamily" maxlength="100" placeholder="np. Rex" list="pFamilySuggestions"><datalist id="pFamilySuggestions"></datalist><small class="muted">Podaj wspólną nazwę, np. Rex dla Tek Rex i X-Rex. Przy sortowaniu po nazwie staną obok Rexa.</small></div><div class="full" id="pSaddleWrap" hidden><label for="pSaddleCreature">Stworzenie, do którego pasuje wyposażenie</label><input id="pSaddleCreature" maxlength="100" list="pSaddleChoices" placeholder="Wybierz z listy albo dopisz stworzenie modowane"><datalist id="pSaddleChoices"></datalist><small class="muted">Jeżeli to siodło lub pancerz stworzenia, wybierz stworzenie. Produkt pojawi się w kategorii Siodła i pancerze stworzeń; inne przedmioty pozostaw bez przypisania.</small></div><div class="full"><label for="pDesc">Opis</label><textarea id="pDesc" maxlength="3000"></textarea></div><div class="full product-image-editor"><label for="pImageFile">Grafika produktu</label><div class="row"><input id="pImageFile" type="file" accept="image/webp,image/jpeg,image/png" aria-describedby="pImageFeedback"><button id="pImageClear" type="button" class="ghost tiny" hidden>Usuń grafikę</button></div><small class="muted">Wybierz JPG, PNG lub WEBP do 15 MB. Grafika zostanie skompresowana i opublikowana po zapisaniu produktu.</small><div><label for="pImage">Lub adres zdjęcia (HTTPS)</label><input id="pImage" type="url" placeholder="https://…"></div><input id="pImageData" type="hidden"><img id="pImagePreview" class="product-image-preview" alt="Podgląd zdjęcia produktu" hidden><small id="pImageFeedback" class="muted" role="status"></small></div><div class="full"><label id="pCategoriesLabel">Kategorie</label><div id="editCategories" class="checks" role="group" aria-labelledby="pCategoriesLabel"></div></div><div id="pServiceWrap" class="full form-section service-editor" hidden><h3>Usługa wykonania przedmiotu</h3><label class="check"><input id="pServiceEnabled" type="checkbox"> Oferuj wykonanie z naszego blueprintu</label><div id="pServiceFields" class="formgrid" hidden><div><label for="pServiceParam">Główny parametr</label><select id="pServiceParam"><option value="armor">Armor</option><option value="damage">Damage (%)</option><option value="none">Bez określonego parametru</option></select></div><div id="pServiceMaxWrap"><label for="pServiceMax">Maksymalna wartość (opcjonalnie)</label><input id="pServiceMax" type="number" min="0.0001" step="any" placeholder="np. 352,7"></div><div id="pServiceOwnWrap"><label for="pServiceOwn">Cena MAX (DD) — surowce klienta</label><input id="pServiceOwn" type="number" min="0" max="9999999999.99" step="0.01" placeholder="Wycena indywidualna"></div><div id="pServiceShopWrap"><label for="pServiceShop">Cena MAX (DD) — nasze surowce</label><input id="pServiceShop" type="number" min="0" max="9999999999.99" step="0.01" placeholder="Wycena indywidualna"></div><div id="pSaddleRateNotice" class="full" hidden></div><small class="muted full">Pozostałe wartości wyceniacie indywidualnie. Nie podajesz receptury prywatnego blueprintu. Aby oferować również gotowe sztuki, dodaj zwykłe warianty w sekcji obok. Sama usługa nie wymaga wariantu.</small></div></div><div class="full product-publish-options"><div id="pUpcomingWrap"><label class="check"><input id="pUpcoming" type="checkbox"> Wkrótce – cały produkt</label><small class="muted">Użyj np. przy łączeniu statystyk bazowych. Blokuje zakup wszystkich wersji produktu, lecz pozwala oglądać poziom i statystyki dinozaura. Jeśli sprzedajesz już bazowe dinozaury, pozostaw odznaczone i oznacz tylko mutacje przy cenniku wariantu.</small></div><label id="pActiveWrap" class="check"><input id="pActive" type="checkbox" checked> Widoczny w katalogu po zapisaniu</label></div><button id="pSave" class="gold full" type="submit">Zapisz produkt</button></form></div>
+<div id="sellerEditorEmpty" class="muted">Wybierz produkt z wybranego działu lub dodaj nowy.</div><h3 id="sellerEditorHeading" class="seller-editor-heading" hidden></h3><div id="pVisibilityWrap" class="product-visibility" hidden><div class="product-visibility-info"><span id="pVisibilityStatus" class="visibility-status" role="status"></span><small class="muted" id="pVisibilityHint"></small></div><button id="pVisibilityToggle" type="button" class="visibility-action danger" hidden>Usuń z oferty</button></div><form id="productForm" class="formgrid" hidden><div><label for="pName">Nazwa produktu *</label><input id="pName" maxlength="100" required placeholder="np. Rex"></div><div><label for="pType">Rodzaj *</label><select id="pType"><option value="dino">Dinozaur</option><option value="blueprint">Blueprint</option><option value="item">Gotowy przedmiot</option><option value="crafting">Na zamówienie</option><option value="other">Pozostałe</option></select><small id="pTypeHint" class="muted" hidden></small></div><div><label for="pGroupMode">Grupowanie w katalogu</label><select id="pGroupMode"><option value="az">Alfabetycznie</option><option value="family">Według rodziny</option></select></div><div id="pFamilyWrap" hidden><label for="pFamily">Nazwa rodziny *</label><input id="pFamily" maxlength="100" placeholder="np. Rex" list="pFamilySuggestions"><datalist id="pFamilySuggestions"></datalist><small class="muted">Podaj wspólną nazwę, np. Rex dla Tek Rex i X-Rex. Przy sortowaniu po nazwie staną obok Rexa.</small></div><div class="full" id="pSaddleWrap" hidden><label for="pSaddleCreature">Stworzenie, do którego pasuje wyposażenie</label><input id="pSaddleCreature" maxlength="100" list="pSaddleChoices" placeholder="Wybierz z listy albo dopisz stworzenie modowane"><datalist id="pSaddleChoices"></datalist><small class="muted">Jeżeli to siodło lub pancerz stworzenia, wybierz stworzenie. Produkt pojawi się w kategorii Siodła i pancerze stworzeń; inne przedmioty pozostaw bez przypisania.</small></div><div class="full"><label for="pDesc">Opis</label><textarea id="pDesc" maxlength="3000"></textarea></div><div class="full product-image-editor"><label for="pImageFile">Grafika produktu</label><div class="row"><input id="pImageFile" type="file" accept="image/webp,image/jpeg,image/png" aria-describedby="pImageFeedback"><button id="pImageClear" type="button" class="ghost tiny" hidden>Usuń grafikę</button></div><small class="muted">Wybierz JPG, PNG lub WEBP do 15 MB. Grafika zostanie skompresowana i opublikowana po zapisaniu produktu.</small><div><label for="pImage">Lub adres zdjęcia (HTTPS)</label><input id="pImage" type="url" placeholder="https://…"></div><input id="pImageData" type="hidden"><img id="pImagePreview" class="product-image-preview" alt="Podgląd zdjęcia produktu" hidden><small id="pImageFeedback" class="muted" role="status"></small></div><div class="full"><label id="pCategoriesLabel">Kategorie</label><div id="editCategories" class="checks" role="group" aria-labelledby="pCategoriesLabel"></div></div><div id="pServiceWrap" class="full form-section service-editor" hidden><h3>Usługa wykonania przedmiotu</h3><label class="check"><input id="pServiceEnabled" type="checkbox"> Oferuj wykonanie z naszego blueprintu</label><div id="pServiceFields" class="formgrid" hidden><div><label for="pServiceParam">Główny parametr</label><select id="pServiceParam"><option value="armor">Armor</option><option value="damage">Damage (%)</option><option value="none">Bez określonego parametru</option></select></div><div id="pServiceMaxWrap"><label for="pServiceMax">Maksymalna wartość (opcjonalnie)</label><input id="pServiceMax" type="number" min="0.0001" step="any" placeholder="np. 352,7"></div><div id="pServiceOwnWrap"><label for="pServiceOwn">Cena MAX (DD) — surowce klienta</label><input id="pServiceOwn" type="number" min="0" max="9999999999.99" step="0.01" placeholder="Wycena indywidualna"></div><div id="pServiceShopWrap"><label id="pServiceShopLabel" for="pServiceShop">Cena MAX (DD) — nasze surowce</label><input id="pServiceShop" type="number" min="0" max="9999999999.99" step="0.01" placeholder="Wycena indywidualna"></div><div id="pSaddleRateNotice" class="full" hidden></div><small class="muted full">Klient może wybrać MAX albo zapytać o dostępne egzemplarze poniżej MAX. Nie podajesz receptury prywatnego blueprintu. Aby oferować również gotowe sztuki, dodaj zwykłe warianty w sekcji obok. Sama usługa nie wymaga wariantu.</small></div></div><div class="full product-publish-options"><div id="pUpcomingWrap"><label class="check"><input id="pUpcoming" type="checkbox"> Wkrótce – cały produkt</label><small class="muted">Użyj np. przy łączeniu statystyk bazowych. Blokuje zakup wszystkich wersji produktu, lecz pozwala oglądać poziom i statystyki dinozaura. Jeśli sprzedajesz już bazowe dinozaury, pozostaw odznaczone i oznacz tylko mutacje przy cenniku wariantu.</small></div><label id="pActiveWrap" class="check"><input id="pActive" type="checkbox" checked> Widoczny w katalogu po zapisaniu</label></div><button id="pSave" class="gold full" type="submit">Zapisz produkt</button></form></div>
 <div id="sellerVariantPanel" class="panel stack" hidden><h3>Warianty, statystyki i ceny</h3><div id="variantArea" class="muted">Najpierw zapisz lub wybierz produkt.</div></div>
 </div>
 <div id="sellerSaddles" class="panel stack" hidden><div class="sectionhead"><h3>Siodła i pancerze do wykonania</h3><span id="saddleRosterCount" class="muted"></span></div><p class="muted">Wybierz stworzenia, dla których macie blueprinty wyposażenia. Standardowy armor MAX to 352,7; wyjątki mają przypisane odrębne limity i ceny. Sama obecność na liście nie publikuje oferty.</p><div id="saddleRosterRate"></div>
@@ -483,7 +498,23 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
  <div class="saddle-batch-controls"><div><label for="saddleBatchArmor">Armor MAX standardowych siodeł (opcjonalnie)</label><input id="saddleBatchArmor" type="number" min="0.0001" step="any" inputmode="decimal" placeholder="np. 352,7"><small class="muted">Puste pole = 352,7. Wyjątki zawsze zachowają własny limit i indywidualną cenę.</small></div><div class="saddle-batch-buttons"><button type="button" class="ghost" id="saddleBatchClear" disabled>Wyczyść wybór</button><button type="button" class="gold" id="saddleBatchPublish" disabled>Opublikuj zaznaczone oferty</button></div></div>
  <p id="saddleBatchStatus" class="muted" role="status" hidden></p>
 </section>
-<div class="formgrid"><div><label for="saddleRosterSearch">Szukaj stworzenia</label><input id="saddleRosterSearch" type="search"></div><div><label for="saddleCustomName">Stworzenie z moda / brakujące na liście</label><div class="row"><input id="saddleCustomName" maxlength="100" placeholder="np. S-Griffin"><button type="button" class="gold" id="saddleCustomAdd">Dodaj</button></div></div></div><label class="check"><input type="checkbox" id="saddleOnlyOwned"> Pokaż tylko te, które mamy w ofercie</label><div id="saddleRoster" class="saddle-roster"></div></div><div id="sellerOrders" hidden><div class="sectionhead"><h3>Wszystkie zamówienia</h3><button class="ghost tiny" id="refreshSellerOrders">Odśwież</button></div><div id="sellerOrderList"></div></div>
+<div class="formgrid"><div><label for="saddleRosterSearch">Szukaj stworzenia</label><input id="saddleRosterSearch" type="search"></div><div><label for="saddleCustomName">Stworzenie z moda / brakujące na liście</label><div class="row"><input id="saddleCustomName" maxlength="100" placeholder="np. S-Griffin"><button type="button" class="gold" id="saddleCustomAdd">Dodaj</button></div></div></div><label class="check"><input type="checkbox" id="saddleOnlyOwned"> Pokaż tylko te, które mamy w ofercie</label><div id="saddleRoster" class="saddle-roster"></div></div><div id="sellerGear" class="panel stack" hidden>
+ <div class="sectionhead"><h3>Wyposażenie gracza do wykonania</h3><span id="gearRosterCount" class="muted"></span></div>
+ <div class="gear-category-row"><div id="gearCategoryTabs" class="category-filters" role="group" aria-label="Rodzaj wyposażenia"></div><a id="gearReference" class="ghost tiny gear-reference" href="https://www.dododex.com/weapons-gear" target="_blank" rel="noopener noreferrer">Podgląd przedmiotów w Dododexie ↗</a></div>
+ <section class="saddle-batch-panel gear-batch-panel" aria-labelledby="gearBatchHeading">
+  <div class="sectionhead saddle-batch-heading"><h3 id="gearBatchHeading">Dodaj kilka ofert naraz</h3><span id="gearBatchCount" class="saddle-batch-count" aria-live="polite">Zaznaczono: 0</span></div>
+  <p class="muted">Zaznacz przedmioty, dla których macie blueprinty. Lista startowa obejmuje popularne wyposażenie ASA; brakujące przedmioty z Waszego serwera możesz dopisać. Wybór pozostaje po zmianie kategorii i wyszukiwania. Broń i narzędzia z parametrem Damage otrzymają wspólny cennik MAX. Armor i ceny zbroi uzupełnisz osobno.</p>
+  <div id="gearBatchSelection" class="saddle-batch-selection" hidden></div>
+  <div class="gear-shared-max"><label for="gearBatchDamage">Wspólny Damage MAX broni i narzędzi (%)</label><input id="gearBatchDamage" type="number" step="any" value="755.3" readonly><small class="muted">Damage MAX: 755,3% · cena gotowego przedmiotu MAX: 760 DD. Armor MAX i ceny zbroi ustalasz osobno. Ceny sprzedawanych blueprintów wpisujesz ręcznie.</small></div>
+  <div class="gear-photo-line"><span id="gearPhotoCount" class="muted"></span><label class="ghost tiny gear-photo-upload gear-import-label">Przypisz grafiki z plików po nazwie<input id="gearBulkImages" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-label="Przypisz grafiki z plików po nazwie"></label></div>
+  <small class="muted">Wybierz własne zdjęcia z gry lub grafiki, które masz prawo wykorzystać, np. Metal Pick.webp. Możesz także przypisać zdjęcie przy konkretnej pozycji.</small>
+  <div class="saddle-batch-buttons"><button type="button" class="ghost" id="gearBatchClear" disabled>Wyczyść wybór</button><button type="button" class="gold" id="gearBatchPublish" disabled>Opublikuj zaznaczone oferty</button></div>
+  <p id="gearBatchStatus" class="muted" role="status" hidden></p>
+ </section>
+ <div class="formgrid"><div><label for="gearRosterSearch">Szukaj przedmiotu</label><div class="seller-search-control"><input id="gearRosterSearch" type="search" autocomplete="off"><button type="button" class="ghost tiny" id="gearClearSearch">Wyczyść</button></div></div><div><label for="gearCustomName">Brakujący przedmiot</label><div class="row"><input id="gearCustomName" maxlength="100"><button type="button" class="gold" id="gearCustomAdd">Dodaj do listy</button></div></div></div>
+ <label class="check"><input id="gearOnlyOwned" type="checkbox"> Pokaż tylko te, które mamy w ofercie</label>
+ <div id="gearRoster" class="saddle-roster gear-roster"></div>
+</div><div id="sellerOrders" hidden><div class="sectionhead"><h3>Wszystkie zamówienia</h3><button class="ghost tiny" id="refreshSellerOrders">Odśwież</button></div><div id="sellerOrderList"></div></div>
 <div id="sellerRoles" hidden class="panel stack"><h3>Uprawnienia członków plemienia</h3><p class="muted">Po rejestracji użytkownik jest kupującym. Poproś członka plemienia o identyfikator z jego konta i porównaj go z listą. Nadawaj rolę sprzedawcy wyłącznie zaufanym członkom.</p><div id="roleList"></div></div>
 <div id="sellerAppearance" hidden class="panel stack">
 <h3>Wygląd strony głównej</h3>
@@ -622,7 +653,7 @@ function setupDraftOwner(uid){
  if(draftOwner===uid)return;
  draftOwner=uid;drafts={forms:{},selection:{product:null,variants:{}}};draftDisk=true;
  if(uid)try{const saved=JSON.parse(localStorage.getItem(draftStorageKey(uid))||'null');if(saved&&saved.forms&&saved.selection&&saved.selection.variants)drafts=saved}catch{draftDisk=false}
- state.editingProduct=drafts.selection.product||null;state.editingVariant=null;resetSellerProductPicker();ensureSaddleBatchOwner();
+ state.editingProduct=drafts.selection.product||null;state.editingVariant=null;resetSellerProductPicker();ensureSaddleBatchOwner();ensureGearOwner();
 }
 function persistDrafts(){
  if(!draftOwner)return;
@@ -716,7 +747,7 @@ function updateCartHeader(){let total=state.cart.reduce((sum,l)=>sum+(state.load
 const VIEW_STORAGE_KEY='fam-market-view-v1';
 const publicViewPages=['home','catalog','contact','cart','orders'];
 const catalogSortModes=['az','za','priceAsc','priceDesc','newest'];
-const sellerViewTabs=['products','saddles','orders','roles','appearance'];
+const sellerViewTabs=['products','saddles','gear','orders','roles','appearance'];
 let viewRememberEnabled=false,pendingSellerView=null,pendingCatalogScroll=null;
 function rememberBrowsingView(){
  if(!viewRememberEnabled||pendingSellerView)return;
@@ -930,6 +961,8 @@ function mutationCardLabels(p){
 }
 const SADDLE_MAX_PRICE=Object.freeze({price_own:530,price_shop:730});
 const STANDARD_SADDLE_ARMOR=352.7;
+const PLAYER_GEAR_DAMAGE_MAX=755.3;
+const PLAYER_GEAR_MAX_PRICE=760;
 const EQUIPMENT_SPECIAL=Object.freeze({
  'armadoggo':{kind:'armor',max:352.7,individual:false},
  'aureliax':{max:75,individual:true},
@@ -957,16 +990,24 @@ function equipmentService(name,data){
  }
  return {...data,...SADDLE_MAX_PRICE,...(spec.max!==null?{parameter:'armor',max_value:spec.max}:data.parameter==='armor'&&data.max_value==null?{max_value:STANDARD_SADDLE_ARMOR}:{})};
 }
-function craftService(p){const data=p?.product_type==='item'?p.fam_crafting_service:null;return data&&typeof data==='object'&&['armor','damage','none'].includes(data.parameter)?(isSaddleProduct(p)?equipmentService(saddleCreatureName(p),data):data):null;}
+function craftService(p){
+ const data=p?.product_type==='item'?p.fam_crafting_service:null;
+ if(!data||typeof data!=='object'||!['armor','damage','none'].includes(data.parameter))return null;
+ if(isSaddleProduct(p))return equipmentService(saddleCreatureName(p),data);
+ const category=playerGearCategory(p);
+ if(!category)return data;
+ const standardDamage=data.parameter==='damage'&&['Narzędzia','Broń'].includes(category);
+ return {...data,max_value:standardDamage?PLAYER_GEAR_DAMAGE_MAX:data.max_value,price_own:null,price_shop:data.price_shop??(standardDamage?PLAYER_GEAR_MAX_PRICE:null)};
+}
 function saddleRateMarkup(service=null,name=''){
  const spec=saddleEquipmentSpec(name),individual=!!service&&spec.individual,rates=individual?service:SADDLE_MAX_PRICE;
  const price=v=>v==null?'Wycena indywidualna':dd(v);
- return '<div class="saddle-rate-notice"><strong>'+(individual?'Indywidualny cennik MAX – '+esc(name):'Cennik standardowego wyposażenia MAX')+'</strong><div class="saddle-rate-grid"><div><span>Surowce dostarcza klient</span><strong class="price">'+price(rates.price_own)+'</strong></div><div><span>Surowce zapewnia plemię</span><strong class="price">'+price(rates.price_shop)+'</strong></div></div><small class="muted">'+(individual?'Ceny za sztukę. Puste ceny ustalamy indywidualnie.':'Cena za sztukę standardowych siodeł i pancerzy. Stworzenia z odrębnymi limitami mają indywidualny cennik.')+' Inne wartości armoru wyceniamy indywidualnie.</small></div>';
+ return '<div class="saddle-rate-notice"><strong>'+(individual?'Indywidualny cennik MAX – '+esc(name):'Cennik standardowego wyposażenia MAX')+'</strong><div class="saddle-rate-grid"><div><span>Surowce dostarcza klient</span><strong class="price">'+price(rates.price_own)+'</strong></div><div><span>Surowce zapewnia plemię</span><strong class="price">'+price(rates.price_shop)+'</strong></div></div><small class="muted">'+(individual?'Ceny za sztukę. Puste ceny ustalamy indywidualnie.':'Cena za sztukę standardowych siodeł i pancerzy. Stworzenia z odrębnymi limitami mają indywidualny cennik.')+' O dostępne egzemplarze poniżej MAX zapytaj sprzedawcę.</small></div>';
 }
 function serviceMaxPrice(s){return s?minCatalogPrice([s.price_own,s.price_shop]):null}
 const serviceParamLabel=s=>s.parameter==='armor'?'Armor':s.parameter==='damage'?'Damage (%)':'Parametr';
 function serviceMaxLabel(s){return s.parameter==='none'?'MAX':s.max_value==null?'MAX do uzgodnienia':serviceParamLabel(s)+' MAX: '+itemNumber(s.max_value)+(s.parameter==='damage'?'%':'');}
-function serviceCardPrice(s){const price=serviceMaxPrice(s),label=serviceMaxLabel(s);return '<div class="service-card-price"><span class="price">'+(price===null?'Wycena indywidualna':'MAX od '+dd(price))+'</span><span class="service-card-note">'+(label==='MAX'?'':esc(label)+' · ')+(price===null?'Wycena po ustaleniu szczegółów':'Pozostałe wyceniamy indywidualnie')+'</span></div>';}
+function serviceCardPrice(s,p){const price=serviceMaxPrice(s),label=serviceMaxLabel(s),single=!!playerGearCategory(p);return '<div class="service-card-price"><span class="price">'+(price===null?'Wycena indywidualna':(single?'MAX ':'MAX od ')+dd(price))+'</span><span class="service-card-note">'+(label==='MAX'?'':esc(label)+' · ')+(price===null?'Wycena po ustaleniu szczegółów':(s.parameter==='none'?'Cena wykonania':'Poniżej MAX — zapytaj o dostępność'))+'</span></div>';}
 const itemNumber=n=>new Intl.NumberFormat('pl-PL',{maximumFractionDigits:4}).format(Number(n));
 function craftingMaterialRows(value){
  if(!value)return [];
@@ -1010,7 +1051,7 @@ function card(p,upcomingView=false,filter=''){
  if(!upcoming&&pending.length)badges+=mutationCardLabels(p).map(label=>'<span class="mutation-upcoming-label">'+esc(label)+'</span>').join('');
  let bottom=upcoming||preview?'<span class="upcoming-price">Zapowiedź</span>'+(clickable?'<span class="muted preview-link">Zobacz szczegóły</span>':'<button class="tiny" disabled>Wkrótce</button>'):'<span class="price">'+(amount===null?'Brak ceny':'od '+dd(amount))+'</span>';
  if(!upcoming&&p.product_type==='dino')bottom+=saleAvailabilityLabel(p);
- if(!upcoming&&serviceOnly)bottom=serviceCardPrice(service);
+ if(!upcoming&&serviceOnly)bottom=serviceCardPrice(service,p);
  const itemVariants=variantsFor(p.id),qualities=[...new Set(itemVariants.map(v=>v.quality).filter(Boolean))];
  const specs=!serviceOnly&&['blueprint','item'].includes(publicDepartment(p.product_type))?(qualities.length?'<div class="item-card-quality">'+esc(qualities.join(' · '))+'</div>':'')+itemStatSummary(itemVariants):'';
  const details='<h3>'+esc(p.name)+'</h3>'+(levelText?'<div class="base-level">'+esc(levelText)+'</div>':'')+specs+'<p class="desc">'+esc(p.description||'')+'</p>';
@@ -1111,14 +1152,18 @@ function saddleCard(g){
  return '<button type="button" class="saddle-card" data-saddle-key="'+esc(g.key)+'" aria-label="Wyposażenie: '+esc(g.name)+'"><span class="saddle-card-img">'+saddleImageMarkup(g.name,g.products)+'</span><span class="saddle-card-info"><strong>'+esc(equipmentDisplayName(g.name))+'</strong>'+(equipmentCompatibilityText(g.name)?'<span class="saddle-availability">'+esc(equipmentCompatibilityText(g.name))+'</span>':'')+'<span class="saddle-availability">'+(service?'Wykonamy '+(kind==='armor'?'pancerz':'siodło'):'')+(service&&stock?' · ':'')+(stock?'Gotowe w sprzedaży':'')+'</span>'+(service?'<span class="saddle-availability">'+esc(labels.length===1?labels[0]:'Różne warianty armoru')+'</span><span class="saddle-gallery-price">'+(price==null?'Wycena indywidualna':'MAX od '+dd(price))+'</span>':'')+'</span></button>';
 }
 function openSaddleGroup(key){const g=saddleGalleryGroups.get(key);if(!g)return;const products=g.products.filter(p=>saddleOfferAvailable(p));if(!products.length)return;if(products.length===1){const p=products[0];openProduct(p.id,false,!!craftService(p));return;}state.config=null;serviceProductId=null;$('configTitle').textContent=equipmentDisplayName(g.name)+' — wyposażenie';$('configBody').innerHTML='<div class="stack"><h3>Wybierz wyposażenie</h3>'+products.map(p=>'<button type="button" class="ghost saddle-choice" data-product="'+esc(p.id)+'"'+(craftService(p)?' data-product-service="true"':'')+'><strong>'+esc(p.name)+'</strong><span>'+(craftService(p)?esc(serviceMaxLabel(craftService(p))):fromPrice(p)==null?'Gotowy przedmiot':'od '+dd(fromPrice(p)))+'</span></button>').join('')+'</div>';$('configDialog').showModal();}
+function gearGalleryCard(p,category){
+ const service=craftService(p),ready=fromPrice(p),price=serviceMaxPrice(service),src=catalogProductPicture(p),sty=categoryStyle(category),label=service&&ready!=null?'Gotowe lub na zamówienie':service?'Wykonanie na zamówienie':'Gotowy przedmiot';
+ return '<button type="button" class="saddle-card gear-card" style="--gear-color:'+sty.color+'" data-product="'+esc(p.id)+'"'+(service?' data-product-service="true"':'')+' aria-label="'+esc(p.name)+'"><span class="saddle-card-img">'+(src?'<img loading="lazy" src="'+src+'" alt="'+esc(p.name)+'">':'<span class="gear-image-placeholder" aria-label="Brak zdjęcia z gry">'+esc(sty.icon)+'</span>')+'</span><span class="saddle-card-info"><strong>'+esc(p.name)+'</strong><span class="saddle-availability">'+label+'</span>'+(service?'<span class="saddle-availability">'+esc(serviceMaxLabel(service))+'</span>':'')+'<span class="saddle-gallery-price">'+(service?(price==null?'Wycena indywidualna':'MAX od '+dd(price))+(ready!=null?' · Gotowe od '+dd(ready):''):(ready==null?'Brak ceny':'od '+dd(ready)))+'</span></span></button>';
+}
 function renderCatalog(){
  if(/^(type|new|upcoming|facet|service):crafting(?::|$)/.test(state.filter))state.filter=validSavedFilter(state.filter);
  let dept=departmentFor(state.filter);
  if(dept==='all'){dept='dino';state.filter='type:dino'}
  if(['blueprint','item'].includes(dept)&&state.filter==='upcoming:'+dept||dept==='item'&&state.filter==='service:item')state.filter='type:'+dept;
  if(state.loaded&&state.filter.startsWith('facet:')&&!departmentCategories(dept).includes(state.filter.split(':').slice(2).join(':')))state.filter='type:'+dept;
- const saddleView=state.filter==='facet:item:Siodła',name=typeNames[dept],search=normalizeCatalogText($('search').value).trim().split(/\s+/).filter(Boolean),preview=state.filter.startsWith('upcoming:');
- $('catalogTitle').textContent=saddleView?EQUIPMENT_CATEGORY_TITLE:name;$('catalogPath').textContent=saddleView?name+' · '+EQUIPMENT_CATEGORY_TITLE:name;
+ const saddleView=state.filter==='facet:item:Siodła',gearView=dept==='item'&&state.filter.startsWith('facet:item:')&&PLAYER_GEAR_CATEGORIES.includes(state.filter.slice(11))?state.filter.slice(11):'',name=typeNames[dept],search=normalizeCatalogText($('search').value).trim().split(/\s+/).filter(Boolean),preview=state.filter.startsWith('upcoming:');
+ $('catalogTitle').textContent=saddleView?EQUIPMENT_CATEGORY_TITLE:gearView||name;$('catalogPath').textContent=saddleView?name+' · '+EQUIPMENT_CATEGORY_TITLE:gearView?name+' · '+gearView:name;
  const filters=[['type:'+dept,'Wszystkie'],['new:'+dept,'Nowo dodane'],...departmentCategories(dept).map(n=>['facet:'+dept+':'+n,n]),...(['blueprint','item'].includes(dept)?[]:[['upcoming:'+dept,'Wkrótce']])];
  const pool=activeProducts().filter(p=>publicDepartment(p.product_type)===dept&&(preview?(isUpcoming(p)||productUpcomingTiers(p).length>0):!isUpcoming(p))).map(p=>({p,price:catalogPrice(p,preview,state.filter)}));
  const budget=syncCatalogBudget(dept,preview);
@@ -1137,8 +1182,8 @@ function renderCatalog(){
  const count=saddleView?groups.length:items.length;
  $('catalogCount').textContent=count+' '+(saddleView?(count===1?'stworzenie':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'stworzenia':'stworzeń'):(count===1?'produkt':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'produkty':'produktów'));
  const limited=search.length>0||hasBudget;
- $('products').classList.toggle('saddle-gallery',saddleView);
- $('products').innerHTML=count?(saddleView?groups.map(saddleCard).join(''):items.map(p=>card(p,preview,state.filter)).join('')):'<div class="empty full">'+(budget.error?'Popraw zakres cen.':limited?'Brak produktów pasujących do wyszukiwania lub ceny.':saddleView?'Brak dostępnego wyposażenia stworzeń.':preview?'Nie ma jeszcze zapowiedzi.':'Brak produktów w tej kategorii.')+'</div>';
+ $('products').classList.toggle('saddle-gallery',saddleView||!!gearView);$('products').classList.toggle('gear-gallery',!!gearView);
+ $('products').innerHTML=count?(saddleView?groups.map(saddleCard).join(''):gearView?items.map(p=>gearGalleryCard(p,gearView)).join(''):items.map(p=>card(p,preview,state.filter)).join('')):'<div class="empty full">'+(budget.error?'Popraw zakres cen.':limited?'Brak produktów pasujących do wyszukiwania lub ceny.':saddleView?'Brak dostępnego wyposażenia stworzeń.':preview?'Nie ma jeszcze zapowiedzi.':'Brak produktów w tej kategorii.')+'</div>';
  syncNavigation();if(state.page==='catalog')rememberBrowsingView();
 }
 $('search').addEventListener('input',updateCatalogFilters);
@@ -1170,30 +1215,29 @@ function openProduct(id,preferUpcoming=false,preferService=false){
  $('configDialog').showModal();
 }
 function serviceModeButtons(quote){return '<div class="service-mode" role="group" aria-label="Sposób zakupu"><button type="button" class="'+(!quote?'primary':'ghost')+'" id="serviceReady" aria-pressed="'+(!quote)+'">Gotowe przedmioty</button><button type="button" class="'+(quote?'primary':'ghost')+'" id="serviceQuote" aria-pressed="'+quote+'">Wykonanie na zamówienie</button></div>'}
-function quoteDetails(p,mode,source,custom,quantity){
+function quoteDetails(p,mode,source,_custom,quantity){
  const s=craftService(p);if(!s)return null;
- if(!['max','custom'].includes(mode)||!['own','shop'].includes(source)||!Number.isInteger(quantity)||quantity<1||quantity>100)return {error:'Sprawdź wybrane opcje i liczbę sztuk.'};
- let wanted=mode==='max'?serviceMaxLabel(s):'Dowolny, do uzgodnienia';
- if(mode==='custom'&&s.parameter!=='none'&&String(custom??'').trim()!==''){
-  const n=Number(String(custom).replace(',','.'));if(!Number.isFinite(n)||n<=0||s.max_value!=null&&n>Number(s.max_value))return {error:'Wpisz dodatnią wartość'+(s.max_value==null?'.':' nie większą niż '+itemNumber(s.max_value)+'.')};
-  wanted=serviceParamLabel(s)+': '+itemNumber(n)+(s.parameter==='damage'?'%':'');
- }
- const price=mode==='max'?(source==='own'?s.price_own:s.price_shop):null;
- const materialText=source==='own'?'Surowce dostarczam sam':'Surowce zapewnia sprzedawca';
+ const single=!!playerGearCategory(p);
+ if(!['max','custom'].includes(mode)||(mode==='max'&&!single&&!['own','shop'].includes(source))||!Number.isInteger(quantity)||quantity<1||quantity>100||(s.parameter==='none'&&mode==='custom'))return {error:'Sprawdź wybrane opcje i liczbę sztuk.'};
+ const wanted=mode==='max'?(s.parameter==='none'?'Wykonanie przedmiotu':serviceMaxLabel(s)):'Dostępny przedmiot poniżej MAX';
+ const price=mode==='max'?(single?s.price_shop:source==='own'?s.price_own:s.price_shop):null;
  const priceText=price==null?'Do indywidualnej wyceny':dd(price)+' / szt. · '+dd(Number(price)*quantity)+' łącznie';
- const text=['Cześć! Proszę o wycenę i ustalenie realizacji usługi w Fallen Angels Market.','Przedmiot: '+p.name,'Parametr: '+wanted,'Surowce: '+materialText,'Liczba sztuk: '+quantity,'Cena: '+priceText].join('\n');
- return {priceText,text};
+ const lines=mode==='custom'?['Cześć! Czy macie dostępny przedmiot poniżej MAX w Fallen Angels Market?','Przedmiot: '+p.name,'Proszę o informację o dostępnych parametrach i cenie.']:['Cześć! Proszę o potwierdzenie dostępności i realizacji zamówienia w Fallen Angels Market.','Przedmiot: '+p.name,'Wariant: '+wanted];
+ if(mode==='max'&&!single)lines.push('Surowce: '+(source==='own'?'Surowce dostarczam sam':'Surowce zapewnia sprzedawca'));
+ lines.push('Liczba sztuk: '+quantity,'Cena: '+priceText);
+ return {priceText,text:lines.join('\n')};
 }
 function showServiceQuote(p){
- const s=craftService(p);if(!s)return;state.config=null;serviceProductId=p.id;
- $('configBody').innerHTML='<div class="stack">'+(variantsFor(p.id).length?serviceModeButtons(true):'')+'<section class="item-spec-panel service-quote-panel"><h3>'+ (isSaddleProduct(p)?'Wykonanie '+(saddleEquipmentSpec(saddleCreatureName(p)).kind==='armor'?'pancerza':'siodła'):'Usługa wykonania')+'</h3><div class="service-max">'+esc(serviceMaxLabel(s))+'</div>'+(isSaddleProduct(p)?(equipmentCompatibilityText(saddleCreatureName(p))?'<p class="muted">'+esc(equipmentCompatibilityText(saddleCreatureName(p)))+'</p>':'')+saddleRateMarkup(s,saddleCreatureName(p)):'')+'<p class="muted">Zamawiasz wykonany przedmiot, nie blueprint. Cenę i dostępność potwierdzimy na Discordzie.</p><div><label for="svcMode">Parametr przedmiotu</label><select id="svcMode"><option value="max">'+esc(isSaddleProduct(p)?equipmentKindName(saddleCreatureName(p))+' MAX'+(s.max_value==null?' — do uzgodnienia':' ('+serviceParamLabel(s)+' '+itemNumber(s.max_value)+')'):serviceMaxLabel(s))+'</option><option value="custom">Inna wartość / dowolna</option></select></div><div id="svcCustomWrap" hidden><label for="svcCustom">Oczekiwany '+esc(serviceParamLabel(s))+' (opcjonalnie)</label><input id="svcCustom" type="number" min="0" step="any"'+(s.max_value==null?'':' max="'+esc(s.max_value)+'"')+' placeholder="Do uzgodnienia"></div><div><label for="svcSource">Kto zapewnia surowce?</label><select id="svcSource"><option value="own">Dostarczę własne surowce</option><option value="shop">Surowce sprzedawcy</option></select></div><div><label for="svcQuantity">Liczba sztuk</label><input id="svcQuantity" type="number" min="1" max="100" value="1"></div><div class="totals"><span>Wycena</span><strong id="svcPrice" class="price"></strong></div><div id="svcError" class="warn" hidden></div><div><label for="svcText">Treść zapytania do sprzedawcy</label><textarea id="svcText" rows="6" readonly></textarea></div><div class="row"><button id="svcCopy" type="button" class="gold">Skopiuj zapytanie</button><a class="discord-contact-link" href="https://discord.com/users/478949516570263563" target="_blank" rel="noopener noreferrer">Profil sprzedawcy na Discordzie ↗</a></div><small class="muted">Skopiuj zapytanie i wklej je do wiadomości prywatnej. Usługa nie trafia do koszyka przed uzgodnieniem warunków.</small></section></div>';
+ const s=craftService(p);if(!s)return;state.config=null;serviceProductId=p.id;const single=!!playerGearCategory(p);
+ $('configBody').innerHTML='<div class="stack">'+(variantsFor(p.id).length?serviceModeButtons(true):'')+'<section class="item-spec-panel service-quote-panel"><h3>'+ (isSaddleProduct(p)?'Wykonanie '+(saddleEquipmentSpec(saddleCreatureName(p)).kind==='armor'?'pancerza':'siodła'):'Usługa wykonania')+'</h3><div class="service-max">'+esc(serviceMaxLabel(s))+'</div>'+(isSaddleProduct(p)?(equipmentCompatibilityText(saddleCreatureName(p))?'<p class="muted">'+esc(equipmentCompatibilityText(saddleCreatureName(p)))+'</p>':'')+saddleRateMarkup(s,saddleCreatureName(p)):'')+'<p class="muted">Zamawiasz gotowy przedmiot, nie blueprint. Dostępność potwierdzimy na Discordzie.</p><div><label for="svcMode">Wybierz wariant</label><select id="svcMode"><option value="max">'+esc(s.parameter==='none'?'Wykonanie przedmiotu':isSaddleProduct(p)?equipmentKindName(saddleCreatureName(p))+' MAX'+(s.max_value==null?' — do uzgodnienia':' ('+serviceParamLabel(s)+' '+itemNumber(s.max_value)+')'):serviceMaxLabel(s))+'</option>'+(s.parameter!=='none'?'<option value="custom">Zapytaj o przedmiot poniżej MAX</option>':'')+'</select></div><p id="svcLowerHint" class="notice" hidden>Wynik wykonania jest losowy. Zapytaj o dostępne egzemplarze, ich parametry i cenę. Nie zamawiasz konkretnej wartości.</p>'+(single?'':'<div id="svcSourceWrap"><label for="svcSource">Kto zapewnia surowce?</label><select id="svcSource"><option value="own">Dostarczę własne surowce</option><option value="shop">Surowce sprzedawcy</option></select></div>')+'<div><label for="svcQuantity">Liczba sztuk</label><input id="svcQuantity" type="number" min="1" max="100" value="1"></div><div class="totals"><span>Wycena</span><strong id="svcPrice" class="price"></strong></div><div id="svcError" class="warn" hidden></div><div><label for="svcText">Treść zapytania do sprzedawcy</label><textarea id="svcText" rows="6" readonly></textarea></div><div class="row"><button id="svcCopy" type="button" class="gold">Skopiuj zapytanie</button><a class="discord-contact-link" href="https://discord.com/users/478949516570263563" target="_blank" rel="noopener noreferrer">Profil sprzedawcy na Discordzie ↗</a></div><small class="muted">Skopiuj zapytanie i wklej je do wiadomości prywatnej. Usługa nie trafia do koszyka przed uzgodnieniem warunków.</small></section></div>';
  syncServiceQuote();
 }
 function syncServiceQuote(){
  const p=productBy(serviceProductId),s=craftService(p);if(!p?.active||!s)return null;
- const mode=$('svcMode').value,custom=$('svcCustom').value,source=$('svcSource').value,quantity=Number($('svcQuantity').value);
- $('svcCustomWrap').hidden=mode!=='custom'||s.parameter==='none';$('svcCustom').disabled=$('svcCustomWrap').hidden;
- const quote=quoteDetails(p,mode,source,custom,quantity);$('svcError').hidden=!quote?.error;$('svcError').textContent=quote?.error||'';$('svcPrice').textContent=quote?.priceText||'—';$('svcText').value=quote?.text||'';$('svcCopy').disabled=!quote?.text;return quote;
+ const mode=$('svcMode').value,single=!!playerGearCategory(p),source=single||mode==='custom'?'shop':$('svcSource').value,quantity=Number($('svcQuantity').value);
+ $('svcLowerHint').hidden=mode!=='custom'||s.parameter==='none';
+ if(!single){$('svcSourceWrap').hidden=mode==='custom';$('svcSource').disabled=mode==='custom';}
+ const quote=quoteDetails(p,mode,source,null,quantity);$('svcError').hidden=!quote?.error;$('svcError').textContent=quote?.error||'';$('svcPrice').textContent=quote?.priceText||'—';$('svcText').value=quote?.text||'';$('svcCopy').disabled=!quote?.text;return quote;
 }
 $('configBody').addEventListener('input',e=>{if(serviceProductId&&e.target.id?.startsWith('svc'))syncServiceQuote()});
 $('configBody').addEventListener('change',e=>{if(serviceProductId&&e.target.id?.startsWith('svc'))syncServiceQuote()});
@@ -1986,8 +2030,8 @@ $('homeAppearanceForm').onsubmit=async e=>{
  }catch(err){if(token===homeEditorGeneration)homeFeedback(err.message||'Nie udało się zapisać ustawień.',true)}finally{setHomeBusy(false)}
 };
 
-function sellerTab(tab){if(['roles','appearance'].includes(tab)&&state.role!=='admin')tab='products';state.sellerTab=tab;for(const t of sellerViewTabs){$('seller'+t[0].toUpperCase()+t.slice(1)).hidden=t!==tab;$('tab'+t[0].toUpperCase()+t.slice(1)).classList.toggle('selected',t===tab)}if(tab==='saddles')renderSaddleRoster();if(tab==='orders')loadOrders(true);if(tab==='roles'&&state.role==='admin')loadRoles();if(tab==='appearance'&&state.role==='admin'&&(!homeEditorReady||homeEditorOwner!==state.session?.user?.id))loadHomeSettings(true);if(state.page==='seller')rememberBrowsingView()}
-$('tabProducts').onclick=()=>sellerTab('products');$('tabSaddles').onclick=()=>sellerTab('saddles');$('tabOrders').onclick=()=>sellerTab('orders');$('tabRoles').onclick=()=>sellerTab('roles');$('tabAppearance').onclick=()=>sellerTab('appearance');
+function sellerTab(tab){if(['roles','appearance'].includes(tab)&&state.role!=='admin')tab='products';state.sellerTab=tab;for(const t of sellerViewTabs){$('seller'+t[0].toUpperCase()+t.slice(1)).hidden=t!==tab;$('tab'+t[0].toUpperCase()+t.slice(1)).classList.toggle('selected',t===tab)}if(tab==='saddles')renderSaddleRoster();if(tab==='gear')renderGearRoster();if(tab==='orders')loadOrders(true);if(tab==='roles'&&state.role==='admin')loadRoles();if(tab==='appearance'&&state.role==='admin'&&(!homeEditorReady||homeEditorOwner!==state.session?.user?.id))loadHomeSettings(true);if(state.page==='seller')rememberBrowsingView()}
+$('tabProducts').onclick=()=>sellerTab('products');$('tabSaddles').onclick=()=>sellerTab('saddles');$('tabGear').onclick=()=>sellerTab('gear');$('tabOrders').onclick=()=>sellerTab('orders');$('tabRoles').onclick=()=>sellerTab('roles');$('tabAppearance').onclick=()=>sellerTab('appearance');
 let sellerPicker={dept:'dino',category:'',status:'current',search:''},sellerEditorShowing=false,sellerMatchingIds=new Set();
 function resetSellerProductPicker(){sellerPicker={dept:'dino',category:'',status:'current',search:''};sellerEditorShowing=false;sellerMatchingIds=new Set();}
 function sellerProductDept(p){const dept=publicDepartment(p.product_type);return publicDepartments.some(([k])=>k===dept)?dept:'other';}
@@ -2141,6 +2185,15 @@ function sellerIsCreatureEquipment(type=$('pType').value){
 }
 function editorEquipmentName(){const name=$('pSaddleCreature').value.trim();return canonicalSaddleName(name||equipmentNameFromProduct($('pName').value));}
 function sellerUsesSaddleRate(type=$('pType').value){return sellerIsCreatureEquipment(type)&&!saddleEquipmentSpec(editorEquipmentName()).individual;}
+function sellerPlayerGearCategory(type=$('pType').value){
+ if(type!=='item'||sellerIsCreatureEquipment(type))return '';
+ const roots=new Map(PLAYER_GEAR_CATEGORIES.map(c=>[gearCategory(c)?.id,c]).filter(([id])=>id));
+ if(!roots.size)return '';
+ const byId=new Map(state.categories.map(c=>[c.id,c]));
+ for(let id of getEditorCategorySelection()){const seen=new Set();while(id&&!seen.has(id)){if(roots.has(id))return roots.get(id);seen.add(id);id=byId.get(id)?.parent_id;}}
+ return '';
+}
+function sellerUsesPlayerGearDamage(type=$('pType').value){return ['Narzędzia','Broń'].includes(sellerPlayerGearCategory(type));}
 let serviceEditorLastSpec=null;
 function syncServiceEditor(){
  const item=$('pType').value==='item',enabled=item&&$('pServiceEnabled').checked,equipment=enabled&&sellerIsCreatureEquipment();
@@ -2151,22 +2204,33 @@ function syncServiceEditor(){
   if(spec?.individual){$('pServiceOwn').value='';$('pServiceShop').value='';}
  }
  if(locked){$('pServiceParam').value='armor';$('pServiceMax').value=spec.max;}
+ const single=!!sellerPlayerGearCategory(),fixedDamage=item&&$('pServiceParam').value==='damage'&&sellerUsesPlayerGearDamage();
+ if(serviceEditorLastSpec?.fixedDamage&&!fixedDamage&&!locked&&String($('pServiceMax').value)===String(PLAYER_GEAR_DAMAGE_MAX))$('pServiceMax').value='';
+ if(fixedDamage){
+  $('pServiceMax').value=PLAYER_GEAR_DAMAGE_MAX;
+  if(enabled&&!String($('pServiceShop').value).trim())$('pServiceShop').value=PLAYER_GEAR_MAX_PRICE;
+ }
+ if(serviceEditorLastSpec?.fixedDamage&&!fixedDamage){
+  if(Number($('pServiceOwn').value)===PLAYER_GEAR_MAX_PRICE)$('pServiceOwn').value='';
+  if(Number($('pServiceShop').value)===PLAYER_GEAR_MAX_PRICE)$('pServiceShop').value='';
+ }
  if(spec?.individual&&commonSaddlePair({price_own:$('pServiceOwn').value,price_shop:$('pServiceShop').value})){$('pServiceOwn').value='';$('pServiceShop').value='';}
- serviceEditorLastSpec={key,locked};
+ serviceEditorLastSpec={key,locked,fixedDamage};
  $('pServiceWrap').hidden=!item;$('pServiceEnabled').disabled=!item;$('pServiceFields').hidden=!enabled;
  $('pServiceMaxWrap').hidden=$('pServiceParam').value==='none';
- $('pServiceOwnWrap').hidden=fixed;$('pServiceShopWrap').hidden=fixed;
+ $('pServiceOwnWrap').hidden=fixed||single;$('pServiceShopWrap').hidden=fixed;
+ $('pServiceShopLabel').textContent=single?'Cena MAX gotowego przedmiotu (DD)':'Cena MAX (DD) — nasze surowce';
  $('pSaddleRateNotice').hidden=!equipment;
  $('pSaddleRateNotice').innerHTML=fixed?saddleRateMarkup():equipment?'<div class="saddle-rate-notice"><strong>Odrębny cennik MAX · '+esc(editorEquipmentName())+'</strong><small class="muted">Armor MAX: '+itemNumber(spec.max)+'. Wpisz ceny dla obu opcji lub pozostaw puste do indywidualnej wyceny.</small></div>':'';
- for(const id of serviceEditorIds.slice(1))$(id).disabled=!enabled||(id==='pServiceMax'&&$('pServiceMaxWrap').hidden)||(fixed&&['pServiceOwn','pServiceShop'].includes(id))||(locked&&['pServiceParam','pServiceMax'].includes(id));
+ for(const id of serviceEditorIds.slice(1))$(id).disabled=!enabled||(id==='pServiceMax'&&$('pServiceMaxWrap').hidden)||(fixed&&['pServiceOwn','pServiceShop'].includes(id))||(single&&id==='pServiceOwn')||(locked&&['pServiceParam','pServiceMax'].includes(id))||(fixedDamage&&id==='pServiceMax');
 }
 $('pServiceEnabled').onchange=()=>{syncServiceEditor();saveProductDraft()};$('pServiceParam').onchange=()=>{syncServiceEditor();saveProductDraft()};
 function readServiceEditor(type){
  if(type!=='item'||!$('pServiceEnabled').checked)return null;
  const equipment=sellerIsCreatureEquipment(type),spec=equipment?saddleEquipmentSpec(editorEquipmentName()):null;
  const parameter=spec&&spec.max!==null?'armor':$('pServiceParam').value;if(!['armor','damage','none'].includes(parameter))throw Error('Wybierz główny parametr usługi.');
- const fixed=equipment&&!spec.individual;
- const max_value=spec&&spec.max!==null?spec.max:parameter==='none'?null:(numOrNull('pServiceMax')??(equipment&&parameter==='armor'?STANDARD_SADDLE_ARMOR:null)),price_own=fixed?SADDLE_MAX_PRICE.price_own:numOrNull('pServiceOwn'),price_shop=fixed?SADDLE_MAX_PRICE.price_shop:numOrNull('pServiceShop');
+ const fixed=equipment&&!spec.individual,single=!!sellerPlayerGearCategory(type);
+ const max_value=spec&&spec.max!==null?spec.max:parameter==='none'?null:parameter==='damage'&&sellerUsesPlayerGearDamage(type)?PLAYER_GEAR_DAMAGE_MAX:(numOrNull('pServiceMax')??(equipment&&parameter==='armor'?STANDARD_SADDLE_ARMOR:null)),defaultDamageRate=parameter==='damage'&&sellerUsesPlayerGearDamage(type)&&numOrNull('pServiceShop')==null,price_own=fixed?SADDLE_MAX_PRICE.price_own:single?null:numOrNull('pServiceOwn'),price_shop=fixed?SADDLE_MAX_PRICE.price_shop:defaultDamageRate?PLAYER_GEAR_MAX_PRICE:numOrNull('pServiceShop');
  if(spec?.individual&&commonSaddlePair({price_own,price_shop}))throw Error('To wyposażenie ma odrębny cennik. Podaj inne stawki lub pozostaw pola puste.');
  if(max_value!=null&&(!Number.isFinite(max_value)||max_value<=0||max_value>1000000000))throw Error('Maksymalna wartość musi być dodatnia.');
  for(const price of [price_own,price_shop])if(price!=null&&(!Number.isFinite(price)||price<0||price>9999999999.99||Math.abs(price*100-Math.round(price*100))>0.001))throw Error('Podaj poprawną cenę MAX (do 2 miejsc po przecinku) albo pozostaw pole puste.');
@@ -2260,6 +2324,199 @@ function startSaddleOffer(name,id=null,enable=true){if(!isSeller()||productSaveB
  sellerPicker.dept='item';sellerPicker.category='Siodła';sellerPicker.search='';if(existing)alignSellerPickerWithProduct(existing);syncProductGrouping();renderProductTypeHint();renderVariantForm();saveProductDraft();renderProductSelector();sellerTab('products');$('pServiceEnabled').focus?.();}
 $('saddleRosterSearch').oninput=renderSaddleRoster;$('saddleOnlyOwned').onchange=renderSaddleRoster;$('saddleCustomAdd').onclick=()=>startSaddleOffer($('saddleCustomName').value);
 $('saddleRoster').addEventListener('click',e=>{const b=e.target.closest('[data-saddle-create],[data-saddle-edit],[data-saddle-enable],[data-saddle-visibility]');if(!b)return;if(b.dataset.saddleVisibility){const p=productBy(b.dataset.saddleVisibility);if(p)setProductVisibility(p.id,!p.active);return}if(b.dataset.saddleCreate)startSaddleOffer(b.dataset.saddleCreate);else if(b.dataset.saddleEnable)startSaddleOffer('',b.dataset.saddleEnable,true);else if(b.dataset.saddleEdit)startSaddleOffer('',b.dataset.saddleEdit,false)});
+const PLAYER_GEAR_CATEGORIES=Object.freeze(['Narzędzia','Broń','Zbroje']);
+const PLAYER_GEAR_SEED=Object.freeze({
+ 'Narzędzia':[
+  ...['Stone Pick','Stone Hatchet','Metal Pick','Metal Hatchet','Metal Sickle','Chainsaw','Whip','Fishing Rod','Torch','Scissors'].map(name=>({name,parameter:'damage',group:'Narzędzia z parametrem'})),
+  ...['Mining Drill','Shovel','Pliers','Spyglass','Tek Binoculars','Magnifying Glass','GPS','Canteen','Tek Canteen','Spray Painter','Paintbrush','Taxidermy Tool','Gene Scanner','Glow Stick','Camera'].map(name=>({name,parameter:'none',group:'Pozostałe narzędzia'}))
+ ],
+ 'Broń':[
+  ...['Wooden Club','Spear','Pike','Sword','Boomerang','Lance','Electric Prod','Tek Sword'].map(name=>({name,parameter:'damage',group:'Broń biała'})),
+  ...['Slingshot','Bow','Crossbow','Compound Bow','Tek Bow','Harpoon Launcher','Simple Pistol','Fabricated Pistol','Longneck Rifle','Fabricated Sniper Rifle','Assault Rifle','Shotgun','Pump-Action Shotgun','Rocket Launcher','Flamethrower','Tek Rifle','Tek Railgun','Tek Phase Pistol','Tek Grenade Launcher','Hand Cannon','Goo Gun'].map(name=>({name,parameter:'damage',group:'Broń dystansowa'})),
+  ...['Bola','Flare Gun','Cannon','Net Projectile'].map(name=>({name,parameter:'none',group:'Pozostała broń'}))
+ ],
+ 'Zbroje':[
+  ...Object.entries({
+   'Cloth':['Cloth Hat','Cloth Shirt','Cloth Pants','Cloth Gloves','Cloth Boots'],
+   'Hide':['Hide Hat','Hide Shirt','Hide Pants','Hide Gloves','Hide Boots'],
+   'Chitin':['Chitin Helmet','Chitin Chestpiece','Chitin Leggings','Chitin Gauntlets','Chitin Boots'],
+   'Flak':['Flak Helmet','Flak Chestpiece','Flak Leggings','Flak Gauntlets','Flak Boots'],
+   'Riot':['Riot Helmet','Riot Chestpiece','Riot Leggings','Riot Gauntlets','Riot Boots'],
+   'Fur':['Fur Cap','Fur Chestpiece','Fur Leggings','Fur Gauntlets','Fur Boots'],
+   'Ghillie':['Ghillie Mask','Ghillie Chestpiece','Ghillie Leggings','Ghillie Gauntlets','Ghillie Boots'],
+   'Desert Cloth':['Desert Goggles and Hat','Desert Cloth Shirt','Desert Cloth Pants','Desert Cloth Gloves','Desert Cloth Boots'],
+   'Hazard Suit':['Hazard Suit Hat','Hazard Suit Shirt','Hazard Suit Pants','Hazard Suit Gloves','Hazard Suit Boots'],
+   'Tek':['Tek Helmet','Tek Chestpiece','Tek Leggings','Tek Gauntlets','Tek Boots'],
+   'SCUBA':['SCUBA Mask','SCUBA Tank','SCUBA Leggings','SCUBA Flippers'],
+   'Pozostałe':['Gas Mask',"Heavy Miner's Helmet",'Night Vision Goggles']
+  }).flatMap(([group,names])=>names.map(name=>({name,parameter:'armor',group}))),
+  ...['Wooden Shield','Metal Shield','Riot Shield','Tek Shield'].map(name=>({name,parameter:'none',group:'Tarcze'}))
+ ]
+});
+const gearNameKey=name=>{const key=normalizeCatalogText(String(name??'').replace(/^(?:(?:blueprint|bp|primitive|ramshackle|apprentice|journeyman|mastercraft|ascendant)\s*[:–-]?\s+|(?:blueprint|bp|ascendant):\s*)+/i,'')).replace(/[^a-z0-9]+/g,' ').trim();return key==='metal pike'?'pike':key;};
+const gearEntryKey=(category,name)=>category+'|'+gearNameKey(name);
+function playerGearCategory(p){
+ if(!p||p.product_type!=='item'||isSaddleProduct(p))return '';
+ return PLAYER_GEAR_CATEGORIES.find(c=>categoryMatches(p,'facet:item:'+c))||'';
+}
+function gearCategory(category){
+ const root=categoryRoot('item');
+ return root&&PLAYER_GEAR_CATEGORIES.includes(category)?state.categories.find(c=>c.parent_id===root.id&&renameCategory(c.name)===category):null;
+}
+let gearOwner=null,gearTabCategory='Narzędzia',gearSelected=new Map(),gearCustom=new Map(),gearImages=new Map(),gearImageBusy=new Set(),gearBatchBusy=false,gearStatus={text:'',error:false};
+function ensureGearOwner(){
+ const owner=isSeller()?state.session.user.id:null;
+ if(owner!==gearOwner){gearOwner=owner;gearTabCategory='Narzędzia';gearSelected.clear();gearCustom.clear();gearImages.clear();gearImageBusy.clear();gearStatus={text:'',error:false};$('gearBatchDamage').value=String(PLAYER_GEAR_DAMAGE_MAX);$('gearRosterSearch').value='';$('gearCustomName').value='';$('gearOnlyOwned').checked=false;}
+ return owner;
+}
+function gearProductsFor(entry){
+ const key=gearNameKey(entry.name);
+ return state.products.filter(p=>p.product_type==='item'&&!p.fam_replaced_by&&!isSaddleProduct(p)&&gearNameKey(p.name)===key);
+}
+function gearRosterEntries(category){
+ const entries=new Map((PLAYER_GEAR_SEED[category]||[]).map(e=>[gearEntryKey(category,e.name),{...e,category}]));
+ for(const [key,e] of gearCustom)if(e.category===category&&!entries.has(key))entries.set(key,e);
+ for(const p of state.products)if(!p.fam_replaced_by&&playerGearCategory(p)===category){
+  const key=gearEntryKey(category,p.name);
+  if(!entries.has(key))entries.set(key,{name:p.name,category,group:'Pozostałe',parameter:craftService(p)?.parameter||(category==='Zbroje'?'armor':'damage')});
+ }
+ return [...entries.values()].sort((a,b)=>a.group.localeCompare(b.group,'pl')||a.name.localeCompare(b.name,'en',{sensitivity:'base'}));
+}
+function gearEntryByKey(key){return PLAYER_GEAR_CATEGORIES.flatMap(gearRosterEntries).find(e=>gearEntryKey(e.category,e.name)===key);}
+function gearImageFor(entry,products=[]){
+ const key=gearEntryKey(entry.category,entry.name),pending=gearImages.get(key);
+ if(productImageDataValid(pending?.data))return pending.data;
+ const source=products.find(p=>safeImage(p.image_url));return source?safeImage(source.image_url):'';
+}
+function gearImageMarkup(entry,products=[]){
+ const src=gearImageFor(entry,products),icon=categoryStyle(entry.category).icon;
+ return src?'<img loading="lazy" src="'+src+'" alt="'+esc(entry.name)+'">':'<span class="gear-image-placeholder" aria-label="Brak zdjęcia z gry">'+esc(icon)+'</span>';
+}
+function gearSetStatus(text,error=false){gearStatus={text,error};syncGearBatch();}
+function readGearSharedDamage(){return PLAYER_GEAR_DAMAGE_MAX;}
+function syncGearBatch(){
+ ensureGearOwner();$('gearBatchDamage').value=String(PLAYER_GEAR_DAMAGE_MAX);const entries=[...gearSelected.values()],withPhoto=entries.filter(e=>!!gearImageFor(e)).length;
+ $('gearBatchCount').textContent='Zaznaczono: '+entries.length;
+ $('gearBatchSelection').hidden=!entries.length;$('gearBatchSelection').textContent=entries.map(e=>e.name).sort((a,b)=>a.localeCompare(b,'en')).join(' • ');
+ $('gearPhotoCount').textContent=entries.length?'Zdjęcia: '+withPhoto+' / '+entries.length:'Wybierz przedmioty i przypisz do nich zdjęcia.';
+ $('gearBatchClear').disabled=gearBatchBusy||!entries.length;
+ $('gearBatchPublish').disabled=gearBatchBusy||productSaveBusy||productImageLoading||gearImageBusy.size>0||!entries.length||!isSeller();
+ $('gearBatchPublish').textContent=gearBatchBusy?'Publikowanie…':'Opublikuj zaznaczone oferty'+(entries.length?' ('+entries.length+')':'');
+ $('gearBulkImages').disabled=gearBatchBusy||gearImageBusy.size>0;$('gearBatchDamage').disabled=gearBatchBusy;$('gearClearSearch').disabled=!$('gearRosterSearch').value;
+ $('gearRoster').inert=gearBatchBusy;
+ $('gearBatchStatus').hidden=!gearStatus.text;$('gearBatchStatus').textContent=gearStatus.text;$('gearBatchStatus').className=gearStatus.error?'bad':'muted';
+}
+function renderGearRoster(){
+ if(!ensureGearOwner())return;
+ $('gearCategoryTabs').innerHTML=PLAYER_GEAR_CATEGORIES.map(c=>{const style=categoryStyle(c);return '<button type="button" class="color-filter'+(c===gearTabCategory?' selected':'')+'" style="--cat-color:'+style.color+'" data-gear-tab="'+esc(c)+'" aria-pressed="'+(c===gearTabCategory)+'"><span class="cat-icon" aria-hidden="true">'+esc(style.icon)+'</span>'+esc(c)+'</button>';}).join('');
+ $('gearReference').href='https://www.dododex.com/weapons-gear'+(gearTabCategory==='Zbroje'?'/armor':gearTabCategory==='Broń'?'/weapons':'');
+ const query=gearNameKey($('gearRosterSearch').value),only=$('gearOnlyOwned').checked,entries=gearRosterEntries(gearTabCategory);
+ let count=0,lastGroup='',rows=[];
+ for(const e of entries){
+  const key=gearEntryKey(e.category,e.name),ps=gearProductsFor(e),active=ps.some(p=>p.active&&!isUpcoming(p)&&(!!craftService(p)||variantsFor(p.id).some(v=>!limited(p,v)||Number(v.stock)>0))),eligible=!ps.length,selected=eligible&&gearSelected.has(key);
+  if(active)count++;
+  if(query&&!gearNameKey(e.name+' '+e.group).includes(query)||only&&!active)continue;
+  if(e.group!==lastGroup){lastGroup=e.group;rows.push('<h4 class="gear-group-heading">'+esc(e.group)+'</h4>')}
+  const status=active?(ps.some(p=>p.active&&craftService(p))?'Mamy BP do wykonania':'Gotowe w sprzedaży'):ps.some(p=>p.active)?'Widoczne — brak dostępnej oferty':ps.length?'Nieopublikowane':'Brak oferty';
+  rows.push('<div class="saddle-roster-row gear-roster-row'+(selected?' saddle-roster-selected':'')+'">'+
+   (eligible?'<input type="checkbox" class="saddle-batch-check" data-gear-check="'+esc(key)+'" aria-label="Zaznacz '+esc(e.name)+'"'+checked(selected)+(gearBatchBusy?' disabled':'')+'>':'<span class="saddle-batch-check-spacer" aria-hidden="true"></span>')+
+   '<div class="saddle-roster-image gear-roster-image">'+gearImageMarkup(e,ps)+'</div><div class="saddle-roster-name"><strong>'+esc(e.name)+'</strong><small class="'+(active?'good':'muted')+'">'+status+'</small><small class="muted">'+(gearImageFor(e,ps)?'Zdjęcie przypisane':'Brak zdjęcia z gry')+'</small></div><div class="saddle-roster-actions gear-roster-actions">'+
+   (eligible?'<label class="ghost tiny gear-photo-upload">'+(gearImageBusy.has(key)?'Wczytywanie…':gearImageFor(e)?'Zmień zdjęcie':'Dodaj zdjęcie')+'<input type="file" accept="image/png,image/jpeg,image/webp" data-gear-image="'+esc(key)+'" aria-label="Zdjęcie: '+esc(e.name)+'"'+(gearImageBusy.has(key)||gearBatchBusy?' disabled':'')+'></label><button type="button" class="ghost tiny" data-gear-create="'+esc(key)+'">Konfiguruj osobno</button>':
+    ps.map(p=>'<div class="saddle-offer-actions"><button type="button" class="ghost tiny" data-gear-edit="'+esc(p.id)+'">'+(ps.length===1?'Edytuj ofertę':'Edytuj: '+esc(p.name))+'</button><button type="button" class="tiny '+(p.active?'danger':'restore-offer')+'" data-gear-visibility="'+esc(p.id)+'">'+(p.active?'Usuń z oferty':'Przywróć do oferty')+'</button></div>').join(''))+'</div></div>');
+ }
+ $('gearRosterCount').textContent=count+' pozycji w ofercie';$('gearRoster').innerHTML=rows.join('')||'<p class="muted">Nie znaleziono przedmiotów.</p>';syncGearBatch();
+}
+function toggleGearSelected(key,on){
+ if(!ensureGearOwner()||gearBatchBusy||productSaveBusy)return false;
+ const e=gearEntryByKey(key);if(!e||gearProductsFor(e).length)return false;
+ if(on)gearSelected.set(key,e);else gearSelected.delete(key);
+ gearStatus={text:'',error:false};syncGearBatch();return true;
+}
+async function setGearPhoto(key,file,quiet=false){
+ const owner=ensureGearOwner(),entry=gearEntryByKey(key);
+ if(!owner||!entry||!file||gearBatchBusy||productSaveBusy||gearImageBusy.has(key)||gearProductsFor(entry).length)return false;
+ gearImageBusy.add(key);syncGearBatch();
+ try{
+  const data=await compressProductImage(file);
+  if(ensureGearOwner()!==owner)return false;
+  gearImages.set(key,{data});
+  if(!quiet)gearStatus={text:'Przypisano zdjęcie: '+entry.name+'.',error:false};
+  return true;
+ }catch(error){if(gearOwner===owner&&!quiet)gearStatus={text:error.message||'Nie udało się odczytać zdjęcia.',error:true};return false;}
+ finally{if(gearOwner===owner){gearImageBusy.delete(key);if(!quiet)renderGearRoster();else syncGearBatch();}}
+}
+async function importGearPhotos(files){
+ const owner=ensureGearOwner();
+ if(!owner||gearBatchBusy||productSaveBusy||gearImageBusy.size)return false;
+ const all=PLAYER_GEAR_CATEGORIES.flatMap(gearRosterEntries),notMatched=[];let matched=0;
+ for(const file of files||[]){
+  if(ensureGearOwner()!==owner)return false;
+  const name=gearNameKey(file.name.replace(/\.[^.]+$/,'')),candidates=all.filter(e=>gearNameKey(e.name)===name&&!gearProductsFor(e).length);
+  if(candidates.length!==1||!await setGearPhoto(gearEntryKey(candidates[0].category,candidates[0].name),file,true))notMatched.push(file.name);else matched++;
+ }
+ if(ensureGearOwner()!==owner)return false;
+ gearStatus={text:'Przypisano zdjęcia: '+matched+'.'+(notMatched.length?' Nie dopasowano: '+notMatched.join(', ')+'. Przypisz je ręcznie.':''),error:!!notMatched.length};renderGearRoster();
+ return !notMatched.length;
+}
+function startGearOffer(entry,id=null){
+ if(!isSeller()||productSaveBusy||!entry)return;
+ const existing=id?productBy(id):gearProductsFor(entry)[0],category=gearCategory(entry.category);
+ if(existing){editProduct(existing.id);sellerTab('products');return;}
+ if(!category)return showToast('Brak kategorii '+entry.category+' w bazie sklepu.',true);
+ if(drafts.forms['product:new']&&!confirm('Masz niezapisany szkic nowego produktu. Zastąpić go szkicem tego przedmiotu?'))return;
+ if(drafts.forms['product:new'])clearDraft('product:new');
+ sellerPicker.dept='item';sellerPicker.category=entry.category;sellerPicker.status='current';sellerPicker.search='';
+ editProduct('');$('pType').value='item';$('pName').value=entry.name;$('pSaddleCreature').value='';$('pActive').checked=true;$('pUpcoming').checked=false;$('pServiceEnabled').checked=true;$('pServiceParam').value=entry.parameter;$('pServiceMax').value=entry.parameter==='damage'?PLAYER_GEAR_DAMAGE_MAX:'';$('pServiceOwn').value='';$('pServiceShop').value='';renderEditCategories([category.id]);
+ const data=gearImages.get(gearEntryKey(entry.category,entry.name))?.data;
+ if(productImageDataValid(data)){$('pImageData').value=data;$('pImage').value='';renderProductImagePreview();}
+ syncProductGrouping();renderProductTypeHint();renderVariantForm();saveProductDraft();renderProductSelector();sellerTab('products');$('pServiceEnabled').focus?.();
+}
+function gearBatchPayload(entry,category,url=null){
+ return {p_product_id:null,p_name:entry.name,p_product_type:'item',p_description:null,p_image_url:url,p_active:true,p_category_ids:[category.id],p_upcoming:false,p_expected_type:null,p_create_version:false,p_family:null,p_crafting_service:{parameter:entry.parameter,max_value:entry.parameter==='damage'?PLAYER_GEAR_DAMAGE_MAX:null,price_own:null,price_shop:entry.parameter==='damage'?PLAYER_GEAR_MAX_PRICE:null}};
+}
+async function publishGearBatch(){
+ const owner=ensureGearOwner();if(!owner||!state.db||productSaveBusy||productImageLoading||gearBatchBusy||gearImageBusy.size||!gearSelected.size)return false;
+ const entries=[...gearSelected.values()],missing=entries.filter(e=>!gearImageFor(e)).length;const damageMax=entries.some(e=>e.parameter==='damage')?PLAYER_GEAR_DAMAGE_MAX:null;
+ if(!confirm('Opublikować '+entries.length+' ofert wykonania?'+(damageMax!==null?' Damage MAX: '+itemNumber(damageMax)+'%, cena MAX: '+dd(PLAYER_GEAR_MAX_PRICE)+'.':'')+' Armor MAX zbroi, pozostałe wartości i ich ceny ustalisz indywidualnie.'+(missing?' Brak zdjęć dla '+missing+' pozycji; później możesz je uzupełnić.':'')+' Istniejących ofert nie zmienimy.'))return false;
+ const db=state.db,owns=()=>isSeller()&&state.session?.user?.id===owner&&state.db===db;
+ gearBatchBusy=true;productSaveBusy=true;$('productForm').inert=true;$('sellerVariantPanel').inert=true;syncProductVisibilityControls();
+ let published=0,skipped=0,failed='',failure='',refreshFailure='';
+ try{
+  gearSetStatus('Sprawdzanie aktualnych ofert…');await loadData();if(!owns())return false;
+  for(const entry of entries){
+   if(!owns())return false;const key=gearEntryKey(entry.category,entry.name);
+   if(gearProductsFor(entry).length){skipped++;gearSelected.delete(key);continue;}
+   const category=gearCategory(entry.category);if(!category){failed=entry.name;failure='Brak kategorii '+entry.category+' w bazie.';break;}
+   gearSetStatus('Publikowanie: '+entry.name+' ('+(published+skipped+1)+' z '+entries.length+')');
+   try{
+    const photo=gearImages.get(key);
+    let url=photo?.url||null;
+    if(!url&&productImageDataValid(photo?.data)){url=await uploadProductImage(photo.data,owner);if(!owns())return false;photo.url=url;}
+    const result=unpack(await db.rpc('fam_save_catalog_product_v3',gearBatchPayload(entry,category,url)));
+    if(!result?.id)throw Error('Nie otrzymano identyfikatora produktu.');
+    if(!owns())return false;published++;gearSelected.delete(key);gearImages.delete(key);
+   }catch(error){failed=entry.name;failure=error?.message||String(error);break;}
+  }
+  if(owns())try{await loadData();}catch(error){refreshFailure=error?.message||String(error);}
+ }catch(error){failure=error?.message||String(error);}
+ finally{
+  gearBatchBusy=false;productSaveBusy=false;$('productForm').inert=false;$('sellerVariantPanel').inert=false;syncProductVisibilityControls();
+  if(owns()){
+   const message='Opublikowano: '+published+' · Pominięto istniejące: '+skipped+'.'+(failure?' '+(failed?'Przerwano przy '+failed+': ':'Nie udało się rozpocząć: ')+failure+' Pozostałe zaznaczenia zachowano.':'')+(refreshFailure?' Nie udało się odświeżyć katalogu. Odśwież stronę, aby sprawdzić wynik.':'');
+   gearStatus={text:message,error:!!(failure||refreshFailure)};renderProductSelector();renderGearRoster();showToast(message,gearStatus.error);
+  }else if(isSeller()){ensureGearOwner();renderGearRoster();}
+ }
+ return !failure&&!refreshFailure&&owns();
+}
+$('gearCategoryTabs').addEventListener('click',e=>{const b=e.target.closest('[data-gear-tab]');if(!b||gearBatchBusy||!PLAYER_GEAR_CATEGORIES.includes(b.dataset.gearTab))return;gearTabCategory=b.dataset.gearTab;renderGearRoster();});
+$('gearRosterSearch').oninput=renderGearRoster;$('gearClearSearch').onclick=()=>{$('gearRosterSearch').value='';renderGearRoster();$('gearRosterSearch').focus?.();};$('gearOnlyOwned').onchange=renderGearRoster;
+$('gearCustomAdd').onclick=()=>{if(!ensureGearOwner()||gearBatchBusy||productSaveBusy)return;const name=$('gearCustomName').value.trim();if(!name||name.length>100||!gearNameKey(name))return showToast('Wpisz poprawną nazwę przedmiotu.',true);const existing=PLAYER_GEAR_CATEGORIES.flatMap(gearRosterEntries).find(e=>gearNameKey(e.name)===gearNameKey(name));if(existing){gearTabCategory=existing.category;$('gearOnlyOwned').checked=false;$('gearRosterSearch').value=existing.name;renderGearRoster();return;}const entry={name,category:gearTabCategory,group:'Pozostałe',parameter:gearTabCategory==='Zbroje'?'armor':'damage'};gearCustom.set(gearEntryKey(entry.category,name),entry);$('gearCustomName').value='';$('gearOnlyOwned').checked=false;$('gearRosterSearch').value=name;renderGearRoster();};
+$('gearRoster').addEventListener('change',e=>{const input=e.target;if(input?.dataset?.gearCheck){if(!toggleGearSelected(input.dataset.gearCheck,input.checked)){input.checked=false;return;}input.closest?.('.saddle-roster-row')?.classList.toggle('saddle-roster-selected',input.checked);}else if(input?.dataset?.gearImage&&input.files?.[0])setGearPhoto(input.dataset.gearImage,input.files[0]);});
+$('gearRoster').addEventListener('click',e=>{const b=e.target.closest('[data-gear-create],[data-gear-edit],[data-gear-visibility]');if(!b||productSaveBusy||!ensureGearOwner())return;if(b.dataset.gearCreate)startGearOffer(gearEntryByKey(b.dataset.gearCreate));else if(b.dataset.gearEdit){editProduct(b.dataset.gearEdit);sellerTab('products');}else if(b.dataset.gearVisibility){const p=productBy(b.dataset.gearVisibility);if(p)setProductVisibility(p.id,!p.active).then(()=>renderGearRoster());}});
+$('gearBatchClear').onclick=()=>{if(gearBatchBusy||!ensureGearOwner())return;gearSelected.clear();gearStatus={text:'',error:false};renderGearRoster();};
+$('gearBatchPublish').onclick=publishGearBatch;
+$('gearBulkImages').onchange=async e=>{const files=Array.from(e.target.files||[]);e.target.value='';if(files.length)await importGearPhotos(files);};
+
 function renderProductTypeHint(){
  const p=productBy(state.editingProduct),hint=$('pTypeHint'),changed=!!p&&p.product_type!==$('pType').value;
  const hideUpcoming=['blueprint','item'].includes($('pType').value);$('pUpcomingWrap').hidden=hideUpcoming;$('pUpcoming').disabled=hideUpcoming;syncServiceEditor();syncSaddleEditor();
@@ -2436,6 +2693,14 @@ function renderVariantForm(){ const p=productBy(state.editingProduct),area=$('va
  if(p.product_type!=='blueprint'){html+='<label class="check full"><input id="vUnlimited" type="checkbox"'+checked(v?.unlimited_stock??false)+'> Nieograniczona dostępność</label>';if(!service||v?.made_to_order)html+='<label class="check full"><input id="vCrafting" type="checkbox"'+checked(v?.made_to_order??p.product_type==='crafting')+'> Wykonywany na zamówienie (stała cena w koszyku)</label>';}
  }
  html+='<label class="check full"><input id="vActive" type="checkbox"'+checked(v?.active??true)+'> Aktywny wariant</label><button class="gold full" type="submit">Zapisz wariant i ceny</button></form></div>';area.innerHTML=html;if(service)$('closeReadyVariant').onclick=()=>{readyVariantEditorProduct=null;state.editingVariant=null;rememberEditorSelection();renderVariantForm()};$('editVariant').onchange=e=>{state.editingVariant=e.target.value||null;if(service)readyVariantEditorProduct=p.id;rememberEditorSelection();renderVariantForm()};$('variantForm').onsubmit=saveVariant;restoreEditorForm($('variantForm'),variantDraftKey());updatePriceGuide();
+ if(!v&&p.product_type==='item'&&['Narzędzia','Broń'].includes(playerGearCategory(p))){
+  let autoPrice=false;
+  $('vDamage').addEventListener('input',()=>{
+   if(Number($('vDamage').value)===PLAYER_GEAR_DAMAGE_MAX&&$('vPrice').value===''){$('vPrice').value=PLAYER_GEAR_MAX_PRICE;autoPrice=true;}
+   else if(autoPrice&&Number($('vDamage').value)!==PLAYER_GEAR_DAMAGE_MAX){$('vPrice').value='';autoPrice=false;}
+  });
+  $('vPrice').addEventListener('input',()=>{autoPrice=false;});
+ }
  if(isDino){$('variantForm').addEventListener('input',updatePriceGuide);$('variantForm').addEventListener('change',updatePriceGuide);}
 }
 function updatePriceGuide(){
