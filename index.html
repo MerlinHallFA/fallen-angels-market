@@ -1294,7 +1294,7 @@ function creaturePortraitKey(name){
  return Object.hasOwn(saddleVariantArt,key)?saddleVariantArt[key]:key;
 }
 function canonicalDinoLabel(name){return creaturePortraitKey(name)==='s-ankylo'?'S-Ankylosaurus':name;}
-function creatureDlc(name){const key=creaturePortraitKey(name);return key==='lumina'||key==='zuffin'||key==='qilin'?'Dragontopia':key==='veilwyn'||key==='solwyn'||key==='aureliax'||key==='gigadesmodus'||key==='ossidon'||key==='s-ossidon'?'Lost Colony':key==='tidepup'?'ARK Tides of Fortune':key==='cerberax'?'ARK Fantastic Tames Season 1':'';}
+function creatureDlc(name){const key=creaturePortraitKey(name);if(/(?:^|[^a-z])drakeling(?:[^a-z]|$)/i.test(key))return 'ARK Fantastic Tames – Drakelings';return key==='lumina'||key==='zuffin'||key==='qilin'?'Dragontopia':key==='veilwyn'||key==='solwyn'||key==='aureliax'||key==='gigadesmodus'||key==='ossidon'||key==='s-ossidon'?'Lost Colony':key==='tidepup'?'ARK Tides of Fortune':key==='cerberax'?'ARK Fantastic Tames Season 1':'';}
 function creaturePicture(name){
  const portraitKey=creaturePortraitKey(name);
  if(portraitKey==='tek rex')return tekRexArt;
