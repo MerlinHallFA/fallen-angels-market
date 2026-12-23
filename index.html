@@ -718,6 +718,39 @@ function persistDrafts(){
 function productDraftKey(){return 'product:'+(state.editingProduct||'new')}
 function variantDraftKey(){return 'variant:'+state.editingProduct+':'+(state.editingVariant||'new')}
 function formDraftKey(form){return form.id==='productForm'?productDraftKey():variantDraftKey()}
+const DRAKELING_SHARED_DRAFT='drakeling:stats-prices';
+function drakelingSharedField(key){return key==='id:vBase'||/^id:base_/.test(key||'')||/^statCheck:/.test(key||'')||/^price:/.test(key||'');}
+function drakelingSharedFields(data){return Object.fromEntries(Object.entries(data||{}).filter(([key])=>drakelingSharedField(key)));}
+function drakelingPrivateFields(data){return Object.fromEntries(Object.entries(data||{}).filter(([key])=>!drakelingSharedField(key)));}
+function drakelingAutoGroup(p,v){
+ if(linkedDinoMode(p)!=='stats-prices')return false;
+ const own=variantsFor(p.id,false);
+ // A new or single line can be linked unambiguously. Separate breeding lines
+ // remain explicit selections, rather than silently updating the wrong row.
+ return own.length<=1&&(!own.length?!v:own[0].id===v?.id)&&linkedDinoProducts(p).every(q=>variantsFor(q.id,false).length<=1);
+}
+function currentDrakelingGroup(){const p=productBy(state.editingProduct);return p&&$('pType').value==='dino'&&drakelingAutoGroup(p,variantBy(state.editingVariant))?p:null;}
+function drakelingGroupDraft(form){return form?.id==='variantForm'&&currentDrakelingGroup()?drafts.forms[DRAKELING_SHARED_DRAFT]||null:null;}
+function stripDrakelingLocalShared(p){
+ for(const q of [p,...linkedDinoProducts(p)]){
+  const vs=variantsFor(q.id,false);if(vs.length>1)continue;
+  const key='variant:'+q.id+':'+(vs[0]?.id||'new'),data=drafts.forms[key];if(!data)continue;
+  const rest=drakelingPrivateFields(data);if(Object.keys(rest).length)drafts.forms[key]=rest;else delete drafts.forms[key];
+ }
+}
+function setDrakelingSharedDraft(p,fields){
+ drafts.forms[DRAKELING_SHARED_DRAFT]=drakelingSharedFields(fields);
+ stripDrakelingLocalShared(p);persistDrafts();
+}
+function drakelingDraftFromWrite(payload,prices){
+ const fields={'id:vBase':String(payload.base_level??'')};
+ for(const k of Object.keys(statNames)){
+  fields['id:base_'+k]=payload[k]==null?'':String(payload[k]);
+  fields['statCheck:'+k]=payload.available_mutation_stats.includes(k);
+ }
+ for(const r of prices)fields['price:'+r.mutation_tier+':'+r.mutated_stats_count+':'+r.neutered]=r.active?String(r.price_dd):'';
+ return fields;
+}
 function inputKey(el){
  if(el.id)return 'id:'+el.id;
  if(el.classList.contains('priceInput'))return 'price:'+el.dataset.tier+':'+el.dataset.count+':'+el.dataset.cast;
@@ -731,21 +764,29 @@ function draftIndicator(form,key){
  if(!bar){bar=document.createElement('div');bar.className='full draft-indicator row';
  const label=document.createElement('small');label.className='muted';bar.appendChild(label);
  const button=document.createElement('button');button.type='button';button.className='ghost tiny';button.textContent='Porzuć szkic';bar.appendChild(button);form.appendChild(bar)}
- const saved=!!drafts.forms[key];
- bar.firstElementChild.textContent=saved?(draftDisk?'Szkic zapisany na tym urządzeniu — nieopublikowany.':'Szkic tylko w pamięci — pamięć przeglądarki jest niedostępna.'):'Zmiany będą zapisywane lokalnie jako szkic.';
+ const shared=!!drakelingGroupDraft(form),saved=!!drafts.forms[key]||shared;
+ bar.firstElementChild.textContent=shared?(draftDisk?'Wspólny szkic Drakelingów — nieopublikowany.':'Wspólny szkic Drakelingów tylko w pamięci — zapis lokalny niedostępny.'):saved?(draftDisk?'Szkic zapisany na tym urządzeniu — nieopublikowany.':'Szkic tylko w pamięci — pamięć przeglądarki jest niedostępna.'):'Zmiany będą zapisywane lokalnie jako szkic.';
  const btn=bar.lastElementChild;btn.hidden=!saved;
- btn.onclick=()=>{if(!confirm('Porzucić niezapisane zmiany w tym formularzu?'))return;delete drafts.forms[key];persistDrafts();if(form.id==='productForm')editProduct(state.editingProduct);else renderVariantForm();};
+ btn.onclick=()=>{const group=drakelingGroupDraft(form)&&currentDrakelingGroup();if(!confirm(group?'Porzucić wspólny szkic cen i statystyk wszystkich Drakelingów oraz niezapisane zmiany bieżącego wariantu?':'Porzucić niezapisane zmiany w tym formularzu?'))return;if(group){stripDrakelingLocalShared(group);delete drafts.forms[DRAKELING_SHARED_DRAFT];}delete drafts.forms[key];persistDrafts();if(form.id==='productForm')editProduct(state.editingProduct);else renderVariantForm();};
 }
 function restoreEditorForm(form,key){
  if(!form||!form.querySelectorAll)return;
- const data=drafts.forms[key];
+ const shared=drakelingGroupDraft(form),data=shared?{...drafts.forms[key],...shared}:drafts.forms[key];
  if(data)for(const el of form.querySelectorAll('input,select,textarea')){const k=inputKey(el);if(!k||!Object.prototype.hasOwnProperty.call(data,k)||el.disabled)continue;if(el.type==='checkbox')el.checked=!!data[k];else if(el.type!=='file'&&el.type!=='password')el.value=String(data[k]??'')}
  draftIndicator(form,key);
 }
 function saveEditorInput(event){
  const form=event.target.closest('form');if(!form||!['productForm','variantForm'].includes(form.id)||!draftOwner||!isSeller())return;
  if(!event.target.matches('input,select,textarea'))return;
- const key=formDraftKey(form);drafts.forms[key]=readEditorForm(form);persistDrafts();draftIndicator(form,key);
+ const key=formDraftKey(form),data=readEditorForm(form),group=form.id==='variantForm'&&currentDrakelingGroup();
+ if(group&&drakelingSharedField(inputKey(event.target))){
+  // Only edits to shared fields replace the common draft; other product settings
+  // stay local and must not propagate or publish automatically.
+  setDrakelingSharedDraft(group,data);
+ }else{
+  drafts.forms[key]=group&&drakelingGroupDraft(form)?drakelingPrivateFields(data):data;persistDrafts();
+ }
+ draftIndicator(form,key);
 }
 function rememberEditorSelection(){
  if(!draftOwner)return;
@@ -3044,6 +3085,9 @@ function editProduct(id){
  if(!p?.fam_replaced_by&&Object.hasOwn(typeNames,draftType))$('pType').value=draftType;
  renderEditCategories();
  const remembered=p?drafts.selection.variants[p.id]:null;state.editingVariant=remembered&&variantBy(remembered)?.product_id===p?.id?remembered:null;
+ if(p&&linkedDinoMode(p)==='stats-prices'&&!state.editingVariant){
+  const vs=variantsFor(p.id,false);if(vs.length===1&&drakelingAutoGroup(p,vs[0]))state.editingVariant=vs[0].id;
+ }
  if(!p?.fam_replaced_by)restoreEditorForm($('productForm'),productDraftKey());
  if($('pType').value==='dino')$('pName').value=canonicalDinoLabel($('pName').value);
  syncProductGrouping();
@@ -3209,9 +3253,16 @@ function linkedDinoTargetDraft(q,target){return !!drafts.forms['variant:'+q.id+'
 function linkedDinoPanel(p,v,prefill){
  const mode=linkedDinoMode(p);if(!mode)return '';
  const peers=linkedDinoProducts(p),sources=peers.flatMap(q=>variantsFor(q.id,false).filter(row=>Number(row.base_level)>0).map(row=>({q,row})));
+ if(drakelingAutoGroup(p,v)){
+  const shared=!!drafts.forms[DRAKELING_SHARED_DRAFT];
+  return '<div class="full form-section stack"><h3>Wspólne ceny i statystyki Drakelingów</h3><p class="muted">Wpisane dane są widoczne u pozostałych Drakelingów już w szkicu. Zapis jednego wariantu aktualizuje pozostałe automatycznie.</p>'+
+   (peers.length?'<small>Powiązane: '+esc(peers.map(q=>q.name+(variantsFor(q.id,false).length?'':' (nowy ukryty wariant)')).join(', '))+'.</small>':'<small class="muted">Przy dodawaniu pozostałych Drakelingów wykorzystamy wspólne dane.</small>')+
+   (shared?'<small class="good">Wczytano wspólny, niezapisany szkic.</small>':prefill?'<small class="good">Uzupełniono dane z: '+esc(prefill.p.name)+'.</small>':'')+
+   '<small class="muted">Nazwy wariantów, płcie, formy odbioru i widoczność pozostają niezależne. Nowe warianty innych Drakelingów będą ukryte do ręcznej aktywacji.</small><p id="vLinkedStatus" class="muted" role="status" hidden></p></div>';
+ }
  const hint=mode==='stats-prices'?'Poziom, punkty bazowe, dostępne mutowane statystyki i cennik będą kopiowane do wybranych Drakelingów.':'Poziom i punkty bazowe będą kopiowane między Veilwyn i Solwyn. Cenniki pozostaną niezależne.';
  const source=prefill?'<small class="good">Uzupełniono dane z: '+esc(prefill.p.name)+' (poziom '+esc(prefill.v.base_level)+').</small>':'';
- let html='<div class="full form-section stack"><h3>Powiązane statystyki'+(mode==='stats-prices'?' i ceny':'')+'</h3><p class="muted">'+esc(hint)+'</p>'+source;
+ let html='<div class="full form-section stack"><h3>Powiązane statystyki'+(mode==='stats-prices'?' i ceny':'')+'</h3><p class="muted">'+esc(hint)+'</p>'+source+(mode==='stats-prices'?'<small class="muted">Przy kilku liniach hodowlanych wybierz odpowiadające sobie warianty, aby nie nadpisać innej linii.</small>':'');
  if(!peers.length)return html+'<small class="muted">Dodaj pozostałe stworzenia jako produkty. Przy tworzeniu ich pierwszego wariantu zostaną wykorzystane zgodne zapisane dane.</small></div>';
  if(sources.length)html+='<div><label for="vLinkedSource">Uzupełnij z istniejącego wariantu (opcjonalnie)</label><div class="row"><select id="vLinkedSource">'+option('','Wybierz źródło danych',true)+sources.map(({q,row})=>option(row.id,q.name+' • '+(row.variant_name||'Standardowy')+' • '+row.base_level)).join('')+'</select><button type="button" class="ghost tiny" id="vLoadLinked">Wczytaj dane</button></div></div>';
  html+='<label class="check"><input type="checkbox" id="vSyncLinked" checked> Zapisz te same dane w wybranych powiązanych wariantach</label>';
@@ -3238,7 +3289,9 @@ function loadLinkedDinoForm(p){
  showToast('Wczytano dane do szkicu. Zapisz wariant, aby je zastosować.');
 }
 function readLinkedDinoPlan(p){
- const mode=linkedDinoMode(p);if(!mode||!$('vSyncLinked')?.checked)return [];
+ const mode=linkedDinoMode(p);if(!mode)return [];
+ if(drakelingAutoGroup(p,variantBy(state.editingVariant)))return linkedDinoProducts(p).map(q=>{const row=variantsFor(q.id,false)[0]||null;return {q,target:row?.id||'new',row,mode,auto:true};});
+ if(!$('vSyncLinked')?.checked)return [];
  const peers=new Map(linkedDinoProducts(p).map(q=>[q.id,q])),targets=[];
  for(const select of document.querySelectorAll('[data-linked-dino-target]')){
   const q=peers.get(select.dataset.linkedDinoTarget),target=select.value;
@@ -3251,12 +3304,15 @@ function readLinkedDinoPlan(p){
 }
 async function syncLinkedDinoVariants(db,plan,payload,prices,owns){
  const updated=[],failed=[];
- for(const {q,target,row,mode} of plan){
+ for(const {q,target,row,mode,auto} of plan){
   if(!owns())break;
   try{
-   if(linkedDinoTargetDraft(q,target))throw Error('Pojawił się niezapisany szkic.');
+   if(!auto&&linkedDinoTargetDraft(q,target))throw Error('Pojawił się niezapisany szkic.');
    let patch=linkedDinoStats(payload),id=row?.id;
-   if(mode==='stats-prices')patch.available_mutation_stats=[...payload.available_mutation_stats];
+   if(mode==='stats-prices'){
+    patch.available_mutation_stats=[...payload.available_mutation_stats];
+    if(auto&&row)for(const t of [98,255]){const k='fam_mutation_'+t+'_upcoming_stats';if(Array.isArray(row[k]))patch[k]=row[k].filter(k=>payload.available_mutation_stats.includes(k));}
+   }
    if(target==='new'){
     // A stats-only counterpart must have its own prices entered later. Hidden
     // variants never appear for sale until explicitly enabled by the seller.
@@ -3270,6 +3326,10 @@ async function syncLinkedDinoVariants(db,plan,payload,prices,owns){
    if(!owns())break;
    if(mode==='stats-prices')unpack(await db.from('dino_prices').upsert(prices.map(r=>({...r,variant_id:id})),{onConflict:'variant_id,mutation_tier,mutated_stats_count,neutered'}));
    if(!owns())break;
+   if(auto){
+    const from='variant:'+q.id+':'+target,to='variant:'+q.id+':'+id;
+    const local=drafts.forms[from];if(local){const privateData=drakelingPrivateFields(local);delete drafts.forms[from];if(Object.keys(privateData).length)drafts.forms[to]=privateData;persistDrafts();}
+   }
    updated.push(q.name+(target==='new'?' (ukryty wariant)':''));
   }catch(error){failed.push(q.name+': '+(error?.message||String(error)));}
  }
@@ -3336,8 +3396,8 @@ function updatePriceGuide(){
 function checkedValues(selector){return [...document.querySelectorAll(selector+':checked')].map(x=>x.value)}
 function numOrNull(id){const v=$(id).value;return v===''?null:Number(v)}
 async function saveVariant(e){e.preventDefault();const current=productBy(state.editingProduct);if(!isSeller()||productSaveBusy||!current||current.fam_replaced_by||$('pType').value&&$('pType').value!==current.product_type)return;if(craftService(current)&&!variantBy(state.editingVariant)&&readyVariantEditorProduct!==current.id)return;const draftKey=variantDraftKey(),owner=state.session.user.id;const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;let linkedLock=false;try{
- const p=productBy(state.editingProduct),dino=p.product_type==='dino',active=$('vActive').checked;let id=state.editingVariant;let payload={product_id:p.id,variant_name:(dino?canonicalDinoLabel($('vName').value.trim()):$('vName').value.trim())||'Standardowy',active:id?active:false};let prices=[],mutationFlags=null,linkedPlan=[];
- if(dino){linkedPlan=readLinkedDinoPlan(p);const stats=checkedValues('.statCheck'),gs=checkedValues('.genderCheck'),ls=checkedValues('.stageCheck');if(!ls.length||(!gs.length&&ls.includes('adult')))throw new Error('Wybierz dostępne formy odbioru i płcie.');payload={...payload,configurable:true,base_level:Number($('vBase').value),mutation_tier:0,neutered:null,gender:null,life_stage:null,mutation_count:0,available_mutation_stats:stats,available_genders:gs,available_life_stages:ls,unlimited_stock:true,made_to_order:false,stock:0,price_dd:0};for(const k of Object.keys(statNames))payload[k]=numOrNull('base_'+k);
+ const p=productBy(state.editingProduct),dino=p.product_type==='dino',active=$('vActive').checked;let id=state.editingVariant;let payload={product_id:p.id,variant_name:(dino?canonicalDinoLabel($('vName').value.trim()):$('vName').value.trim())||'Standardowy',active:id?active:false};let prices=[],mutationFlags=null,linkedPlan=[],sharedDrakeling=false;
+ if(dino){sharedDrakeling=drakelingAutoGroup(p,variantBy(id));linkedPlan=readLinkedDinoPlan(p);const stats=checkedValues('.statCheck'),gs=checkedValues('.genderCheck'),ls=checkedValues('.stageCheck');if(!ls.length||(!gs.length&&ls.includes('adult')))throw new Error('Wybierz dostępne formy odbioru i płcie.');payload={...payload,configurable:true,base_level:Number($('vBase').value),mutation_tier:0,neutered:null,gender:null,life_stage:null,mutation_count:0,available_mutation_stats:stats,available_genders:gs,available_life_stages:ls,unlimited_stock:true,made_to_order:false,stock:0,price_dd:0};for(const k of Object.keys(statNames))payload[k]=numOrNull('base_'+k);
  prices=[...document.querySelectorAll('.priceInput')].map(x=>{const n=Number(x.dataset.count),v=x.value,cast=x.dataset.cast==='true';if(v!==''&&n>stats.length)throw new Error('Nie można ustawić ceny dla większej liczby mutacji niż dostępne statystyki.');return {mutation_tier:Number(x.dataset.tier),mutated_stats_count:n,neutered:cast,price_dd:v===''?0:Number(v),active:v!==''}});
  mutationFlags={};
  for(const t of [98,255]){
@@ -3351,13 +3411,14 @@ async function saveVariant(e){e.preventDefault();const current=productBy(state.e
  if(active&&!prices.some(x=>x.active)&&![98,255].some(t=>mutationFlags['fam_mutation_'+t+'_upcoming']||mutationFlags['fam_mutation_'+t+'_upcoming_stats'].length)&&!isUpcoming(p))throw new Error('Ustaw co najmniej jedną cenę aktywnego wariantu.');
  }else{const rawPrice=$('vPrice').value,price=Number(rawPrice);if(String(rawPrice).trim()===''||!Number.isFinite(price)||price<0||price>9999999999.99||Math.abs(price*100-Math.round(price*100))>0.001)throw new Error('Dla gotowego wariantu wpisz prawidłową cenę. Usługa wykonania nie wymaga wariantu.');payload={...payload,configurable:false,price_dd:price,quality:$('vQuality').value.trim()||null,armor:numOrNull('vArmor'),weapon_damage:numOrNull('vDamage'),durability:numOrNull('vDurability'),stock:Number($('vStock').value),unlimited_stock:p.product_type==='blueprint'?false:!!$('vUnlimited')?.checked,made_to_order:p.product_type==='blueprint'||craftService(p)&&!variantBy(id)?.made_to_order?false:!!$('vCrafting')?.checked};if(p.product_type==='blueprint')payload.crafting_materials=parseMaterialText($('vMaterials').value);}
  const db=state.db,owns=()=>isSeller()&&state.session?.user?.id===owner&&state.db===db;
- if(linkedPlan.length){linkedLock=true;productSaveBusy=true;$('productForm').inert=true;$('sellerVariantPanel').inert=true;syncProductVisibilityControls();}
+ if(sharedDrakeling)setDrakelingSharedDraft(p,drakelingDraftFromWrite(payload,prices));
+ if(linkedPlan.length||sharedDrakeling){linkedLock=true;productSaveBusy=true;$('productForm').inert=true;$('sellerVariantPanel').inert=true;syncProductVisibilityControls();}
  if(id){unpack(await db.from('product_variants').update(payload).eq('id',id).select('id').single())}else{id=unpack(await db.from('product_variants').insert(payload).select('id').single()).id;state.editingVariant=id;moveDraft(draftKey,variantDraftKey());rememberEditorSelection()}
  if(dino)unpack(await db.from('dino_prices').upsert(prices.map(r=>({...r,variant_id:id})),{onConflict:'variant_id,mutation_tier,mutated_stats_count,neutered'}));
  unpack(await db.from('product_variants').update({active,...(mutationFlags||{})}).eq('id',id).select('id').single());
  const sync=linkedPlan.length?await syncLinkedDinoVariants(db,linkedPlan,payload,prices,owns):{updated:[],failed:[]};
  if(!owns())return;
- clearDraft(draftKey,variantDraftKey());await loadData();if(!owns())return;state.editingVariant=id;rememberEditorSelection();renderVariantForm();
+ clearDraft(draftKey,variantDraftKey(),...(sharedDrakeling&&!sync.failed.length?[DRAKELING_SHARED_DRAFT]:[]));await loadData();if(!owns())return;state.editingVariant=id;rememberEditorSelection();renderVariantForm();
  const note='Zapisano wariant i cennik.'+(sync.updated.length?' Powiązane dane zapisano: '+sync.updated.join(', ')+'.':'')+(sync.failed.length?' Nie udało się dokończyć synchronizacji: '+sync.failed.join('; ')+'. Sprawdź te warianty przed publikacją.':'');
  if(linkedPlan.length&&$('vLinkedStatus')){$('vLinkedStatus').textContent=note;$('vLinkedStatus').hidden=false;$('vLinkedStatus').className=sync.failed.length?'bad':'good';}
  showToast(note,!!sync.failed.length);
