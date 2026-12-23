@@ -506,6 +506,24 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
  .dino-roster .saddle-roster-name strong{overflow-wrap:break-word}
 }
 .seller-preview-thumb{padding:0!important;border:1px solid transparent;cursor:zoom-in;flex-shrink:0}.seller-preview-thumb:hover,.seller-preview-thumb:focus-visible{border-color:var(--gold);outline:1px solid var(--gold)}.seller-editor-preview{display:block;width:fit-content;max-width:100%;padding:0;border:0;background:transparent;cursor:zoom-in}.seller-editor-preview:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.seller-hover-preview{position:fixed;z-index:1000;width:min(460px,calc(100vw - 20px));padding:10px;border:1px solid #536e7b;border-radius:10px;background:var(--panel);box-shadow:0 12px 40px #000b;pointer-events:none;overflow:hidden}.seller-hover-preview h3{margin:0 0 7px;font-size:14px;overflow-wrap:anywhere}.seller-hover-preview .config-equipment-previews{padding:0;gap:8px}.seller-hover-preview .config-equipment-figure{padding:7px;gap:5px}.seller-hover-preview .config-equipment-figure figcaption{font-size:12px}.seller-hover-preview .config-equipment-frame{aspect-ratio:1;min-height:0;max-height:210px;height:auto}.seller-hover-preview .config-equipment-frame img{display:block;width:100%;height:100%;max-height:210px;object-fit:contain;min-height:0}.seller-hover-preview .seller-single-image{display:block;width:100%;max-height:230px;object-fit:contain;border-radius:7px;background:#071218}#sellerImageDialog{width:min(920px,94vw);max-height:92vh;padding:14px;background:var(--panel);border-color:#536e7b}#sellerImageDialog::backdrop{background:#02060aeb}#sellerImageTitle{font-size:clamp(17px,2.4vw,25px);overflow-wrap:anywhere;margin:0}#sellerImageBody{display:grid;place-items:center;min-height:80px;text-align:center;border-radius:8px;background:#071218}#sellerImageBody img{display:block;width:auto;height:auto;max-width:100%;max-height:min(75vh,calc(92vh - 94px));object-fit:contain}#sellerImageBody .config-equipment-frame img{width:100%;height:100%;max-height:100%;object-fit:contain;min-height:0;min-width:0}#sellerImageBody .config-equipment-item .config-equipment-frame img{max-width:400px}@media(max-width:520px){.dino-roster-inner{padding:8px}.dino-roster .saddle-roster-actions{min-width:0;max-width:42%}.dino-roster .saddle-roster-row{gap:7px}.seller-hover-preview{display:none!important}#sellerImageDialog{padding:10px}}@media(hover:none){.seller-hover-preview{display:none!important}}
+
+/* Empty departments and bulk visibility management. */
+.catalog-coming-soon{min-height:235px;display:grid;place-content:center;justify-items:center;gap:12px;padding:36px 22px;text-align:center;border:1px dashed #627987;border-radius:14px;background:linear-gradient(140deg,#1d344042,#14202c70);margin:14px 0 34px}
+.catalog-coming-soon h3{margin:0;color:var(--gold);font-family:Georgia,serif;font-size:clamp(28px,4vw,39px);line-height:1.15}
+.catalog-coming-soon p{margin:0;max-width:560px;color:var(--muted);line-height:1.65}
+.bulk-offer-panel{border:1px solid var(--line);border-radius:11px;background:var(--panel2);min-width:0}
+.bulk-offer-panel summary{cursor:pointer;padding:13px;font-weight:700;color:var(--text);list-style-position:inside}
+.bulk-offer-panel[open]>summary{border-bottom:1px solid var(--line)}
+.bulk-offer-panel summary small{font-weight:400;margin-left:6px;color:var(--muted)}
+.bulk-offer-inner{padding:12px;min-width:0}
+.bulk-offer-scope{font-weight:600;overflow-wrap:anywhere}
+.bulk-offer-buttons{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bulk-offer-list{display:grid;gap:5px;max-height:300px;overflow:auto;padding:3px}
+.bulk-offer-entry{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#142530;margin:0;cursor:pointer;min-width:0}
+.bulk-offer-entry input{width:18px;height:18px;flex:0 0 18px;accent-color:var(--gold);margin:0}
+.bulk-offer-entry strong{flex:1;min-width:0;overflow-wrap:break-word;font-size:13px}
+.bulk-offer-entry small{flex:0 0 auto;font-size:12px}
+@media(max-width:500px){.bulk-offer-entry{flex-wrap:wrap}.bulk-offer-entry small{margin-left:27px}.bulk-offer-buttons button{flex:1 1 135px}}
 </style>
 </head>
 <body>
@@ -524,7 +542,7 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 </section>
 <section id="catalog" class="page" hidden>
 <div class="catalog-path"><button class="ghost tiny" data-scroll-departments>← Wybierz inny relikt</button><span>Oferta / <span id="catalogPath">Dinozaury</span></span></div><div class="sectionhead"><h2 id="catalogTitle">Dinozaury</h2></div><div id="saddleCatalogRate" hidden></div>
-<div class="catalog-tools" role="group" aria-label="Wyszukiwanie i sortowanie oferty">
+<div id="catalogTools" class="catalog-tools" role="group" aria-label="Wyszukiwanie i sortowanie oferty">
  <div class="catalog-search-control"><div class="catalog-control-heading"><label for="search">Szukaj w katalogu</label><button type="button" class="catalog-clear" id="clearCatalogSearch" aria-label="Wyczyść wyszukiwanie" disabled>Wyczyść</button></div><div class="catalog-search-field"><span class="catalog-magnifier" aria-hidden="true"></span><input class="search" id="search" type="search" autocomplete="off"></div></div>
  <div class="catalog-budget-control" role="group" aria-labelledby="catalogPriceLabel"><div class="catalog-control-heading"><div class="catalog-budget-label" id="catalogPriceLabel">Cena (DD)</div><button type="button" class="catalog-clear" id="clearCatalogPrice" aria-label="Wyczyść cenę od i do" disabled>Wyczyść</button></div><div class="catalog-price-range"><label class="catalog-price-field" for="catalogPriceMin"><span>Od</span><input id="catalogPriceMin" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off" aria-label="Cena od w DD" aria-describedby="catalogPriceError"></label><label class="catalog-price-field" for="catalogPriceMax"><span>Do</span><input id="catalogPriceMax" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off" aria-label="Cena do w DD" aria-describedby="catalogPriceError"></label></div><small class="catalog-price-error" id="catalogPriceError" role="status" hidden></small></div>
  <div class="catalog-sort-control"><label for="catalogSort">Sortuj według</label><select id="catalogSort"><option value="az">Nazwa: A–Z (z rodzinami)</option><option value="za">Nazwa: Z–A (z rodzinami)</option><option value="priceAsc">Cena: od najniższej</option><option value="priceDesc">Cena: od najwyższej</option><option value="newest">Najnowsze</option></select></div>
@@ -552,6 +570,15 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
  <div><label for="sellerProductSearch">Szukaj produktu</label><div class="seller-search-control"><input id="sellerProductSearch" type="search" autocomplete="off"><button type="button" class="ghost tiny" id="clearSellerProductSearch" aria-label="Wyczyść wyszukiwanie">Wyczyść</button></div></div>
 </div>
 <div class="seller-picker-row"><div><label for="editProduct">Wybierz produkt do edycji</label><select id="editProduct"><option value="">Najpierw wybierz produkt</option></select><small id="sellerProductCount" class="muted" role="status"></small></div><button type="button" id="sellerNewProduct" class="gold">+ Dodaj nowy produkt</button></div>
+<details id="bulkOfferPanel" class="bulk-offer-panel"><summary>Zbiorcza widoczność ofert <small id="bulkOfferSummary"></small></summary>
+<div class="bulk-offer-inner stack">
+ <p class="muted" style="margin:0">Ukrywaj lub przywracaj istniejące produkty bez usuwania cen, wariantów i historii zamówień. Bez zaznaczenia przyciski dotyczą wszystkich wyników poniżej.</p>
+ <div id="bulkOfferScope" class="bulk-offer-scope"></div>
+ <div class="bulk-offer-buttons"><button type="button" class="ghost tiny" id="bulkOfferSelectAll">Zaznacz wszystkie wyniki</button><button type="button" class="ghost tiny" id="bulkOfferClear">Wyczyść wybór</button><small id="bulkOfferSelection" class="muted" role="status"></small></div>
+ <div id="bulkOfferList" class="bulk-offer-list" role="group" aria-label="Produkty do zmiany widoczności"></div>
+ <div class="bulk-offer-buttons"><button type="button" class="danger" id="bulkOfferHide" disabled>Ukryj wszystkie wyniki</button><button type="button" class="restore-offer" id="bulkOfferRestore" disabled>Przywróć wszystkie wyniki</button></div>
+ <p class="muted" id="bulkOfferStatus" role="status" hidden></p>
+</div></details>
 <details id="dinoRosterPanel" class="dino-roster-panel" open><summary>Wybierz stworzenia z katalogu <span id="dinoRosterCount" class="muted"></span></summary><div class="dino-roster-inner stack"><section class="saddle-batch-panel" aria-labelledby="dinoBatchHeading"><div class="sectionhead"><h3 id="dinoBatchHeading">Dodaj kilka stworzeń</h3><span id="dinoBatchCount" class="saddle-batch-count" aria-live="polite">Zaznaczono: 0</span></div><p class="muted">Zaznacz brakujące stworzenia. Nazwa, rodzaj i grafika katalogowa uzupełnią się automatycznie. Produkty zostaną dodane jako ukryte; poziom, statystyki i ceny ustalisz osobno.</p><div id="dinoBatchSelection" class="saddle-batch-selection" hidden></div><div><label id="dinoBatchCategoryLabel">Wspólne kategorie (opcjonalnie)</label><div id="dinoBatchCategories" class="checks" role="group" aria-labelledby="dinoBatchCategoryLabel"></div></div><div class="saddle-batch-buttons"><button type="button" class="ghost" id="dinoBatchClear" disabled>Wyczyść wybór</button><button type="button" class="gold" id="dinoBatchCreate" disabled>Dodaj zaznaczone jako ukryte</button></div><p id="dinoBatchStatus" class="muted" role="status" hidden></p></section><div><label for="dinoRosterSearch">Szukaj stworzenia na liście</label><div class="seller-search-control"><input id="dinoRosterSearch" type="search" autocomplete="off" placeholder="np. dae, rex, s-velo…" aria-controls="dinoRoster"><button type="button" class="ghost tiny" id="clearDinoRosterSearch" aria-label="Wyczyść wyszukiwanie stworzeń">Wyczyść</button></div></div><div class="dino-roster-filter"><label class="check"><input type="checkbox" id="dinoOnlyExisting"> Pokaż tylko dodane produkty</label><small id="dinoRosterResults" class="muted" role="status" aria-live="polite"></small></div><div id="dinoRoster" class="saddle-roster dino-roster"></div></div></details><details id="gearProductRosterPanel" class="dino-roster-panel" open hidden><summary>Wybierz wyposażenie z katalogu <span id="gearProductRosterCount" class="muted"></span></summary><div class="dino-roster-inner stack"><section class="saddle-batch-panel" aria-labelledby="gearProductBatchHeading"><div class="sectionhead"><h3 id="gearProductBatchHeading">Dodaj kilka produktów</h3><span id="gearProductBatchCount" class="saddle-batch-count" aria-live="polite">Zaznaczono: 0</span></div><p class="muted">Wybierz broń, narzędzia, zbroje lub blueprinty siodeł. Nazwa, rodzaj, dostępna miniatura i dopasowana kategoria uzupełnią się automatycznie. Dodamy ukryte produkty w aktualnym dziale; ceny i warianty ustalisz osobno. W przypadku blueprintów zaznacz tylko istniejące w grze schematy.</p><div id="gearProductBatchSelection" class="saddle-batch-selection" hidden></div><div class="saddle-batch-buttons"><button type="button" class="ghost" id="gearProductBatchClear" disabled>Wyczyść wybór</button><button type="button" class="gold" id="gearProductBatchCreate" disabled>Dodaj zaznaczone jako ukryte</button></div><p id="gearProductBatchStatus" class="muted" role="status" hidden></p></section><div><label for="gearProductRosterSearch">Szukaj wyposażenia na liście</label><div class="seller-search-control"><input id="gearProductRosterSearch" type="search" autocomplete="off" placeholder="np. metal pick, flak, rex…" aria-controls="gearProductRoster"><button type="button" class="ghost tiny" id="clearGearProductRosterSearch" aria-label="Wyczyść wyszukiwanie wyposażenia">Wyczyść</button></div></div><div class="dino-roster-filter"><label class="check"><input type="checkbox" id="gearProductOnlyExisting"> Pokaż tylko dodane produkty</label><small id="gearProductRosterResults" class="muted" role="status" aria-live="polite"></small></div><div id="gearProductRoster" class="saddle-roster dino-roster"></div></div></details><div id="sellerEditorEmpty" class="muted">Wybierz produkt z wybranego działu lub dodaj nowy.</div><h3 id="sellerEditorHeading" class="seller-editor-heading" hidden></h3><div id="pVisibilityWrap" class="product-visibility" hidden><div class="product-visibility-info"><span id="pVisibilityStatus" class="visibility-status" role="status"></span><small class="muted" id="pVisibilityHint"></small></div><button id="pVisibilityToggle" type="button" class="visibility-action danger" hidden>Usuń z oferty</button></div><form id="productForm" class="formgrid" hidden><div><label for="pName">Nazwa produktu *</label><input id="pName" maxlength="100" required placeholder="np. Rex"></div><div><label for="pType">Rodzaj *</label><select id="pType"><option value="dino">Dinozaur</option><option value="blueprint">Blueprint</option><option value="item">Gotowy przedmiot</option><option value="crafting">Na zamówienie</option><option value="other">Pozostałe</option></select><small id="pTypeHint" class="muted" hidden></small></div><div><label for="pGroupMode">Grupowanie w katalogu</label><select id="pGroupMode"><option value="az">Alfabetycznie</option><option value="family">Według rodziny</option></select></div><div id="pFamilyWrap" hidden><label for="pFamily">Nazwa rodziny *</label><input id="pFamily" maxlength="100" placeholder="np. Rex" list="pFamilySuggestions"><datalist id="pFamilySuggestions"></datalist><small class="muted">Podaj wspólną nazwę, np. Rex dla Tek Rex i X-Rex. Przy sortowaniu po nazwie staną obok Rexa.</small></div><div class="full" id="pSaddleWrap" hidden><label for="pSaddleCreature">Stworzenie, do którego pasuje wyposażenie</label><input id="pSaddleCreature" maxlength="100" list="pSaddleChoices" placeholder="Wybierz z listy albo dopisz stworzenie modowane"><datalist id="pSaddleChoices"></datalist><small class="muted">Jeżeli to siodło lub pancerz stworzenia, wybierz stworzenie. Produkt pojawi się w kategorii Siodła i pancerze stworzeń; inne przedmioty pozostaw bez przypisania.</small></div><div class="full"><label for="pDesc">Opis</label><textarea id="pDesc" maxlength="3000"></textarea></div><div class="full product-image-editor"><label for="pImageFile">Grafika produktu</label><div class="row"><input id="pImageFile" type="file" accept="image/webp,image/jpeg,image/png" aria-describedby="pImageFeedback"><button id="pImageCatalog" type="button" class="ghost tiny" hidden>Użyj miniatury katalogowej</button><button id="pImageClear" type="button" class="ghost tiny" hidden>Usuń grafikę</button></div><small class="muted">Wybierz JPG, PNG lub WEBP do 15 MB. Grafika zostanie skompresowana i opublikowana po zapisaniu produktu.</small><div><label for="pImage">Lub adres zdjęcia (HTTPS)</label><input id="pImage" type="url" placeholder="https://…"></div><input id="pImageData" type="hidden"><button type="button" id="pImagePreviewButton" class="seller-editor-preview" data-seller-preview="editor" aria-label="Powiększ podgląd zdjęcia produktu" hidden><img id="pImagePreview" class="product-image-preview" alt="Podgląd zdjęcia produktu" hidden></button><small id="pImageFeedback" class="muted" role="status"></small></div><div class="full"><label id="pCategoriesLabel">Kategorie</label><div id="editCategories" class="checks" role="group" aria-labelledby="pCategoriesLabel"></div></div><div id="pServiceWrap" class="full form-section service-editor" hidden><h3>Usługa wykonania przedmiotu</h3><label class="check"><input id="pServiceEnabled" type="checkbox"> Oferuj wykonanie z naszego blueprintu</label><div id="pServiceFields" class="formgrid" hidden><div><label for="pServiceParam">Główny parametr</label><select id="pServiceParam"><option value="armor">Armor</option><option value="damage">Damage (%)</option><option value="none">Bez określonego parametru</option></select></div><div id="pServiceMaxWrap"><label for="pServiceMax">Maksymalna wartość (opcjonalnie)</label><input id="pServiceMax" type="number" min="0.0001" step="any" placeholder="np. 352,7"></div><div id="pServiceOwnWrap"><label for="pServiceOwn">Cena MAX (DD) — surowce klienta</label><input id="pServiceOwn" type="number" min="0" max="9999999999.99" step="0.01" placeholder="Wycena indywidualna"></div><div id="pServiceShopWrap"><label id="pServiceShopLabel" for="pServiceShop">Cena MAX (DD) — nasze surowce</label><input id="pServiceShop" type="number" min="0" max="9999999999.99" step="0.01" placeholder="Wycena indywidualna"></div><div id="pSaddleRateNotice" class="full" hidden></div><small class="muted full">Klient może wybrać MAX albo zapytać o dostępne egzemplarze poniżej MAX. Nie podajesz receptury prywatnego blueprintu. Aby oferować również gotowe sztuki, dodaj zwykłe warianty w sekcji obok. Sama usługa nie wymaga wariantu.</small></div></div><div class="full product-publish-options"><div id="pUpcomingWrap"><label class="check"><input id="pUpcoming" type="checkbox"> Wkrótce – cały produkt</label><small class="muted">Użyj np. przy łączeniu statystyk bazowych. Blokuje zakup wszystkich wersji produktu, lecz pozwala oglądać poziom i statystyki dinozaura. Jeśli sprzedajesz już bazowe dinozaury, pozostaw odznaczone i oznacz tylko mutacje przy cenniku wariantu.</small></div><label id="pActiveWrap" class="check"><input id="pActive" type="checkbox" checked> Widoczny w katalogu po zapisaniu</label></div><button id="pSave" class="gold full" type="submit">Zapisz produkt</button></form></div>
 <div id="sellerVariantPanel" class="panel stack" hidden><h3>Warianty, statystyki i ceny</h3><div id="variantArea" class="muted">Najpierw zapisz lub wybierz produkt.</div></div>
 </div>
@@ -1408,6 +1435,9 @@ function gearGalleryCard(p,category){
  const service=craftService(p),ready=fromPrice(p),price=serviceMaxPrice(service),src=catalogProductPicture(p),sty=categoryStyle(category),label=service&&ready!=null?'Gotowe lub na zamówienie':service?'Wykonanie na zamówienie':'Gotowy przedmiot';
  return '<button type="button" class="saddle-card gear-card" style="--gear-color:'+sty.color+'" data-product="'+esc(p.id)+'"'+(service?' data-product-service="true"':'')+' aria-label="'+esc(p.name)+'"><span class="saddle-card-img">'+(src?'<img loading="lazy" src="'+src+'" alt="'+esc(p.name)+'">':'<span class="gear-image-placeholder" aria-label="Brak zdjęcia z gry">'+esc(sty.icon)+'</span>')+'</span><span class="saddle-card-info"><strong>'+esc(p.name)+'</strong><span class="saddle-availability">'+label+'</span>'+(service?'<span class="saddle-availability">'+esc(serviceMaxLabel(service))+'</span>':'')+'<span class="saddle-gallery-price">'+(service?(price==null?'Wycena indywidualna':'MAX od '+dd(price))+(ready!=null?' · Gotowe od '+dd(ready):''):(ready==null?'Brak ceny':'od '+dd(ready)))+'</span></span></button>';
 }
+function catalogDepartmentComingSoon(dept){
+ return state.loaded&&['blueprint','item','other'].includes(dept)&&!activeProducts().some(p=>!p.fam_replaced_by&&publicDepartment(p.product_type)===dept&&(dept==='other'||!isUpcoming(p)));
+}
 function renderCatalog(){
  if(/^(type|new|upcoming|facet|service):crafting(?::|$)/.test(state.filter))state.filter=validSavedFilter(state.filter);
  let dept=departmentFor(state.filter);
@@ -1417,7 +1447,7 @@ function renderCatalog(){
  const saddleView=state.filter==='facet:item:Siodła',gearView=dept==='item'&&state.filter.startsWith('facet:item:')&&PLAYER_GEAR_CATEGORIES.includes(state.filter.slice(11))?state.filter.slice(11):'',name=typeNames[dept],search=normalizeCatalogText($('search').value).trim().split(/\s+/).filter(Boolean),preview=state.filter.startsWith('upcoming:');
  $('catalogTitle').textContent=saddleView?EQUIPMENT_CATEGORY_TITLE:gearView||name;$('catalogPath').textContent=saddleView?name+' · '+EQUIPMENT_CATEGORY_TITLE:gearView?name+' · '+gearView:name;
  const filters=[['type:'+dept,'Wszystkie'],['new:'+dept,'Nowo dodane'],...departmentCategories(dept).map(n=>['facet:'+dept+':'+n,n]),...(['blueprint','item'].includes(dept)?[]:[['upcoming:'+dept,'Wkrótce']])];
- const pool=activeProducts().filter(p=>publicDepartment(p.product_type)===dept&&(preview?(isUpcoming(p)||productUpcomingTiers(p).length>0):!isUpcoming(p))).map(p=>({p,price:catalogPrice(p,preview,state.filter)}));
+ const pool=activeProducts().filter(p=>!p.fam_replaced_by&&publicDepartment(p.product_type)===dept&&(preview?(isUpcoming(p)||productUpcomingTiers(p).length>0):!isUpcoming(p))).map(p=>({p,price:catalogPrice(p,preview,state.filter)}));
  const budget=syncCatalogBudget(dept,preview);
  $('clearCatalogSearch').disabled=!$('search').value;
  $('clearCatalogPrice').disabled=!$('catalogPriceMin').value&&!$('catalogPriceMax').value&&!budget.error;
@@ -1433,9 +1463,10 @@ function renderCatalog(){
  $('saddleCatalogRate').hidden=!showRate;$('saddleCatalogRate').innerHTML=showRate?saddleRateMarkup():'';
  const count=saddleView?groups.length:items.length;
  $('catalogCount').textContent=count+' '+(saddleView?(count===1?'stworzenie':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'stworzenia':'stworzeń'):(count===1?'produkt':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'produkty':'produktów'));
- const limited=search.length>0||hasBudget;
- $('products').classList.toggle('saddle-gallery',saddleView||!!gearView);$('products').classList.toggle('gear-gallery',!!gearView);
- $('products').innerHTML=count?(saddleView?groups.map(saddleCard).join(''):gearView?items.map(p=>gearGalleryCard(p,gearView)).join(''):items.map(p=>card(p,preview,state.filter)).join('')):'<div class="empty full">'+(budget.error?'Popraw zakres cen.':limited?'Brak produktów pasujących do wyszukiwania lub ceny.':saddleView?'Brak dostępnego wyposażenia stworzeń.':preview?'Nie ma jeszcze zapowiedzi.':'Brak produktów w tej kategorii.')+'</div>';
+ const limited=search.length>0||hasBudget,comingSoon=catalogDepartmentComingSoon(dept);
+ $('catalogTools').hidden=comingSoon;$('filters').hidden=comingSoon;$('catalogCount').hidden=comingSoon;
+ $('products').classList.toggle('saddle-gallery',!comingSoon&&(saddleView||!!gearView));$('products').classList.toggle('gear-gallery',!comingSoon&&!!gearView);
+ $('products').innerHTML=comingSoon?'<section class="catalog-coming-soon full" role="status"><h3>Wkrótce</h3><p>Przygotowujemy ofertę w tym dziale. Pierwsze produkty pojawią się tutaj, gdy będą gotowe do sprzedaży. Zajrzyj ponownie!</p><button type="button" class="ghost tiny" data-scroll-departments>Przejdź do pozostałych działów</button></section>':count?(saddleView?groups.map(saddleCard).join(''):gearView?items.map(p=>gearGalleryCard(p,gearView)).join(''):items.map(p=>card(p,preview,state.filter)).join('')):'<div class="empty full">'+(budget.error?'Popraw zakres cen.':limited?'Brak produktów pasujących do wyszukiwania lub ceny.':saddleView?'Brak dostępnego wyposażenia stworzeń.':preview?'Nie ma jeszcze zapowiedzi.':'Brak produktów w tej kategorii.')+'</div>';
  syncNavigation();if(state.page==='catalog')rememberBrowsingView();
 }
 $('search').addEventListener('input',updateCatalogFilters);
@@ -2333,7 +2364,116 @@ $('homeAppearanceForm').onsubmit=async e=>{
 function sellerTab(tab){hideSellerHover();if(['roles','appearance'].includes(tab)&&state.role!=='admin')tab='products';state.sellerTab=tab;for(const t of sellerViewTabs){$('seller'+t[0].toUpperCase()+t.slice(1)).hidden=t!==tab;$('tab'+t[0].toUpperCase()+t.slice(1)).classList.toggle('selected',t===tab)}if(tab==='saddles')renderSaddleRoster();if(tab==='gear')renderGearRoster();if(tab==='orders')loadOrders(true);if(tab==='roles'&&state.role==='admin')loadRoles();if(tab==='appearance'&&state.role==='admin'&&(!homeEditorReady||homeEditorOwner!==state.session?.user?.id))loadHomeSettings(true);if(state.page==='seller')rememberBrowsingView()}
 $('tabProducts').onclick=()=>sellerTab('products');$('tabSaddles').onclick=()=>sellerTab('saddles');$('tabGear').onclick=()=>sellerTab('gear');$('tabOrders').onclick=()=>sellerTab('orders');$('tabRoles').onclick=()=>sellerTab('roles');$('tabAppearance').onclick=()=>sellerTab('appearance');
 let sellerPicker={dept:'dino',category:'',status:'current',search:''},sellerEditorShowing=false,sellerMatchingIds=new Set();
-function resetSellerProductPicker(){sellerPicker={dept:'dino',category:'',status:'current',search:''};sellerEditorShowing=false;sellerMatchingIds=new Set();}
+function resetSellerProductPicker(){sellerPicker={dept:'dino',category:'',status:'current',search:''};sellerEditorShowing=false;sellerMatchingIds=new Set();ensureBulkOfferOwner();}
+let bulkOfferOwner=null,bulkOfferSelected=new Set(),bulkOfferScopeKey='',bulkOfferStatus={text:'',error:false},bulkOfferBusy=false;
+function ensureBulkOfferOwner(){
+ const owner=isSeller()?state.session.user.id:null;
+ if(owner!==bulkOfferOwner){bulkOfferOwner=owner;bulkOfferSelected.clear();bulkOfferScopeKey='';bulkOfferStatus={text:'',error:false};}
+ return owner;
+}
+function bulkOfferCandidates(){return isSeller()?sellerFilteredProducts().filter(p=>!p.fam_replaced_by):[];}
+function bulkOfferTargets(next){
+ const rows=bulkOfferCandidates(),ids=bulkOfferSelected;
+ return rows.filter(p=>(!ids.size||ids.has(p.id))&&!!p.active!==next);
+}
+function bulkOfferScopeText(){
+ const bits=[typeNames[sellerPicker.dept]||'Pozostałe',sellerPicker.category?displayCategoryName(sellerPicker.category):'Wszystkie podkategorie',sellerPicker.status==='visible'?'Widoczne':sellerPicker.status==='hidden'?'Ukryte':'Widoczne i ukryte'];
+ if(sellerPicker.search.trim())bits.push('Szukaj: '+sellerPicker.search.trim());return bits.join(' · ');
+}
+function syncBulkOfferControls(){
+ if(!$('bulkOfferPanel'))return;
+ const owner=ensureBulkOfferOwner(),rows=bulkOfferCandidates(),valid=new Set(rows.map(p=>p.id)),busy=bulkOfferBusy||productSaveBusy||productImageLoading;
+ for(const id of bulkOfferSelected)if(!valid.has(id))bulkOfferSelected.delete(id);
+ const hidden=rows.filter(p=>!p.active).length,active=rows.length-hidden,selected=bulkOfferSelected.size,hide=bulkOfferTargets(false).length,restore=bulkOfferTargets(true).length,scope=selected?'zaznaczone':'wszystkie wyniki';
+ $('bulkOfferSummary').textContent=rows.length?'(widoczne: '+active+' · ukryte: '+hidden+')':'(brak produktów)';
+ $('bulkOfferScope').textContent=bulkOfferScopeText();
+ $('bulkOfferSelection').textContent=selected?'Zaznaczono: '+selected+' z '+rows.length:'Brak zaznaczenia — działanie na wszystkich wynikach';
+ $('bulkOfferSelectAll').disabled=busy||!owner||!rows.length||selected===rows.length;
+ $('bulkOfferClear').disabled=busy||!selected;
+ $('bulkOfferHide').disabled=busy||!owner||!hide;
+ $('bulkOfferRestore').disabled=busy||!owner||!restore;
+ $('bulkOfferHide').textContent='Ukryj '+scope+' ('+hide+')';
+ $('bulkOfferRestore').textContent='Przywróć '+scope+' ('+restore+')';
+ $('bulkOfferList').inert=busy;
+ $('bulkOfferList').querySelectorAll('input[data-bulk-offer-id]').forEach(input=>{input.checked=bulkOfferSelected.has(input.dataset.bulkOfferId);input.disabled=busy;});
+ $('bulkOfferStatus').hidden=!bulkOfferStatus.text;$('bulkOfferStatus').textContent=bulkOfferStatus.text;$('bulkOfferStatus').className=bulkOfferStatus.error?'bad':'muted';
+}
+function renderBulkOffers(products=bulkOfferCandidates()){
+ if(!$('bulkOfferPanel'))return;
+ const owner=ensureBulkOfferOwner(),scope=JSON.stringify(sellerPicker),rows=products.filter(p=>!p.fam_replaced_by);
+ if(scope!==bulkOfferScopeKey){bulkOfferScopeKey=scope;bulkOfferSelected.clear();bulkOfferStatus={text:'',error:false};}
+ $('bulkOfferPanel').hidden=!owner||sellerPicker.status==='archived';
+ if(!owner||sellerPicker.status==='archived')return;
+ $('bulkOfferList').innerHTML=rows.length?rows.map(p=>'<label class="bulk-offer-entry"><input type="checkbox" data-bulk-offer-id="'+esc(p.id)+'" aria-label="'+esc('Zaznacz '+p.name)+'"'+checked(bulkOfferSelected.has(p.id))+'><strong>'+esc(p.name)+'</strong><small class="'+(p.active?'good':'muted')+'">'+(p.active?(isUpcoming(p)?'Wkrótce':'Widoczny'):'Ukryty')+'</small></label>').join(''):'<p class="muted" style="margin:0">Brak istniejących produktów do zmiany widoczności.</p>';
+ syncBulkOfferControls();
+}
+function selectBulkOffer(id,selected){
+ if(!ensureBulkOfferOwner()||productSaveBusy||productImageLoading||bulkOfferBusy||!bulkOfferCandidates().some(p=>p.id===id))return false;
+ if(selected)bulkOfferSelected.add(id);else bulkOfferSelected.delete(id);
+ syncBulkOfferControls();return true;
+}
+function selectAllBulkOffers(){
+ if(!ensureBulkOfferOwner()||productSaveBusy||productImageLoading||bulkOfferBusy)return false;
+ bulkOfferSelected=new Set(bulkOfferCandidates().map(p=>p.id));syncBulkOfferControls();return true;
+}
+function clearBulkOffers(){
+ if(!ensureBulkOfferOwner()||productSaveBusy||productImageLoading||bulkOfferBusy)return false;
+ bulkOfferSelected.clear();syncBulkOfferControls();return true;
+}
+async function setBulkOfferVisibility(next){
+ const owner=ensureBulkOfferOwner();
+ if(!owner||!state.db||productSaveBusy||productImageLoading||bulkOfferBusy||typeof next!=='boolean')return false;
+ const targets=bulkOfferTargets(next),explicit=bulkOfferSelected.size>0,scope=bulkOfferScopeText(),db=state.db;
+ if(!targets.length)return false;
+ const names=targets.slice(0,8).map(p=>p.name).join(', ')+(targets.length>8?' i '+(targets.length-8)+' kolejnych':'');
+ if(!confirm((next?'Przywrócić do oferty':'Ukryć w sklepie')+' '+targets.length+' produktów?\n'+scope+'\n'+(explicit?'Zaznaczone produkty: ':'Wszystkie pasujące produkty: ')+names+'\n'+(next?'Produkty, również ukryte szkice, staną się widoczne dla klientów.':'Produkty znikną z katalogu. Ceny, warianty i historia zamówień pozostaną zachowane.')))return false;
+ const ids=targets.map(p=>p.id),confirmed=new Set(),owns=()=>isSeller()&&state.session?.user?.id===owner&&state.db===db;
+ let error='',refreshError='';
+ bulkOfferBusy=true;productSaveBusy=true;$('productForm').inert=true;$('sellerVariantPanel').inert=true;$('pSave').disabled=true;
+ bulkOfferStatus={text:'Zmiana widoczności…',error:false};syncProductVisibilityControls();
+ try{
+  // Write only the existing visibility flag. Batches bound the request URL; compare-and-set
+  // guards against concurrent changes and never touches archived rows.
+  for(let offset=0;offset<ids.length;offset+=40){
+   if(!owns())return false;
+   const batch=ids.slice(offset,offset+40);
+   const result=unpack(await db.from('products').update({active:next}).in('id',batch).eq('active',!next).is('fam_replaced_by',null).select('id,active'));
+   if(!owns())return false;
+   if(!Array.isArray(result))throw Error('Nie potwierdzono operacji przez bazę danych.');
+   for(const row of result)if(batch.includes(row.id)&&row.active===next){
+    confirmed.add(row.id);const current=productBy(row.id);if(current)current.active=next;
+    const draft=drafts.forms['product:'+row.id];if(draft&&typeof draft==='object')draft['id:pActive']=next;
+    if(state.editingProduct===row.id)$('pActive').checked=next;
+   }
+   persistDrafts();
+   if(batch.some(id=>!confirmed.has(id)))error='Nie wszystkie produkty zmieniły stan — część mogła zostać zmieniona przez innego sprzedawcę lub nie masz uprawnień.';
+   bulkOfferStatus={text:'Zmieniono: '+confirmed.size+' z '+ids.length,error:false};syncBulkOfferControls();
+  }
+ }catch(e){error=e?.message||String(e);}
+ finally{
+  try{if(owns()){
+   // Reload on partial failure so the next attempt uses the actual server state.
+   if(error)try{await loadData();}catch(e){refreshError=e?.message||String(e);}
+   if(owns()){
+    if(!next&&(confirmed.has(state.config?.product_id)||confirmed.has(serviceProductId))){$('configDialog').close();state.config=null;serviceProductId=null;}
+    bulkOfferSelected=new Set(ids.filter(id=>!confirmed.has(id)));
+    const remaining=ids.length-confirmed.size;
+    bulkOfferStatus={text:(next?'Przywrócono':'Ukryto')+' '+confirmed.size+' z '+ids.length+' ofert.'+(remaining?' Nie potwierdzono zmiany '+remaining+' ofert.':'')+(error?' '+error:'')+(refreshError?' Nie udało się odświeżyć: '+refreshError:''),error:!!error||!!refreshError||remaining>0};
+    // Keep the filters and all unsaved editor fields intact.
+    if(state.editingProduct&&ids.includes(state.editingProduct))$('pActive').checked=!!productBy(state.editingProduct)?.active;
+    renderProductSelector();renderHome();renderCatalog();updateCartHeader();if(state.page==='cart')renderCart();
+    showToast(bulkOfferStatus.text,bulkOfferStatus.error);
+   }
+  }}finally{
+   bulkOfferBusy=false;productSaveBusy=false;$('productForm').inert=false;$('sellerVariantPanel').inert=false;$('pSave').disabled=!!productBy(state.editingProduct)?.fam_replaced_by||productImageLoading;
+   syncProductVisibilityControls();if(owns()&&state.sellerTab==='saddles')renderSaddleRoster();if(owns()&&state.sellerTab==='gear')renderGearRoster();
+  }
+ }
+ return owns()&&confirmed.size===ids.length&&!error;
+}
+$('bulkOfferList').addEventListener('change',e=>{const el=e.target.closest('input[data-bulk-offer-id]');if(el)selectBulkOffer(el.dataset.bulkOfferId,el.checked);});
+$('bulkOfferSelectAll').onclick=selectAllBulkOffers;$('bulkOfferClear').onclick=clearBulkOffers;
+$('bulkOfferHide').onclick=()=>setBulkOfferVisibility(false);$('bulkOfferRestore').onclick=()=>setBulkOfferVisibility(true);
 function sellerProductDept(p){const dept=publicDepartment(p.product_type);return publicDepartments.some(([k])=>k===dept)?dept:'other';}
 function sellerProductCategories(dept){return [...new Set([...departmentCategories(dept),...(!['item','blueprint'].includes(dept)?['Wkrótce']:[])])];}
 function sellerProductFacetMatches(p,category){
@@ -2369,7 +2509,7 @@ function syncSellerPickerLock(){
  for(const id of ['dinoRosterSearch','gearProductRosterSearch'])$(id).disabled=busy;
  for(const id of ['clearSellerProductSearch','clearDinoRosterSearch','clearGearProductRosterSearch'])$(id).disabled=busy||!sellerPicker.search;
  $('editProduct').disabled=busy||!sellerMatchingIds.size;
- $('sellerProductDepartments').querySelectorAll?.('button').forEach(b=>b.disabled=busy);syncDinoBatch();syncGearProductBatch();
+ $('sellerProductDepartments').querySelectorAll?.('button').forEach(b=>b.disabled=busy);syncDinoBatch();syncGearProductBatch();syncBulkOfferControls();
 }
 function syncSellerEditorPresentation(){
  const p=productBy(state.editingProduct);
@@ -2402,7 +2542,7 @@ function renderProductSelector(){
  select.value=selected;
  $('sellerProductCount').textContent=products.length+' '+(products.length===1?'produkt':products.length%10>=2&&products.length%10<=4&&!(products.length%100>=12&&products.length%100<=14)?'produkty':'produktów');
  $('sellerNewProduct').textContent=drafts.forms['product:new']?'+ Wznów szkic produktu':'+ Dodaj nowy produkt';
- renderDinoRoster();renderGearProductRoster();syncSellerPickerLock();syncSellerEditorPresentation();
+ renderDinoRoster();renderGearProductRoster();renderBulkOffers(products);syncSellerPickerLock();syncSellerEditorPresentation();
 }
 const DINO_ROSTER_EXTRA=Object.freeze(["S-Castoroides", "Deinosuchus", "Moschops", "Doedicurus", "S-Mantis", "Deinotherium", "Achatina", "Araneo", "Helicoprion", "Xiphactinus", "Ravager", "Karkinos", "Shinehorn", "Glowtail", "Roll Rat", "Featherlight", "Acrocanthosaurus", "Archelon", "Ceratosaurus", "Enigmasaur", "Cryolophosaurus", "Dreadmare", "Fasolasuchus", "Aberrant Fasolasuchus", "Aberrant Gigantoraptor", "Boaratos", "Grand Tortugar", "Ice Wyvern", "Umbra", "Gasbags", "Desmodus", "Velonasaur", "Snow Owl", "Allosaurus", "Chalicotherium", "Concavenator", "Gallimimus", "Equus", "Morellatops", "Deinonychus", "Fire Wyvern", "Gargantar", "Griffin", "Khoron", "S-Khoron", "S-Lumina", "S-Umbra", "S-Qilin", "Magmasaurus", "Malwyn"].concat(['Ovis','Pyromane','Dodo','Ferox','Dung Beetle','Direwolf','Hyaenodon','Diplocaulus','Pegomastax','Troodon','Compy','Archaeopteryx','Lystrosaurus','S-Unicorn','Dilophosaur','Aberrant Dire Bear','Kentrosaurus','X-Yutyrannus','Elderclaw','Microraptor','Dimorphodon','Dimetrodon','Tek Rex','Tek Triceratops','S-Rex','S-Argentavis','S-Megatherium','S-Rhyniognatha','S-Fire Wyvern','S-Lightning Wyvern','Autumn Drakeling','Spring Drakeling','Bulbdog','Cat','Otter','Veilwyn','Zuffin','Magmasaurus','Maewing','Griffin','Wyvern','Lightning Wyvern','Fire Wyvern','Ice Wyvern','Poison Wyvern','S-Poison Wyvern','Oviraptor','Water Jug Bug','Parrot','S-Shinehorn','Ichthyornis','Winter Drakeling','Hesperornis','Jerboa','Anglerfish','X-Megalodon','X-Ichthyosaurus']));
 let dinoBatchOwner=null,dinoBatchSelected=new Map(),dinoBatchCategories=new Set(),dinoBatchBusy=false,dinoBatchStatus={text:'',error:false};
