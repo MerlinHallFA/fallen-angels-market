@@ -710,6 +710,12 @@ header{
  background:radial-gradient(ellipse at 50% 100%,rgba(174,65,33,.12),transparent 70%),linear-gradient(140deg,#1d344042,#14202c70);
 }
 footer{border-top-color:#49372e}
+/* Optional, mutually exclusive gender tiles. Both may stay unchecked. */
+.dino-config .dino-gender-group input[type=checkbox]{appearance:none;flex:none;width:15px;height:15px;padding:0;margin:0;border:1px solid #7e9aa8;border-radius:4px;background:#10232d;min-height:0;display:grid;place-content:center}
+.dino-config .dino-gender-group input[type=checkbox]:checked{border-color:var(--ember-light);background:var(--ember-light)}
+.dino-config .dino-gender-group input[type=checkbox]:checked::after{content:"";width:7px;height:4px;border-left:2px solid #38251b;border-bottom:2px solid #38251b;transform:rotate(-45deg) translateY(-1px)}
+.dino-config .dino-gender-group input[type=checkbox]:focus-visible{outline:2px solid #c5ebf5;outline-offset:3px}
+.dino-config .dino-gender-hint{margin:5px 0 0;font-size:12px;color:#b5c8d3;line-height:1.35}
 </style>
 </head>
 <body>
@@ -934,6 +940,11 @@ const statShortNames={health:'HP',melee_damage:'DMG',stamina:'ST',weight:'WG',ox
 // Zachowujemy klucz bazy „egg” dla zgodności z istniejącymi zamówieniami.
 const stages={adult:'Dorosły',egg:'Wyklucie przy odbiorze (imprint kupującego)'};
 const genders={male:'Samiec',female:'Samica'};
+// Brak preferencji jest reprezentowany jako null, a nie jako konkretna płeć.
+function dinoAvailableGenders(v){return ['male','female'].filter(g=>(v?.available_genders||[]).includes(g))}
+function dinoGenderAllowed(v,gender){const allowed=dinoAvailableGenders(v);return allowed.length>0&&(gender==null||allowed.includes(gender))}
+function dinoGenderLabel(gender,stage){return stage==='egg'?'':gender==null&&stage==='adult'?'Płeć dowolna':genders[gender]||'';}
+
 const statuses={pending:'Oczekujące',accepted:'Przyjęte',in_progress:'W realizacji',ready:'Gotowe do odbioru',completed:'Zrealizowane',cancelled:'Anulowane'};
 const state={db:null,session:null,role:'buyer',products:[],variants:[],prices:[],categories:[],links:[],filter:'type:dino',catalogPriceScope:'',catalogSort:'az',page:'home',sellerTab:'products',cart:[],editOrder:null,myOrders:[],sellerOrders:[],config:null,editingProduct:null,editingVariant:null,loaded:false,busy:false};
 // Lokalny szkic formularza sprzedawcy (oddzielnie dla konta).
@@ -1067,9 +1078,9 @@ function lineInfo(line){
  if(p.product_type==='dino'){
   const stats=Array.isArray(o.stats)?o.stats:[],tier=Number(o.mutation_tier),s={...o,mutation_tier:tier,stats};
   const match=priceLookup(v.id,s);const unique=new Set(stats).size===stats.length;
-  valid=!!(v.configurable&&v.base_level>0&&match&&unique&&stats.every(key=>(v.available_mutation_stats||[]).includes(key))&&[0,98,255].includes(tier)&&(tier?stats.length>=1:!stats.length)&&typeof o.neutered==='boolean'&&!(tier===255&&!o.neutered)&&(v.available_life_stages||[]).includes(o.life_stage)&&(o.life_stage==='egg'?o.gender==null:(v.available_genders||[]).includes(o.gender)));
+  valid=!!(v.configurable&&v.base_level>0&&match&&unique&&stats.every(key=>(v.available_mutation_stats||[]).includes(key))&&[0,98,255].includes(tier)&&(tier?stats.length>=1:!stats.length)&&typeof o.neutered==='boolean'&&!(tier===255&&!o.neutered)&&(v.available_life_stages||[]).includes(o.life_stage)&&(o.life_stage==='egg'?o.gender==null:dinoGenderAllowed(v,o.gender)));
   price=match?Number(match.price_dd):Number(line.expected_unit_price_dd)||0;
-  desc=[v.variant_name,'Poziom '+(Number(v.base_level)+tier*stats.length),tier===0?'Bez mutacji':mutationTierName(tier)+' · '+stats.map(x=>statNames[x]||x).join(', '),o.neutered?'Kastrat':'Niekastrat',stages[o.life_stage],genders[o.gender]].filter(Boolean).join(' • ');
+  desc=[v.variant_name,'Poziom '+(Number(v.base_level)+tier*stats.length),tier===0?'Bez mutacji':mutationTierName(tier)+' · '+stats.map(x=>statNames[x]||x).join(', '),o.neutered?'Kastrat':'Niekastrat',stages[o.life_stage],dinoGenderLabel(o.gender,o.life_stage)].filter(Boolean).join(' • ');
  }else{desc=[v.variant_name,v.quality,v.armor!=null?'Pancerz '+v.armor:null,v.weapon_damage!=null?'DMG '+v.weapon_damage:null].filter(Boolean).join(' • ')||'Standardowy';if(limited(p,v)&&availableStock(v)<line.quantity){valid=false;reason='Za mało egzemplarzy';}}
  return {name:p.name,desc,valid:valid&&!preview,preview,previewPrice:preview&&valid,price,reason:wholeUpcoming?'Produkt zapowiedziany — będzie dostępny wkrótce':tierUpcoming?'Wybrane mutacje są w przygotowaniu — możesz obejrzeć konfigurację, ale jeszcze nie zamówić.':reason||(valid?'':'Konfiguracja niedostępna'),v,p};
 }
@@ -1676,7 +1687,7 @@ function resetConfig(v,preferUpcoming=false){
  const p=productBy(v.product_id),tiers=configTiers(v),pending=upcomingMutationTiers(v);
  const purchasable=tiers.find(t=>configPriceRows(v,t).some(r=>priceRowCanSell(v,r)));
  const tier=preferUpcoming&&pending.length?pending[0]:(purchasable??tiers[0]??0);
- const c={product_id:p.id,variant_id:v.id,tier,stats:[],neutered:false,stage:(v.available_life_stages||[]).includes('adult')?'adult':(v.available_life_stages||[])[0]??'',gender:(v.available_genders||[])[0]??'',quantity:1,preferUpcoming};
+ const c={product_id:p.id,variant_id:v.id,tier,stats:[],neutered:false,stage:(v.available_life_stages||[]).includes('adult')?'adult':(v.available_life_stages||[])[0]??'',gender:null,quantity:1,preferUpcoming};
  applyConfigTier(c,v,tier);state.config=c;
 }
 let serviceProductId=null,configPhoto={title:'',src:'',equipment:null};
@@ -1763,7 +1774,7 @@ $('configBody').addEventListener('click',async e=>{
  if(e.target.id==='serviceReady'&&serviceProductId){const p=productBy(serviceProductId),v=p&&variantsFor(p.id)[0];if(v){serviceProductId=null;resetConfig(v);renderConfig()}return}
  if(e.target.id==='svcCopy'&&serviceProductId){const quote=syncServiceQuote();if(!quote?.text)return;try{await navigator.clipboard.writeText(quote.text);showToast('Skopiowano zapytanie. Wklej je na Discordzie.')}catch{$('svcText').focus();$('svcText').select();showToast('Zaznaczono treść zapytania — skopiuj ją ręcznie.')}}
 });
-function cfgOptions(c){return {mutation_tier:c.tier,stats:c.tier?[...c.stats].sort():[],neutered:c.neutered,gender:c.stage==='egg'?null:c.gender,life_stage:c.stage}}
+function cfgOptions(c){return {mutation_tier:c.tier,stats:c.tier?[...c.stats].sort():[],neutered:c.neutered,gender:c.stage==='egg'?null:(c.gender??null),life_stage:c.stage}}
 /* Statystyki kupującego: karta pokazuje bazę, wybraną mutację i wynik bez zmiany modelu cen. */
 const dinoStatMeta=[
  ['health','Zdrowie','✚','#ff7883'],
@@ -1789,11 +1800,12 @@ function renderDinoStats(v,c){
  return '<section class="dino-stats-panel'+(tier?'':' gene-base-only')+'" aria-labelledby="dinoStatsHeading">'+header+headings+'<div class="gene-profile">'+rows+'</div></section>';
 }
 function configChoiceGroup(id,title,choices,current,extra=''){
+ const optionalGender=id==='cfgGender';
  const tiles=choices.map(([value,label,detail=''],i)=>{
   const selected=String(value)===String(current);
-  return '<label class="dino-choice'+(selected?' is-selected':'')+'"><input type="radio" name="'+esc(id)+'" id="'+esc(id+'-'+i)+'" value="'+esc(value)+'"'+(detail?' aria-label="'+esc(label+' — '+detail)+'"':'')+checked(selected)+'><span class="dino-choice-text">'+esc(label)+(detail?'<span class="dino-choice-detail">'+esc(detail)+'</span>':'')+'</span></label>';
+  return '<label class="dino-choice'+(selected?' is-selected':'')+'"><input type="'+(optionalGender?'checkbox':'radio')+'" name="'+esc(id)+'" id="'+esc(id+'-'+i)+'" value="'+esc(value)+'"'+(detail?' aria-label="'+esc(label+' — '+detail)+'"':'')+checked(selected)+'><span class="dino-choice-text">'+esc(label)+(detail?'<span class="dino-choice-detail">'+esc(detail)+'</span>':'')+'</span></label>';
  }).join('');
- return '<fieldset class="dino-choice-group '+extra+'" id="'+esc(id)+'"><legend>'+esc(title)+'</legend>'+(tiles?'<div class="dino-choices" style="--choice-count:'+Math.min(3,choices.length)+'">'+tiles+'</div>':'<div class="dino-choice-empty">Niedostępne</div>')+'</fieldset>';
+ return '<fieldset class="dino-choice-group '+extra+'" id="'+esc(id)+'"><legend>'+esc(title)+'</legend>'+(tiles?'<div class="dino-choices" style="--choice-count:'+Math.min(3,choices.length)+'">'+tiles+'</div>':'<div class="dino-choice-empty">Niedostępne</div>')+(optionalGender&&tiles?'<p class="dino-gender-hint">Bez zaznaczenia — płeć dowolna.</p>':'')+'</fieldset>';
 }
 function dinoVariantPicker(p,v,vs){
  if(vs.length>1)return '<div><label for="cfgVariant">Wariant / poziom bazowy</label><select id="cfgVariant">'+vs.map(x=>option(x.id,[x.variant_name||'Standardowy','Poziom '+x.base_level].join(' • '),x.id===v.id)).join('')+'</select></div>';
@@ -1812,12 +1824,16 @@ function renderConfig(){
   if(!casts.includes(c.neutered))c.neutered=casts[0]??false;
   const availableStages=v.available_life_stages||[];
   if(!availableStages.includes(c.stage))c.stage=availableStages[0]??'';
-  if(!(v.available_genders||[]).includes(c.gender))c.gender=(v.available_genders||[])[0]??'';
+  if(c.gender==null||!dinoAvailableGenders(v).includes(c.gender))c.gender=null;
   html+='<div class="dino-config-main"><section class="dino-config-panel dino-config-pickers">'+dinoVariantPicker(p,v,vs)+configChoiceGroup('cfgTier','Mutacje',allowedTiers.map(t=>[t,mutationTierName(t),tierSuffix(v,t).replace(/^ — /,'')]),c.tier,'dino-tier-group')+'</section>';
   if(isUpcoming(p)||isMutationUpcoming(v,c.tier,c.stats))html+='<p class="mutation-preview-notice">'+(isUpcoming(p)?'Zapowiedź produktu.':'Mutacje w przygotowaniu.')+' Możesz sprawdzić poziom, statystyki i planowaną cenę. Zakup tej konfiguracji nie jest jeszcze możliwy.</p>';
   html+=renderDinoStats(v,c);
   html+='<section class="dino-config-panel dino-option-panel"><h3>Opcje stworzenia</h3><div class="dino-options-grid">';
-  if(c.stage!=='egg')html+=configChoiceGroup('cfgGender','Płeć',(v.available_genders||[]).map(g=>[g,(g==='male'?'♂ ':g==='female'?'♀ ':'')+(genders[g]||g)]),c.gender);
+  if(c.stage!=='egg'){
+   const allowedGenders=dinoAvailableGenders(v);
+   const genderTiles=allowedGenders.map(g=>[g,(g==='male'?'♂ ':'♀ ')+genders[g]]);
+   html+=configChoiceGroup('cfgGender','Płeć (opcjonalnie)',genderTiles,c.gender,'dino-gender-group');
+  }
   html+=configChoiceGroup('cfgCast','Rozmnażanie',casts.map(b=>[String(b),b?'Kastrowany':'Niekastrowany']),String(c.neutered));
   html+=configChoiceGroup('cfgStage','Forma odbioru',availableStages.map(s=>[s,s==='egg'?'Do wyklucia':stages[s]||s]),c.stage,c.stage==='egg'?'':'dino-stage-wide')+'</div></section>';
   if(c.stage==='egg')html+='<p class="notice">Sprzedawca wykluwa stworzenie podczas odbioru. Kupujący przejmuje je i sam wykonuje imprint. Jajo nie jest przedmiotem sprzedaży.'+(c.neutered?' Kastrację należy uzgodnić przy odbiorze i potwierdzić przed zakończeniem transakcji.':'')+'</p>';
@@ -1858,9 +1874,9 @@ $('configBody').addEventListener('input',e=>{
 $('configBody').addEventListener('change',e=>{
  const c=state.config;if(!c)return;const t=e.target,v=variantBy(c.variant_id),p=productBy(c.product_id);
  if(!v||!p)return;
- const radio=t.type==='radio'&&['cfgTier','cfgCast','cfgStage','cfgGender'].includes(t.name),field=radio?t.name:t.id;
+ const radio=t.type==='radio'&&['cfgTier','cfgCast','cfgStage'].includes(t.name),genderToggle=t.type==='checkbox'&&t.name==='cfgGender',field=radio||genderToggle?t.name:t.id;
  if(radio&&!t.checked)return;
- const restoreRadio=radio&&document.activeElement===t;
+ const restoreRadio=(radio||genderToggle)&&document.activeElement===t;
  if(field==='cfgVariant'){
   const next=variantsFor(p.id).find(x=>x.id===t.value);if(!next)return;
   const editIndex=c.editIndex;resetConfig(next,c.preferUpcoming===true);if(editIndex!=null)state.config.editIndex=editIndex;
@@ -1868,7 +1884,7 @@ $('configBody').addEventListener('change',e=>{
  else if(t.dataset?.stat){const key=t.dataset.stat;if(c.tier&&(v.available_mutation_stats||[]).includes(key)){if(t.checked)c.stats=[...new Set([...c.stats,key])];else c.stats=c.stats.filter(x=>x!==key)}}
  else if(field==='cfgCast'){if(availableConfigCasts(p,v,c.tier).includes(t.value==='true'))c.neutered=t.value==='true'}
  else if(field==='cfgStage'){if((v.available_life_stages||[]).includes(t.value))c.stage=t.value}
- else if(field==='cfgGender'){if((v.available_genders||[]).includes(t.value))c.gender=t.value}
+ else if(field==='cfgGender'){if(c.stage!=='egg'&&dinoAvailableGenders(v).includes(t.value)){if(t.checked)c.gender=t.value;else if(c.gender===t.value)c.gender=null}}
  else if(field==='cfgQty'){
   if(p.product_type==='dino'&&t.type==='number'){
    const value=syncDinoConfigQuantity(t,c,v,p);t.value=String(value);return;
@@ -1904,7 +1920,7 @@ function openCartLine(index){
  const line=state.cart[index],v=line&&variantBy(line.variant_id),p=v&&productBy(v.product_id);
  if(!p||!v||!p.active||!v.active||isUpcoming(p))return showToast('Ten wariant nie jest dostępny. Usuń pozycję lub wybierz inny z oferty.',true);
  serviceProductId=null;resetConfig(v);const c=state.config,o=line.options||{};
- if(p.product_type==='dino'){c.tier=Number(o.mutation_tier);c.stats=Array.isArray(o.stats)?[...o.stats]:[];c.neutered=o.neutered===true;c.stage=o.life_stage;c.gender=o.gender;}
+ if(p.product_type==='dino'){c.tier=Number(o.mutation_tier);c.stats=Array.isArray(o.stats)?[...o.stats]:[];c.neutered=o.neutered===true;c.stage=o.life_stage;c.gender=o.gender??null;}
  c.quantity=line.quantity;c.editIndex=index;
  setProductConfigHeader(p);renderConfig();$('configDialog').showModal();
 }
@@ -2084,7 +2100,7 @@ function beginOrderEdit(order){
  const lines=order.order_items||[];if(!lines.length)return showToast('Brak pozycji zamówienia.',true);
  const reserved={};for(const l of lines){if(l.variant_id)reserved[l.variant_id]=(reserved[l.variant_id]||0)+Number(l.reserved_stock||0)}
  state.editOrder={id:order.id,number:playerOrderNumber(order),label:playerOrderLabel(order),revision:order.order_revision,owner:state.session.user.id,normalCart:state.cart,normalFields:checkoutValues(),reserved};
- state.cart=lines.map(l=>{const o=l.selected_options||{};return {variant_id:l.variant_id,name:l.product_name,quantity:l.quantity,expected_unit_price_dd:Number(l.unit_price_dd),options:o.base_level!=null?{mutation_tier:o.mutation_tier,stats:o.stats||[],neutered:o.neutered,gender:o.gender,life_stage:o.life_stage}:{}}});
+ state.cart=lines.map(l=>{const o=l.selected_options||{};return {variant_id:l.variant_id,name:l.product_name,quantity:l.quantity,expected_unit_price_dd:Number(l.unit_price_dd),options:o.base_level!=null?{mutation_tier:o.mutation_tier,stats:o.stats||[],neutered:o.neutered,gender:o.gender??null,life_stage:o.life_stage}:{}}});
  fillCheckout(order);setPage('cart');
 }
 $('discardOrderEdit').onclick=()=>{if(!state.editOrder||state.busy||!confirm('Porzucić niezapisane zmiany? Zamówienie pozostanie bez zmian.'))return;finishOrderEdit();setPage('orders')};
@@ -2279,7 +2295,7 @@ async function syncAuth(session){
  if(state.page==='orders')loadOrders(false);
  if(!sameUser&&session)refreshDiscordProfile();
 }
-function orderDetails(i){const o=i.selected_options||{};if(o.base_level!=null)return [i.variant_name,'Poziom '+o.final_level,o.mutation_tier?('Mutacje '+o.mutation_tier+' ('+(o.stats||[]).map(k=>statNames[k]||k).join(', ')+')'):'Bez mutacji',o.neutered?'Kastrat':'Niekastrat',genders[o.gender],stages[o.life_stage]].filter(Boolean).join(' • ');return [i.variant_name,o.quality,o.armor!=null?'Pancerz '+o.armor:null,o.weapon_damage!=null?'DMG '+o.weapon_damage:null,o.durability!=null?'Wytrzymałość '+o.durability:null].filter(Boolean).join(' • ')}
+function orderDetails(i){const o=i.selected_options||{};if(o.base_level!=null)return [i.variant_name,'Poziom '+o.final_level,o.mutation_tier?('Mutacje '+o.mutation_tier+' ('+(o.stats||[]).map(k=>statNames[k]||k).join(', ')+')'):'Bez mutacji',o.neutered?'Kastrat':'Niekastrat',dinoGenderLabel(o.gender,o.life_stage),stages[o.life_stage]].filter(Boolean).join(' • ');return [i.variant_name,o.quality,o.armor!=null?'Pancerz '+o.armor:null,o.weapon_damage!=null?'DMG '+o.weapon_damage:null,o.durability!=null?'Wytrzymałość '+o.durability:null].filter(Boolean).join(' • ')}
 const ITEM_TYPES={dino:['Dinozaur','#87d9a2'],blueprint:['Blueprint','#92beff'],item:['Przedmiot','#ffb77a'],crafting:['Na zamówienie','#73d8da'],other:['Pozostałe','#cca7f3']};
 function playerColors(o){
  let index=Number(o.player_color_index);
