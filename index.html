@@ -622,6 +622,94 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
  .dino-config .dino-summary{grid-template-columns:1fr}
  .dino-config .gene-profile .dino-stat{padding:8px}
 }
+
+/* Ogień i lód — akcenty żaru. Chłodne tła, kolory kategorii i semantyka statusów pozostają bez zmian. */
+:root{
+ --ember:#f18a4d;
+ --ember-light:#ffcb90;
+ --ember-price:#ffc37f;
+ --ember-deep:#a33d2b;
+ --ember-glow:rgba(232,100,47,.23);
+}
+body{
+ background:
+  radial-gradient(ellipse 760px 480px at 96% 120px,rgba(173,66,34,.18),transparent 76%),
+  radial-gradient(ellipse 640px 540px at 1% 570px,rgba(142,48,36,.12),transparent 75%),
+  radial-gradient(ellipse at 50% 0,#152b3b66,transparent 58%),var(--bg);
+}
+header{
+ background:linear-gradient(100deg,#0b141df7 58%,#21171bef);
+ border-bottom-color:#694234;
+ border-image:linear-gradient(90deg,#2c4c5f 10%,#395767 48%,#ba633c 83%,#e09855) 1;
+}
+.nav > button.current,.nav #offerToggle.current{
+ color:var(--ember-light);box-shadow:inset 0 -2px var(--ember);
+}
+.nav > button:hover:not(:disabled),.nav #offerToggle:hover:not(:disabled){color:var(--ember-light)}
+#cartNav{
+ background:linear-gradient(125deg,#79332c,#a3432b);
+ border-color:#dc8554;color:#fff4e8;
+ box-shadow:0 2px 12px rgba(151,57,31,.18);
+}
+#cartNav:hover:not(:disabled){border-color:var(--ember-light);box-shadow:0 0 15px var(--ember-glow)}
+/* Ciepłe światło tylko na najważniejszych akcjach, nie na czerwonych ostrzeżeniach. */
+.gold{
+ background:linear-gradient(125deg,#ffd094 0%,#f8ad65 46%,#ee8548 100%);
+ border-color:#ffbd80;color:#26180f;
+ box-shadow:0 2px 12px rgba(197,89,37,.12);
+}
+.gold:hover:not(:disabled){
+ border-color:#ffdfa8;box-shadow:0 0 17px var(--ember-glow),0 3px 12px #080b0f55;
+}
+.gold:focus-visible,#cartNav:focus-visible{
+ outline:2px solid #fff1d2;outline-offset:3px;
+}
+.gold:disabled{box-shadow:none}
+.hero-copy{
+ background:
+  radial-gradient(ellipse at 100% 100%,rgba(175,63,29,.31) 0%,transparent 62%),
+  linear-gradient(135deg,#142734 0%,#172129 59%,#31221e 100%);
+}
+.hero:after{
+ background:linear-gradient(90deg,transparent 4%,#438aaa 36%,#9f4b39 63%,#ef8546 83%,#ffcd90 92%,transparent);
+}
+.hero-cta{
+ background:linear-gradient(125deg,#ffdc9c,#f6a455 56%,#eb8040);
+ border-color:#ffca80;box-shadow:0 0 17px #e86633a0,0 3px 12px #080b0f95;
+}
+.hero-cta:hover:not(:disabled){box-shadow:0 0 27px #f18a4d99,0 3px 12px #080b0f95}
+#home>.sectionhead h2,#catalogTitle{color:#f2e9df}
+.catalog-tools{
+ background:radial-gradient(ellipse at 100% 0,rgba(160,69,32,.16),transparent 48%),linear-gradient(115deg,#182731,#101b25);
+}
+.catalog-path .ghost:hover:not(:disabled){border-color:var(--ember);color:var(--ember-light)}
+.price,.dino-config .dino-summary-price.is-total .price,.dino-config .dino-summary-level strong,.dino-config .dino-variant-fixed strong{color:var(--ember-price)}
+/* Żar w podsumowaniu i wybranych kafelkach konfiguratora. */
+#configDialog:has(.dino-config) .config-dialog-header{
+ background:radial-gradient(ellipse at 88% 100%,rgba(155,57,30,.14),transparent 68%);
+}
+.dino-config .dino-summary{
+ background:
+  radial-gradient(ellipse at 100% 100%,rgba(171,69,29,.24),transparent 67%),
+  linear-gradient(125deg,#203340,#172833);
+ border-color:#996044;
+ box-shadow:0 4px 20px rgba(5,9,13,.18);
+}
+.dino-config .dino-summary h3{border-bottom-color:#87583d}
+.dino-config .dino-summary-price.is-total{border-top-color:#956044}
+.dino-config .dino-choice.is-selected,.dino-config .dino-choice:has(input:checked){
+ background:linear-gradient(125deg,#4a3429,#303436);
+ border-color:var(--ember);color:#fff3df;
+ box-shadow:inset 0 0 0 1px rgba(241,138,77,.26);
+}
+.dino-config .dino-choice input[type=radio]:checked{
+ border-color:var(--ember-light);
+ background:radial-gradient(circle,var(--ember-light) 0 42%,#392d29 47% 100%);
+}
+.catalog-coming-soon{
+ background:radial-gradient(ellipse at 50% 100%,rgba(174,65,33,.12),transparent 70%),linear-gradient(140deg,#1d344042,#14202c70);
+}
+footer{border-top-color:#49372e}
 </style>
 </head>
 <body>
