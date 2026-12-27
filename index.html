@@ -76,7 +76,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #f4cb83!important;outline
 #catalog .search{max-width:390px;min-width:0;flex:0 1 390px}
 #catalogCount{font-size:15px;margin-top:22px}
 .product-body .desc:empty{display:none}
-.product-body .base-level{font-size:13px;font-weight:650;color:#c7d7e5}
+.product-body .base-level{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:2px 0 3px;font-size:15px;line-height:1.25;font-weight:700;color:#e1f4f4}
+.product-body .base-level strong{font-size:22px;line-height:1.15;font-weight:800;color:#9eece8;font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
 .product-body .bottom button{min-height:44px}
 @media(min-width:1200px){.wrap{max-width:1450px}}
 @media(max-width:850px){.offer-links{left:50%;transform:translateX(-50%)}}
@@ -1448,7 +1449,7 @@ function card(p,upcomingView=false,filter=''){
  const upcoming=isUpcoming(p),pending=productUpcomingTiers(p),amount=fromPrice(p),img=catalogProductPicture(p);
  const preview=p.product_type==='dino'&&(upcoming||upcomingView===true&&pending.length>0),clickable=!upcoming||p.product_type==='dino',service=craftService(p),serviceOnly=!!service&&(filter==='service:item'||variantsFor(p.id).length===0);
  const levels=p.product_type==='dino'?[...new Set(variantsFor(p.id).map(v=>v.base_level).filter(n=>Number.isFinite(n)&&n>0))].sort((a,b)=>a-b):[];
- const levelText=levels.length?'Poziom bazowy: '+(levels.length===1?levels[0]:levels[0]+'–'+levels[levels.length-1]):'';
+ const levelText=levels.length?(levels.length===1?String(levels[0]):levels[0]+'–'+levels[levels.length-1]):'';
  const picture=img?'<img loading="lazy" src="'+img+'" alt="'+esc(p.name)+'">':'<div class="image-empty" aria-hidden="true">'+esc(typeIcons[p.product_type]||'✦')+'</div>';
  const action=clickable?'<button type="button" class="product-hit" data-product="'+esc(p.id)+'"'+(preview?' data-product-preview="true"':'')+(serviceOnly?' data-product-service="true"':'')+' aria-label="'+(preview?'Podgląd: ':'Otwórz konfigurację: ')+esc(p.name)+'"></button>':'';
  let badges='<div class="product-tag-row">'+categoryBadge(publicTypeName(p.product_type));
@@ -1465,7 +1466,7 @@ function card(p,upcomingView=false,filter=''){
  if(!upcoming&&serviceOnly)bottom=serviceCardPrice(service,p);
  const itemVariants=variantsFor(p.id),qualities=[...new Set(itemVariants.map(v=>v.quality).filter(Boolean))];
  const specs=!serviceOnly&&['blueprint','item'].includes(publicDepartment(p.product_type))?(qualities.length?'<div class="item-card-quality">'+esc(qualities.join(' · '))+'</div>':'')+itemStatSummary(itemVariants):'';
- const details='<h3>'+esc(p.name)+'</h3>'+(levelText?'<div class="base-level">'+esc(levelText)+'</div>':'')+specs+'<p class="desc">'+esc(p.description||'')+'</p>';
+ const details='<h3>'+esc(p.name)+'</h3>'+(levelText?'<div class="base-level"><span>Poziom bazowy:</span> <strong>'+esc(levelText)+'</strong></div>':'')+specs+'<p class="desc">'+esc(p.description||'')+'</p>';
  return '<article class="product'+(upcoming?' product-upcoming':'')+(clickable?' product-interactive':'')+'" data-product-category="'+esc(productAccentName(p,filter))+'" style="--product-category-color:'+categoryStyle(productAccentName(p,filter)).color+'"><div class="product-media"><div class="product-picture">'+picture+'</div>'+equipmentMiniatureMarkup(productEquipmentMiniatures(p),img)+'</div><div class="product-body">'+badges+(!upcoming&&!pending.length?'<div class="product-mid">'+details+'</div>':details)+'<div class="bottom">'+bottom+'</div></div>'+action+'</article>';
 }
 function renderHome(){
