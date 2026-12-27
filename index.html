@@ -450,7 +450,7 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 @media(max-width:600px){.equipment-miniature{width:43px;height:43px}.saddle-card-img .equipment-miniature{width:50px;height:50px}}
 
 
-.creature-dlc-tag{--badge-color:#96ebd4;color:#96ebd4;border-color:#538c83}
+.creature-dlc-tag,.product .creature-dlc-tag,.gear-card .creature-dlc-tag{display:inline-flex;align-self:flex-start;align-items:center;color:var(--badge-color,#96ebd4);background:var(--dlc-bg,#173c38);border:1px solid var(--dlc-edge,#538c83);border-radius:5px;padding:4px 7px;font-size:12px;line-height:1.35;font-weight:800;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
 
 /* Miniatura w konfiguracji i niezależny podgląd zdjęcia. */
 .config-dialog-header{align-items:flex-start;gap:14px}
@@ -891,6 +891,43 @@ const displayCategoryName=name=>name==='Siodła'?EQUIPMENT_CATEGORY_TITLE:name;
 const renameCategory=name=>({'Bojowe':'Bitewne','Mutowane':'Z mutacjami'}[name]||name);
 const hiddenCategory=name=>['Hodowlane','Naziemne'].includes(name);
 const categoryStyle=name=>catStyle[renameCategory(name)]||{icon:'◇',color:'#b4c4d6'};
+// Shared DLC palette for public catalogue labels and downloadable PNG.
+const DLC_BADGE_PALETTES=Object.freeze({
+ 'lost colony':['#462332','#ffc1cf','#ed728c'],
+ 'tides of fortune':['#17444b','#ffe4a3','#d9bc72'],
+ 'dragontopia':['#462b20','#ffbd78','#e38438'],
+ 'fantastic tames season 1':['#26344c','#e1e9fa','#9ab7eb'],
+ 'fantastic tames - drakelings':['#293d49','#c9f7f5','#e7b379'],
+ 'fantastic tames - elderclaw':['#293b20','#ddf3ae','#a4d264'],
+ 'fantastic tames - dreadmare':['#292e36','#eef1f4','#e66b65'],
+ "bob's tall tales":['#403226','#f5e1be','#cda77a'],
+ 'fantastic tames - pyromane':['#461f1b','#ffdd8f','#ff6a3b']
+});
+const DLC_BADGE_DEFAULT=['#173c38','#96ebd4','#538c83'];
+function dlcBadgePalette(name){
+ const key=String(name??'').trim().toLowerCase().replace(/^ark\s+/,'').replace(/[‘’]/g,"'").replace(/[–—]/g,'-').replace(/\s+/g,' ');
+ return Object.hasOwn(DLC_BADGE_PALETTES,key)?DLC_BADGE_PALETTES[key]:DLC_BADGE_DEFAULT;
+}
+function productDlc(p){
+ if(!p)return '';
+ if(p.product_type==='dino')return creatureDlc(p.name);
+ if(!['item','blueprint','crafting'].includes(p.product_type))return '';
+ // Only explicit DLC assignments from the shop's equipment roster, not name guesses.
+ if(isSaddleProduct(p))return '';
+ const key=gearNameKey(p.name);
+ for(const entries of Object.values(PLAYER_GEAR_SEED)){
+  const item=entries.find(x=>gearNameKey(x.name)===key&&x.group.startsWith('DLC · '));
+  if(item)return item.group.slice('DLC · '.length).split(' — ')[0].trim();
+ }
+ return '';
+}
+function dlcBadgeMarkup(p,dlc=productDlc(p)){
+ if(!dlc)return '';
+ const [bg,ink,edge]=dlcBadgePalette(dlc);
+ const title=p?.product_type==='dino'&&creaturePortraitKey(p.name)==='s-ossidon'?'Gatunek bazowy z DLC: '+dlc:'DLC: '+dlc;
+ return '<span class="tag product-category-tag creature-dlc-tag" style="--badge-color:'+ink+';--dlc-bg:'+bg+';--dlc-edge:'+edge+'" title="'+esc(title)+'">'+esc('DLC · '+dlc)+'</span>';
+}
+
 // The catalog clock measures first public release, not creation of a hidden draft.
 function offerDate(p){const published=Date.parse(p?.fam_published_at);return Number.isFinite(published)?published:Date.parse(p?.created_at)}
 const newProduct=p=>{const time=offerDate(p);return Number.isFinite(time)&&time>=Date.now()-14*24*60*60*1000};
@@ -1417,8 +1454,7 @@ function card(p,upcomingView=false,filter=''){
  let badges='<div class="product-tag-row">'+categoryBadge(publicTypeName(p.product_type));
  const primary=primaryProductCategory(p);
  if(primary!==publicTypeName(p.product_type))badges+=categoryBadge(primary,true);
- const dlc=p.product_type==='dino'?creatureDlc(p.name):'';
- if(dlc){const sOssidon=creaturePortraitKey(p.name)==='s-ossidon';const dlcTitle=sOssidon?'Gatunek bazowy z DLC: '+dlc:'DLC: '+dlc;const dlcLabel='DLC · '+dlc;badges+='<span class="tag product-category-tag creature-dlc-tag" title="'+esc(dlcTitle)+'">'+esc(dlcLabel)+'</span>';}
+ badges+=dlcBadgeMarkup(p);
  if(service)badges+=categoryBadge('Usługi wykonania',false,'Usługa wykonania');
  if(upcoming)badges+=categoryBadge('Wkrótce');
  else if(preview)badges+=categoryBadge('Wkrótce',false,'Mutacje wkrótce');
@@ -1451,7 +1487,7 @@ function catalogSearchText(p){
   let category=byId.get(link.category_id);
   while(category&&!visited.has(category.id)){visited.add(category.id);labels.push(category.name,renameCategory(category.name));category=byId.get(category.parent_id)}
  }
- return normalizeCatalogText([p.name,p.fam_catalog_family,p.fam_saddle_creature,isSaddleProduct(p)?equipmentSearchText(saddleCreatureName(p)):'',p.description,publicTypeName(p.product_type),p.product_type==='dino'?'Dinozaur stworzenie '+dinoRosterKey(p.name)+(dinoRosterKey(p.name)==='sarco'?' Sarcosuchus':'')+' '+extraCreatureSearchText(p.name):'',p.dlc,p.expansion,p.product_type==='dino'?creatureDlc(p.name):isSaddleProduct(p)?creatureDlc(saddleCreatureName(p)):'',...labels,...variantsFor(p.id).flatMap(v=>[v.variant_name,v.quality,v.dlc,v.expansion,v.description])].filter(x=>x!=null).join(' '));
+ return normalizeCatalogText([p.name,p.fam_catalog_family,p.fam_saddle_creature,isSaddleProduct(p)?equipmentSearchText(saddleCreatureName(p)):'',p.description,publicTypeName(p.product_type),p.product_type==='dino'?'Dinozaur stworzenie '+dinoRosterKey(p.name)+(dinoRosterKey(p.name)==='sarco'?' Sarcosuchus':'')+' '+extraCreatureSearchText(p.name):'',p.dlc,p.expansion,productDlc(p)||(isSaddleProduct(p)?creatureDlc(saddleCreatureName(p)):''),...labels,...variantsFor(p.id).flatMap(v=>[v.variant_name,v.quality,v.dlc,v.expansion,v.description])].filter(x=>x!=null).join(' '));
 }
 function clearCatalogBudget(){
  $('catalogPriceMin').value='';$('catalogPriceMax').value='';
@@ -1617,7 +1653,7 @@ function creaturePortraitKey(name){
  return Object.hasOwn(saddleVariantArt,key)?saddleVariantArt[key]:key;
 }
 function canonicalDinoLabel(name){const key=creaturePortraitKey(name);return key==='s-ankylo'?'S-Ankylosaurus':key==='s-scorpion'?'S-Titanoscorpius':name;}
-function creatureDlc(name){const key=creaturePortraitKey(name);if(/(?:^|[^a-z])drakeling(?:[^a-z]|$)/i.test(key))return 'ARK Fantastic Tames – Drakelings';return key==='pyromane'?'ARK Fantastic Tames – Pyromane':key==='elderclaw'?'ARK Fantastic Tames – Elderclaw':['lumina','zuffin','qilin','umbra','gargantar','khoron','s-khoron','s-lumina','s-umbra','s-qilin'].includes(key)?'Dragontopia':key==='veilwyn'||key==='solwyn'||key==='malwyn'||key==='aureliax'||key==='gigadesmodus'||key==='ossidon'||key==='s-ossidon'?'Lost Colony':(key==='tidepup'||key==='parrot')?'ARK Tides of Fortune':key==='dreadmare'?'ARK Fantastic Tames – Dreadmare':(key==='cerberax'||key==='burrowbuck'||key==='enigmasaur')?'ARK Fantastic Tames Season 1':'';}
+function creatureDlc(name){const key=creaturePortraitKey(name);if(['armadoggo','cosmo','oasisaur'].includes(key))return 'Bob’s Tall Tales';if(/(?:^|[^a-z])drakeling(?:[^a-z]|$)/i.test(key))return 'ARK Fantastic Tames – Drakelings';return key==='pyromane'?'ARK Fantastic Tames – Pyromane':key==='elderclaw'?'ARK Fantastic Tames – Elderclaw':['lumina','zuffin','qilin','umbra','gargantar','khoron','s-khoron','s-lumina','s-umbra','s-qilin'].includes(key)?'Dragontopia':key==='veilwyn'||key==='solwyn'||key==='malwyn'||key==='aureliax'||key==='gigadesmodus'||key==='ossidon'||key==='s-ossidon'?'Lost Colony':(key==='tidepup'||key==='parrot')?'ARK Tides of Fortune':key==='dreadmare'?'ARK Fantastic Tames – Dreadmare':(key==='cerberax'||key==='burrowbuck'||key==='enigmasaur')?'ARK Fantastic Tames Season 1':'';}
 function creaturePicture(name){
  const portraitKey=creaturePortraitKey(name);
  if(portraitKey==='tek rex')return tekRexArt;
@@ -1646,7 +1682,7 @@ function saddleCard(g){
 function openSaddleGroup(key){const g=saddleGalleryGroups.get(key);if(!g)return;const products=g.products.filter(p=>saddleOfferAvailable(p));if(!products.length)return;if(products.length===1){const p=products[0];openProduct(p.id,false,!!craftService(p));return;}state.config=null;serviceProductId=null;setConfigHeader(equipmentDisplayName(g.name)+' — wyposażenie',saddlePicture(g.name,products),configEquipmentPreview(g.name,products));$('configBody').innerHTML='<div class="stack"><h3>Wybierz wyposażenie</h3>'+products.map(p=>'<button type="button" class="ghost saddle-choice" data-product="'+esc(p.id)+'"'+(craftService(p)?' data-product-service="true"':'')+'><strong>'+esc(p.name)+'</strong><span>'+(craftService(p)?esc(serviceMaxLabel(craftService(p))):fromPrice(p)==null?'Gotowy przedmiot':'od '+dd(fromPrice(p)))+'</span></button>').join('')+'</div>';$('configDialog').showModal();}
 function gearGalleryCard(p,category){
  const service=craftService(p),ready=fromPrice(p),price=serviceMaxPrice(service),src=catalogProductPicture(p),sty=categoryStyle(category),label=service&&ready!=null?'Gotowe lub na zamówienie':service?'Wykonanie na zamówienie':'Gotowy przedmiot';
- return '<button type="button" class="saddle-card gear-card" style="--gear-color:'+sty.color+'" data-product="'+esc(p.id)+'"'+(service?' data-product-service="true"':'')+' aria-label="'+esc(p.name)+'"><span class="saddle-card-img">'+(src?'<img loading="lazy" src="'+src+'" alt="'+esc(p.name)+'">':'<span class="gear-image-placeholder" aria-label="Brak zdjęcia z gry">'+esc(sty.icon)+'</span>')+'</span><span class="saddle-card-info"><strong>'+esc(p.name)+'</strong><span class="saddle-availability">'+label+'</span>'+(service?'<span class="saddle-availability">'+esc(serviceMaxLabel(service))+'</span>':'')+'<span class="saddle-gallery-price">'+(service?(price==null?'Wycena indywidualna':'MAX od '+dd(price))+(ready!=null?' · Gotowe od '+dd(ready):''):(ready==null?'Brak ceny':'od '+dd(ready)))+'</span></span></button>';
+ return '<button type="button" class="saddle-card gear-card" style="--gear-color:'+sty.color+'" data-product="'+esc(p.id)+'"'+(service?' data-product-service="true"':'')+' aria-label="'+esc(p.name)+'"><span class="saddle-card-img">'+(src?'<img loading="lazy" src="'+src+'" alt="'+esc(p.name)+'">':'<span class="gear-image-placeholder" aria-label="Brak zdjęcia z gry">'+esc(sty.icon)+'</span>')+'</span><span class="saddle-card-info"><strong>'+esc(p.name)+'</strong>'+dlcBadgeMarkup(p)+'<span class="saddle-availability">'+label+'</span>'+(service?'<span class="saddle-availability">'+esc(serviceMaxLabel(service))+'</span>':'')+'<span class="saddle-gallery-price">'+(service?(price==null?'Wycena indywidualna':'MAX od '+dd(price))+(ready!=null?' · Gotowe od '+dd(ready):''):(ready==null?'Brak ceny':'od '+dd(ready)))+'</span></span></button>';
 }
 function catalogDepartmentComingSoon(dept){
  return state.loaded&&['blueprint','item','other'].includes(dept)&&!activeProducts().some(p=>!p.fam_replaced_by&&publicDepartment(p.product_type)===dept&&(dept==='other'||!isUpcoming(p)));
@@ -1667,10 +1703,10 @@ function catalogExportProduct(p,preview,filter){
  const v=variantsFor(p.id),dino=p.product_type==='dino',upcoming=isUpcoming(p),pending=productUpcomingTiers(p),previewOnly=upcoming||preview&&pending.length>0;
  const levels=[...new Set(v.map(x=>Number(x.base_level)).filter(x=>Number.isFinite(x)&&x>0))].sort((a,b)=>a-b);
  const service=craftService(p),ready=fromPrice(p),serviceOnly=!!service&&(filter==='service:item'||v.length===0),servicePrice=serviceMaxPrice(service);
- const dlc=dino?creatureDlc(p.name):'';
+ const dlc=productDlc(p);
  const badges=[];
  if(!upcoming&&newProduct(p))badges.push({text:'NOWOŚĆ',kind:'new'});
- if(dlc)badges.push({text:'DLC: '+dlc,kind:'dlc'});
+ if(dlc)badges.push({text:'DLC: '+dlc,kind:'dlc',palette:dlcBadgePalette(dlc)});
  if(previewOnly)badges.push({text:'WKRÓTCE',kind:'soon'});
  const mutations=dino&&!upcoming?[...(hasAvailableBase(p)?[{text:'Bez mutacji',kind:'base'}]:[]),...availableMutationStatsByTier(p).map(t=>({text:'+'+t.tier,kind:t.tier===255?'max':'mut'}))]:[];
  const specs=[];
@@ -1732,7 +1768,7 @@ function catalogExportPillWidth(ctx,b,size,pad=16){
 }
 function catalogExportPill(ctx,b,x,y,max,size=13,height=24,pad=16){
  if(max<=0)return 0;
- const colors=catalogExportPillColors[b.kind]||catalogExportPillColors.base;
+ const colors=b.kind==='dlc'&&b.palette?b.palette:catalogExportPillColors[b.kind]||catalogExportPillColors.base;
  const w=Math.min(max,catalogExportPillWidth(ctx,b,size,pad));
  catalogExportBox(ctx,x,y,w,height,5,colors[0],colors[2]);catalogExportText(ctx,b.text,x+w/2,y+height/2,w-pad+4,size,colors[1],700,Math.min(size,10),'center');return w;
 }
