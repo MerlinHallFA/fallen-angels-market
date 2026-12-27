@@ -718,6 +718,8 @@ footer{border-top-color:#49372e}
 .dino-config .dino-gender-hint{margin:5px 0 0;font-size:12px;color:#b5c8d3;line-height:1.35}
 .seller-product-dates{display:grid;gap:4px;padding-top:7px;border-top:1px solid #536775;min-width:0}
 .seller-product-dates .product-date,.dino-roster .product-date{font-size:11px;line-height:1.35;color:#b9c9d4;overflow-wrap:anywhere}
+
+.catalog-export-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.catalog-export-button{border-color:#d29c71;color:#ffcf9a;white-space:normal}.catalog-export-button:hover:not(:disabled){background:#553a2e;color:#ffe4c5}.catalog-export-button[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -741,7 +743,7 @@ footer{border-top-color:#49372e}
  <div class="catalog-budget-control" role="group" aria-labelledby="catalogPriceLabel"><div class="catalog-control-heading"><div class="catalog-budget-label" id="catalogPriceLabel">Cena (DD)</div><button type="button" class="catalog-clear" id="clearCatalogPrice" aria-label="Wyczyść cenę od i do" disabled>Wyczyść</button></div><div class="catalog-price-range"><label class="catalog-price-field" for="catalogPriceMin"><span>Od</span><input id="catalogPriceMin" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off" aria-label="Cena od w DD" aria-describedby="catalogPriceError"></label><label class="catalog-price-field" for="catalogPriceMax"><span>Do</span><input id="catalogPriceMax" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off" aria-label="Cena do w DD" aria-describedby="catalogPriceError"></label></div><small class="catalog-price-error" id="catalogPriceError" role="status" hidden></small></div>
  <div class="catalog-sort-control"><label for="catalogSort">Sortuj według</label><select id="catalogSort"><option value="az">Nazwa: A–Z (z rodzinami)</option><option value="za">Nazwa: Z–A (z rodzinami)</option><option value="priceAsc">Cena: od najniższej</option><option value="priceDesc">Cena: od najwyższej</option><option value="newest">Najnowsze</option></select></div>
 </div>
-<div id="filters" class="filters"></div><div id="catalogCount" class="muted" aria-live="polite"></div><div id="products" class="grid" style="margin-top:15px"></div>
+<div id="filters" class="filters"></div><div class="catalog-export-row"><div id="catalogCount" class="muted" aria-live="polite"></div><button id="catalogExportPNG" type="button" class="ghost tiny catalog-export-button" title="Pobierz grafikę aktualnie widocznych wyników wybranej kategorii" hidden disabled>Pobierz grafikę (PNG)</button></div><div id="products" class="grid" style="margin-top:15px"></div>
 </section>
 <section id="contact" class="page" hidden>
 <div class="sectionhead"><h2>Kontakt</h2></div>
@@ -1649,6 +1651,176 @@ function gearGalleryCard(p,category){
 function catalogDepartmentComingSoon(dept){
  return state.loaded&&['blueprint','item','other'].includes(dept)&&!activeProducts().some(p=>!p.fam_replaced_by&&publicDepartment(p.product_type)===dept&&(dept==='other'||!isUpcoming(p)));
 }
+// Exports a snapshot of the publicly visible results; no server or Discord credentials.
+let catalogExportSelection=null,catalogExportBusy=false;
+function catalogExportImageSource(p){
+ const main=catalogProductPicture(p);
+ let fallback='';
+ if(p.product_type==='dino')fallback=creaturePicture(p.name);
+ else if(isSaddleProduct(p))fallback=saddlePicture(saddleCreatureName(p));
+ else if(p.product_type==='blueprint'&&saddleBlueprintName(p))fallback=saddleItemPicture(saddleBlueprintName(p));
+ else if(['item','blueprint'].includes(p.product_type))fallback=gearSeedPicture(p.name);
+ // Only accepted image sources; convert escaped URL from safeImage to original URL.
+ return [main,fallback].filter(Boolean).map(s=>String(s).replace(/&amp;/g,'&')).filter((s,i,a)=>a.indexOf(s)===i);
+}
+function catalogExportProduct(p,preview,filter){
+ const v=variantsFor(p.id),dino=p.product_type==='dino',upcoming=isUpcoming(p),pending=productUpcomingTiers(p),previewOnly=upcoming||preview&&pending.length>0;
+ const levels=[...new Set(v.map(x=>Number(x.base_level)).filter(x=>Number.isFinite(x)&&x>0))].sort((a,b)=>a-b);
+ const service=craftService(p),ready=fromPrice(p),serviceOnly=!!service&&(filter==='service:item'||v.length===0),servicePrice=serviceMaxPrice(service);
+ const dlc=dino?creatureDlc(p.name):'',key=dino?creaturePortraitKey(p.name):'';
+ const sVariant=dino&&/^s[-\s]/i.test(key||p.name);
+ const badges=[];
+ if(!upcoming&&newProduct(p))badges.push({text:'NOWOŚĆ',kind:'new'});
+ if(sVariant)badges.push({text:'Wariant S',kind:'variant'});
+ if(dlc)badges.push({text:'DLC: '+dlc,kind:'dlc'});
+ if(previewOnly)badges.push({text:'WKRÓTCE',kind:'soon'});
+ const mutations=dino&&!upcoming?[...(hasAvailableBase(p)?[{text:'Bez mutacji',kind:'base'}]:[]),...availableMutationStatsByTier(p).map(t=>({text:'+'+t.tier,kind:t.tier===255?'max':'mut'}))]:[];
+ const specs=[];
+ if(!dino&&!serviceOnly){
+  const qualities=[...new Set(v.map(x=>x.quality).filter(Boolean))];if(qualities.length)specs.push(qualities.join(' · '));
+  for(const [k,label] of [['armor','Armor'],['weapon_damage','DMG'],['durability','Durability']]){
+   const values=v.map(x=>x[k]).filter(x=>x!=null&&x!==''&&Number.isFinite(Number(x))).map(Number);
+   if(values.length){const a=Math.min(...values),b=Math.max(...values);specs.push(label+' '+itemNumber(a)+(a!==b?'–'+itemNumber(b):'')+(k==='weapon_damage'?'%':''));}
+  }
+ }
+ if(!dino&&serviceOnly)specs.push(serviceMaxLabel(service));
+ if(!dino&&service&&!serviceOnly)specs.push('Wykonanie: '+(servicePrice===null?'wycena indywidualna':'MAX od '+dd(servicePrice)));
+ const pLabel=previewOnly?'Zapowiedź':serviceOnly?(servicePrice===null?'Wycena indywidualna':'MAX od '+dd(servicePrice)):ready===null?'Brak ceny':'od '+dd(ready);
+ return {name:p.name,images:catalogExportImageSource(p),mini:isSaddleProduct(p)?saddleItemPicture(saddleCreatureName(p)):'',badges,mutations,
+  color:categoryStyle(productAccentName(p,filter)).color,detail:dino?(levels.length?'Poziom bazowy: '+levels[0]+(levels.length>1?'–'+levels.at(-1):''):'Poziom bazowy: —'):(specs.join(' · ')||displayCategoryName(primaryProductCategory(p))),
+  price:pLabel,notes:dino&&pending.length&&!upcoming?'Mutacje wkrótce: '+pending.map(t=>'+'+t).join(', '):'',preview:previewOnly};
+}
+function catalogExportSaddle(g){
+ const services=g.products.map(craftService).filter(Boolean),price=minCatalogPrice(services.map(serviceMaxPrice)),ready=minCatalogPrice(g.products.map(fromPrice));
+ const labels=[...new Set(services.map(serviceMaxLabel))],kind=saddleEquipmentSpec(g.name).kind;
+ return {name:equipmentDisplayName(g.name),images:[saddlePicture(g.name,g.products)].filter(Boolean),mini:saddleItemPicture(g.name),badges:[],mutations:[],color:categoryStyle('Siodła').color,
+ detail:services.length?(labels.length===1?labels[0]:'Różne warianty MAX'):'Gotowe w sprzedaży',
+ price:services.length?(price===null?'Wycena indywidualna':'MAX od '+dd(price)):(ready===null?'Brak ceny':'od '+dd(ready)),
+ notes:services.length&&ready!==null?'Gotowe od '+dd(ready):(services.length?'Wykonanie '+(kind==='armor'?'pancerza':'siodła'):'')};
+}
+function catalogExportUpdate(dept,filters,items,groups,saddleView,preview,comingSoon){
+ const filter=state.filter,selected=filters.find(([key])=>key===filter)?.[1]||'Wszystkie';
+ const label=displayCategoryName(selected),deptName=typeNames[dept];
+ catalogExportSelection={dept,filter,title:label==='Wszystkie'?deptName:deptName+' · '+label,items:[...items],groups:[...groups],saddleView,preview,comingSoon,filtered:!!($('search').value||$('catalogPriceMin').value||$('catalogPriceMax').value)};
+ const button=$('catalogExportPNG');
+ button.hidden=!isSeller()||comingSoon;button.disabled=catalogExportBusy||!state.loaded||!(saddleView?groups.length:items.length);
+}
+function catalogExportRound(ctx,x,y,w,h,r=10){
+ r=Math.max(0,Math.min(r,w/2,h/2));ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+function catalogExportBox(ctx,x,y,w,h,r,fill,stroke){
+ catalogExportRound(ctx,x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}
+}
+function catalogExportText(ctx,text,x,y,max,size,color,weight=400,min=12,align='left'){
+ text=String(text??'');ctx.textAlign=align;ctx.textBaseline='middle';
+ for(let n=size;n>=min;n--){ctx.font=weight+' '+n+'px Arial, sans-serif';if(ctx.measureText(text).width<=max)break}
+ if(ctx.measureText(text).width>max){while(text.length>1&&ctx.measureText(text+'…').width>max)text=text.slice(0,-1);text+='…'}
+ ctx.fillStyle=color;ctx.fillText(text,x,y);
+}
+function catalogExportWrap(ctx,text,x,y,width,lines,size,color,weight=400,lineHeight=size+3){
+ text=String(text??'');ctx.font=weight+' '+size+'px Arial, sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=color;
+ let remaining=text.trim();
+ for(let i=0;i<lines&&remaining;i++){
+  if(ctx.measureText(remaining).width<=width){ctx.fillText(remaining,x,y+i*lineHeight);break}
+  if(i===lines-1){catalogExportText(ctx,remaining,x,y+i*lineHeight,width,size,color,weight,Math.max(11,size-2));break}
+  let end=remaining.length;while(end>1&&ctx.measureText(remaining.slice(0,end)).width>width)end--;
+  const space=remaining.lastIndexOf(' ',end);if(space>0)end=space;
+  ctx.fillText(remaining.slice(0,end),x,y+i*lineHeight);remaining=remaining.slice(end).trim();
+ }
+}
+const catalogExportPillColors={new:['#143b39','#9ce9d5','#5bc6b1'],variant:['#202e48','#c2d7ff','#8aaef4'],dlc:['#3b2923','#ffcf9c','#de9c64'],soon:['#3e2d27','#ffd3a0','#e8a66e'],base:['#17343c','#c7f0e1','#7abfb4'],mut:['#17343c','#b6edf7','#71c1d9'],max:['#3c2923','#ffd6ab','#e9a475']};
+function catalogExportPill(ctx,b,x,y,max){
+ const colors=catalogExportPillColors[b.kind]||catalogExportPillColors.base;
+ ctx.font='700 13px Arial, sans-serif';let w=Math.min(max,Math.ceil(ctx.measureText(b.text).width+18));
+ catalogExportBox(ctx,x,y,w,24,5,colors[0],colors[2]);catalogExportText(ctx,b.text,x+w/2,y+12,w-12,13,colors[1],700,9,'center');return w;
+}
+async function catalogExportLoadImage(sources){
+ for(const src of sources.filter(Boolean)){
+  if(!/^(https:\/\/|data:image\/)/i.test(src))continue;
+  const image=await new Promise(resolve=>{
+   const img=new Image();let done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);img.onload=null;img.onerror=null;resolve(value)};
+   const timer=setTimeout(()=>finish(null),6500);
+   if(/^https:\/\//i.test(src))img.crossOrigin='anonymous';
+   img.onload=()=>finish(img);img.onerror=()=>finish(null);img.src=src;
+  });
+  if(image)return image;
+ }
+ return null;
+}
+function catalogExportDrawImage(ctx,img,x,y,w,h){
+ if(!img)return;
+ const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;if(!iw||!ih)return;
+ const scale=Math.min(w/iw,h/ih),rw=iw*scale,rh=ih*scale;ctx.drawImage(img,x+(w-rw)/2,y+(h-rh)/2,rw,rh);
+}
+function catalogExportLayout(count){
+ const cols=count<=6?Math.min(3,count):count<=20?4:count<=48?5:6,cardW=326,cardH=322,margin=30,gap=15,header=174,footer=60;
+ const width=Math.max(720,margin*2+cols*cardW+(cols-1)*gap),rows=Math.ceil(count/cols),height=header+rows*cardH+Math.max(0,rows-1)*gap+footer+margin;
+ // Cap total canvas pixels and dimensions, including on mobile browsers.
+ const scale=Math.min(1,4096/width,4096/height,Math.sqrt(15000000/(width*height)));
+ return {cols,cardW,cardH,margin,gap,header,footer,width,height,scale};
+}
+async function catalogExportRender(rows,title,filtered=false){
+ const l=catalogExportLayout(rows.length),canvas=document.createElement('canvas');canvas.width=Math.floor(l.width*l.scale);canvas.height=Math.floor(l.height*l.scale);
+ const c=canvas.getContext('2d',{alpha:false});if(!c)throw Error('Przeglądarka nie obsługuje generowania grafiki.');
+ c.scale(l.scale,l.scale);
+ const bg=c.createLinearGradient(0,0,l.width,l.height);bg.addColorStop(0,'#274451');bg.addColorStop(.4,'#182633');bg.addColorStop(1,'#101820');c.fillStyle=bg;c.fillRect(0,0,l.width,l.height);
+ const ember=c.createLinearGradient(0,0,l.width,0);ember.addColorStop(0,'#6f3a27');ember.addColorStop(.5,'#ffb16e');ember.addColorStop(1,'#6f3a27');c.fillStyle=ember;c.fillRect(0,0,l.width,5);
+ const wingSrc=getComputedStyle(document.documentElement).getPropertyValue('--fam-hover-wing').trim().match(/^url\(["']?(.*?)["']?\)$/)?.[1];
+ const wing=await catalogExportLoadImage([wingSrc]);
+ if(wing&&l.width>=1020){catalogExportDrawImage(c,wing,25,0,180,160);c.save();c.translate(l.width,0);c.scale(-1,1);catalogExportDrawImage(c,wing,25,0,180,160);c.restore()}
+ c.textAlign='center';c.textBaseline='middle';c.font='700 38px Georgia, serif';c.fillStyle='#f0f8f6';c.fillText('FALLEN ANGELS',l.width/2,44);
+ c.font='700 25px Georgia, serif';c.fillStyle='#ffbd85';c.fillText('M A R K E T',l.width/2,79);
+ catalogExportText(c,title,l.width/2,119,l.width-90,23,'#b7eee6',700,14,'center');
+ catalogExportText(c,rows.length+' '+(rows.length===1?'oferta':rows.length%10>=2&&rows.length%10<=4&&!(rows.length%100>=12&&rows.length%100<=14)?'oferty':'ofert')+(filtered?' · wyniki filtrowania':''),l.width/2,146,l.width-70,14,'#bed2d7',400,12,'center');
+ c.strokeStyle='#6b9c9b';c.lineWidth=1;c.beginPath();c.moveTo(l.margin,163);c.lineTo(l.width-l.margin,163);c.stroke();
+ const cache=new Map(),load=s=>{const key=s.filter(Boolean).join('|');if(!key)return Promise.resolve(null);if(!cache.has(key))cache.set(key,catalogExportLoadImage(s));return cache.get(key)};
+ let missing=0;const startX=(l.width-(l.cols*l.cardW+(l.cols-1)*l.gap))/2;
+ // Small batches limit simultaneous network/decode requests.
+ for(let start=0;start<rows.length;start+=8){
+  const batch=rows.slice(start,start+8);
+  const pictures=await Promise.all(batch.map(async r=>[await load(r.images),r.mini?await load([r.mini]):null]));
+  for(let i=0;i<batch.length;i++){
+   const r=batch[i],j=start+i,[img,mini]=pictures[i],x=startX+j%l.cols*(l.cardW+l.gap),y=l.header+Math.floor(j/l.cols)*(l.cardH+l.gap),w=l.cardW;
+   catalogExportBox(c,x,y,w,l.cardH,12,'#233541',r.color||'#70969b');
+   c.save();catalogExportRound(c,x+1,y+1,w-2,125,11);c.clip();c.fillStyle='#112f38';c.fillRect(x+1,y+1,w-2,125);catalogExportDrawImage(c,img,x+6,y+1,w-12,125);c.restore();
+   if(!img){missing++;catalogExportText(c,'Brak grafiki',x+w/2,y+64,w-20,15,'#afc3c6',400,12,'center')}
+   if(mini&&mini!==img){catalogExportBox(c,x+w-66,y+66,58,54,6,'#244652','#6b9c9b');catalogExportDrawImage(c,mini,x+w-63,y+69,52,48)}
+   let nextX=x+12,badgeY=y+133;
+   for(const b of r.badges.filter(b=>b.kind!=='dlc')){nextX+=catalogExportPill(c,b,nextX,badgeY,x+w-12-nextX)+6}
+   const dlc=r.badges.find(b=>b.kind==='dlc');
+   if(dlc)catalogExportPill(c,dlc,x+12,badgeY+28,w-24);
+   // Reserve two lines to fit long species names and separate DLC and S markers.
+   catalogExportWrap(c,r.name,x+13,y+199,w-26,2,21,'#f3f8f8',700,21);
+   catalogExportWrap(c,r.detail,x+13,y+241,w-26,2,14,'#c7dce1',400,15);
+   catalogExportText(c,r.price,x+13,y+275,w-26,24,r.preview?'#c2d8de':'#ffe6a2',700,15);
+   let px=x+12;
+   for(const b of r.mutations){px+=catalogExportPill(c,b,px,y+289,x+w-12-px)+5}
+   if(r.notes&&!r.mutations.length)catalogExportText(c,r.notes,x+13,y+301,w-26,13,'#c1d5d9',400,10);
+  }
+ }
+ const fy=l.height-l.footer;catalogExportBox(c,l.margin,fy,l.width-l.margin*2,43,9,'#292b2c','#a67350');
+ catalogExportText(c,'Pełna oferta i konfiguracja w sklepie',l.margin+13,fy+21,l.width*.60,17,'#ffd3a7',700,12);
+ const date=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',dateStyle:'short'}).format(new Date());
+ catalogExportText(c,'Stan oferty: '+date,l.width-l.margin-13,fy+21,l.width*.33,13,'#c4d6da',400,10,'right');
+ return {canvas,missing};
+}
+async function downloadCatalogPNG(){
+ if(catalogExportBusy||!isSeller()||!catalogExportSelection||catalogExportSelection.comingSoon)return;
+ const s=catalogExportSelection,rows=s.saddleView?s.groups.map(catalogExportSaddle):s.items.map(p=>catalogExportProduct(p,s.preview,s.filter));if(!rows.length)return;
+ const button=$('catalogExportPNG');catalogExportBusy=true;button.disabled=true;button.textContent='Generowanie grafiki…';
+ try{
+  const {canvas,missing}=await catalogExportRender(rows,s.title,s.filtered);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Nie udało się utworzyć pliku PNG.')),'image/png'));
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  const slug=s.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/gi,'l').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(new Date());
+  a.href=url;a.download='Fallen-Angels-Market_'+slug+'_'+date+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  showToast(missing?'Pobrano grafikę. Nie udało się wczytać '+missing+' zdjęć.':'Pobrano grafikę kategorii.');
+ }catch(e){showToast('Nie udało się pobrać grafiki. '+(e?.message||''),true)}
+ finally{catalogExportBusy=false;button.textContent='Pobierz grafikę (PNG)';const current=catalogExportSelection;button.disabled=!state.loaded||!current||!(current.saddleView?current.groups.length:current.items.length);}
+}
+$('catalogExportPNG').addEventListener('click',downloadCatalogPNG);
+
 function renderCatalog(){
  if(/^(type|new|upcoming|facet|service):crafting(?::|$)/.test(state.filter))state.filter=validSavedFilter(state.filter);
  let dept=departmentFor(state.filter);
@@ -1675,6 +1847,7 @@ function renderCatalog(){
  const count=saddleView?groups.length:items.length;
  $('catalogCount').textContent=count+' '+(saddleView?(count===1?'stworzenie':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'stworzenia':'stworzeń'):(count===1?'produkt':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'produkty':'produktów'));
  const limited=search.length>0||hasBudget,comingSoon=catalogDepartmentComingSoon(dept);
+ catalogExportUpdate(dept,filters,items,groups,saddleView,preview,comingSoon);
  $('catalogTools').hidden=comingSoon;$('filters').hidden=comingSoon;$('catalogCount').hidden=comingSoon;
  $('products').classList.toggle('saddle-gallery',!comingSoon&&(saddleView||!!gearView));$('products').classList.toggle('gear-gallery',!comingSoon&&!!gearView);
  $('products').innerHTML=comingSoon?'<section class="catalog-coming-soon full" role="status"><h3>Wkrótce</h3><p>Przygotowujemy ofertę w tym dziale. Pierwsze produkty pojawią się tutaj, gdy będą gotowe do sprzedaży. Zajrzyj ponownie!</p><button type="button" class="ghost tiny" data-scroll-departments>Przejdź do pozostałych działów</button></section>':count?(saddleView?groups.map(saddleCard).join(''):gearView?items.map(p=>gearGalleryCard(p,gearView)).join(''):items.map(p=>card(p,preview,state.filter)).join('')):'<div class="empty full">'+(budget.error?'Popraw zakres cen.':limited?'Brak produktów pasujących do wyszukiwania lub ceny.':saddleView?'Brak dostępnego wyposażenia stworzeń.':preview?'Nie ma jeszcze zapowiedzi.':'Brak produktów w tej kategorii.')+'</div>';
