@@ -1418,7 +1418,7 @@ function card(p,upcomingView=false,filter=''){
  const primary=primaryProductCategory(p);
  if(primary!==publicTypeName(p.product_type))badges+=categoryBadge(primary,true);
  const dlc=p.product_type==='dino'?creatureDlc(p.name):'';
- if(dlc){const sOssidon=creaturePortraitKey(p.name)==='s-ossidon';const dlcTitle=sOssidon?'Gatunek bazowy z DLC: '+dlc+'; wariant S':'DLC: '+dlc;const dlcLabel=sOssidon?'DLC · '+dlc+' (wariant S)':'DLC · '+dlc;badges+='<span class="tag product-category-tag creature-dlc-tag" title="'+esc(dlcTitle)+'">'+esc(dlcLabel)+'</span>';}
+ if(dlc){const sOssidon=creaturePortraitKey(p.name)==='s-ossidon';const dlcTitle=sOssidon?'Gatunek bazowy z DLC: '+dlc:'DLC: '+dlc;const dlcLabel='DLC · '+dlc;badges+='<span class="tag product-category-tag creature-dlc-tag" title="'+esc(dlcTitle)+'">'+esc(dlcLabel)+'</span>';}
  if(service)badges+=categoryBadge('Usługi wykonania',false,'Usługa wykonania');
  if(upcoming)badges+=categoryBadge('Wkrótce');
  else if(preview)badges+=categoryBadge('Wkrótce',false,'Mutacje wkrótce');
@@ -1667,11 +1667,9 @@ function catalogExportProduct(p,preview,filter){
  const v=variantsFor(p.id),dino=p.product_type==='dino',upcoming=isUpcoming(p),pending=productUpcomingTiers(p),previewOnly=upcoming||preview&&pending.length>0;
  const levels=[...new Set(v.map(x=>Number(x.base_level)).filter(x=>Number.isFinite(x)&&x>0))].sort((a,b)=>a-b);
  const service=craftService(p),ready=fromPrice(p),serviceOnly=!!service&&(filter==='service:item'||v.length===0),servicePrice=serviceMaxPrice(service);
- const dlc=dino?creatureDlc(p.name):'',key=dino?creaturePortraitKey(p.name):'';
- const sVariant=dino&&/^s[-\s]/i.test(key||p.name);
+ const dlc=dino?creatureDlc(p.name):'';
  const badges=[];
  if(!upcoming&&newProduct(p))badges.push({text:'NOWOŚĆ',kind:'new'});
- if(sVariant)badges.push({text:'Wariant S',kind:'variant'});
  if(dlc)badges.push({text:'DLC: '+dlc,kind:'dlc'});
  if(previewOnly)badges.push({text:'WKRÓTCE',kind:'soon'});
  const mutations=dino&&!upcoming?[...(hasAvailableBase(p)?[{text:'Bez mutacji',kind:'base'}]:[]),...availableMutationStatsByTier(p).map(t=>({text:'+'+t.tier,kind:t.tier===255?'max':'mut'}))]:[];
@@ -1687,7 +1685,7 @@ function catalogExportProduct(p,preview,filter){
  if(!dino&&service&&!serviceOnly)specs.push('Wykonanie: '+(servicePrice===null?'wycena indywidualna':'MAX od '+dd(servicePrice)));
  const pLabel=previewOnly?'Zapowiedź':serviceOnly?(servicePrice===null?'Wycena indywidualna':'MAX od '+dd(servicePrice)):ready===null?'Brak ceny':'od '+dd(ready);
  return {name:p.name,images:catalogExportImageSource(p),mini:isSaddleProduct(p)?saddleItemPicture(saddleCreatureName(p)):'',badges,mutations,
-  color:categoryStyle(productAccentName(p,filter)).color,detail:dino?(levels.length?'Poziom bazowy: '+levels[0]+(levels.length>1?'–'+levels.at(-1):''):'Poziom bazowy: —'):(specs.join(' · ')||displayCategoryName(primaryProductCategory(p))),
+  color:categoryStyle(productAccentName(p,filter)).color,baseLevel:dino?(levels.length?String(levels[0])+(levels.length>1?'–'+levels.at(-1):''):'—'):null,detail:dino?(levels.length?'Poziom bazowy: '+levels[0]+(levels.length>1?'–'+levels.at(-1):''):'Poziom bazowy: —'):(specs.join(' · ')||displayCategoryName(primaryProductCategory(p))),
   price:pLabel,notes:dino&&pending.length&&!upcoming?'Mutacje wkrótce: '+pending.map(t=>'+'+t).join(', '):'',preview:previewOnly};
 }
 function catalogExportSaddle(g){
@@ -1728,11 +1726,32 @@ function catalogExportWrap(ctx,text,x,y,width,lines,size,color,weight=400,lineHe
   ctx.fillText(remaining.slice(0,end),x,y+i*lineHeight);remaining=remaining.slice(end).trim();
  }
 }
-const catalogExportPillColors={new:['#143b39','#9ce9d5','#5bc6b1'],variant:['#202e48','#c2d7ff','#8aaef4'],dlc:['#3b2923','#ffcf9c','#de9c64'],soon:['#3e2d27','#ffd3a0','#e8a66e'],base:['#17343c','#c7f0e1','#7abfb4'],mut:['#17343c','#b6edf7','#71c1d9'],max:['#3c2923','#ffd6ab','#e9a475']};
-function catalogExportPill(ctx,b,x,y,max){
+const catalogExportPillColors={new:['#143b39','#9ce9d5','#5bc6b1'],variant:['#202e48','#c2d7ff','#8aaef4'],dlc:['#3b2923','#ffcf9c','#de9c64'],soon:['#3e2d27','#ffd3a0','#e8a66e'],base:['#153a2a','#acf7ba','#62d78a'],mut:['#1b3456','#c4e0ff','#79b8ff'],max:['#482e20','#ffd092','#f4ac59']};
+function catalogExportPillWidth(ctx,b,size,pad=16){
+ ctx.font='700 '+size+'px Arial, sans-serif';return Math.ceil(ctx.measureText(b.text).width+pad);
+}
+function catalogExportPill(ctx,b,x,y,max,size=13,height=24,pad=16){
+ if(max<=0)return 0;
  const colors=catalogExportPillColors[b.kind]||catalogExportPillColors.base;
- ctx.font='700 13px Arial, sans-serif';let w=Math.min(max,Math.ceil(ctx.measureText(b.text).width+18));
- catalogExportBox(ctx,x,y,w,24,5,colors[0],colors[2]);catalogExportText(ctx,b.text,x+w/2,y+12,w-12,13,colors[1],700,9,'center');return w;
+ const w=Math.min(max,catalogExportPillWidth(ctx,b,size,pad));
+ catalogExportBox(ctx,x,y,w,height,5,colors[0],colors[2]);catalogExportText(ctx,b.text,x+w/2,y+height/2,w-pad+4,size,colors[1],700,Math.min(size,10),'center');return w;
+}
+function catalogExportBadgeLayout(ctx,badges,max){
+ const result=[],gap=5;
+ let remaining=[...badges];
+ while(remaining.length){
+  // Keep the entire sequence on a single row if it fits at a readable size.
+  let take=remaining.length,font=13;
+  while(take>1){
+   const group=remaining.slice(0,take);
+   const fit=[13,12,11].find(size=>group.reduce((sum,b)=>sum+catalogExportPillWidth(ctx,b,size,14),0)+gap*(take-1)<=max);
+   if(fit!=null){font=fit;break}
+   take--;
+  }
+  if(take===1){const badge=remaining[0];font=[13,12,11].find(size=>catalogExportPillWidth(ctx,badge,size,14)<=max)||11;}
+  result.push({badges:remaining.splice(0,take),font,gap});
+ }
+ return result;
 }
 async function catalogExportLoadImage(sources){
  for(const src of sources.filter(Boolean)){
@@ -1752,15 +1771,17 @@ function catalogExportDrawImage(ctx,img,x,y,w,h){
  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;if(!iw||!ih)return;
  const scale=Math.min(w/iw,h/ih),rw=iw*scale,rh=ih*scale;ctx.drawImage(img,x+(w-rw)/2,y+(h-rh)/2,rw,rh);
 }
-function catalogExportLayout(count){
- const cols=count<=6?Math.min(3,count):count<=20?4:count<=48?5:6,cardW=326,cardH=322,margin=30,gap=15,header=174,footer=60;
+function catalogExportLayout(count,tall=false){
+ const cols=count<=6?Math.min(3,count):count<=20?4:count<=48?5:6,cardW=352,cardH=tall?353:333,margin=30,gap=15,header=174,footer=60;
  const width=Math.max(720,margin*2+cols*cardW+(cols-1)*gap),rows=Math.ceil(count/cols),height=header+rows*cardH+Math.max(0,rows-1)*gap+footer+margin;
  // Cap total canvas pixels and dimensions, including on mobile browsers.
  const scale=Math.min(1,4096/width,4096/height,Math.sqrt(15000000/(width*height)));
- return {cols,cardW,cardH,margin,gap,header,footer,width,height,scale};
+ return {cols,cardW,cardH,margin,gap,header,footer,width,height,scale,tall};
 }
 async function catalogExportRender(rows,title,filtered=false){
- const l=catalogExportLayout(rows.length),canvas=document.createElement('canvas');canvas.width=Math.floor(l.width*l.scale);canvas.height=Math.floor(l.height*l.scale);
+ const canvas=document.createElement('canvas'),measure=canvas.getContext('2d',{alpha:false});if(!measure)throw Error('Przeglądarka nie obsługuje generowania grafiki.');
+ const tall=rows.some(r=>catalogExportBadgeLayout(measure,r.badges,352-24).length>1);
+ const l=catalogExportLayout(rows.length,tall);canvas.width=Math.floor(l.width*l.scale);canvas.height=Math.floor(l.height*l.scale);
  const c=canvas.getContext('2d',{alpha:false});if(!c)throw Error('Przeglądarka nie obsługuje generowania grafiki.');
  c.scale(l.scale,l.scale);
  const bg=c.createLinearGradient(0,0,l.width,l.height);bg.addColorStop(0,'#274451');bg.addColorStop(.4,'#182633');bg.addColorStop(1,'#101820');c.fillStyle=bg;c.fillRect(0,0,l.width,l.height);
@@ -1785,17 +1806,24 @@ async function catalogExportRender(rows,title,filtered=false){
    c.save();catalogExportRound(c,x+1,y+1,w-2,125,11);c.clip();c.fillStyle='#112f38';c.fillRect(x+1,y+1,w-2,125);catalogExportDrawImage(c,img,x+6,y+1,w-12,125);c.restore();
    if(!img){missing++;catalogExportText(c,'Brak grafiki',x+w/2,y+64,w-20,15,'#afc3c6',400,12,'center')}
    if(mini&&mini!==img){catalogExportBox(c,x+w-66,y+66,58,54,6,'#244652','#6b9c9b');catalogExportDrawImage(c,mini,x+w-63,y+69,52,48)}
-   let nextX=x+12,badgeY=y+133;
-   for(const b of r.badges.filter(b=>b.kind!=='dlc')){nextX+=catalogExportPill(c,b,nextX,badgeY,x+w-12-nextX)+6}
-   const dlc=r.badges.find(b=>b.kind==='dlc');
-   if(dlc)catalogExportPill(c,dlc,x+12,badgeY+28,w-24);
-   // Reserve two lines to fit long species names and separate DLC and S markers.
-   catalogExportWrap(c,r.name,x+13,y+199,w-26,2,21,'#f3f8f8',700,21);
-   catalogExportWrap(c,r.detail,x+13,y+241,w-26,2,14,'#c7dce1',400,15);
-   catalogExportText(c,r.price,x+13,y+275,w-26,24,r.preview?'#c2d8de':'#ffe6a2',700,15);
+   const badgeRows=catalogExportBadgeLayout(c,r.badges,w-24);
+   badgeRows.forEach((row,index)=>{
+    let bx=x+12;
+    for(const b of row.badges)bx+=catalogExportPill(c,b,bx,y+133+index*27,x+w-12-bx,row.font,23,14)+row.gap;
+   });
+   // A second badge row is reserved only for unusually long expansion names.
+   const nameY=y+(l.tall?(badgeRows.length>1?203:190):179),levelY=y+(l.tall?249:225),detailY=y+(l.tall?241:217),priceY=y+(l.tall?282:260),mutationY=y+(l.tall?314:295);
+   catalogExportWrap(c,r.name,x+13,nameY,w-26,2,22,'#f3f8f8',700,22);
+   if(r.baseLevel!=null){
+    const label='Poziom bazowy:';
+    catalogExportText(c,label,x+13,levelY,w-26,17,'#e1f4f4',700,15);
+    c.font='700 17px Arial, sans-serif';const labelW=c.measureText(label).width+9;
+    catalogExportText(c,r.baseLevel,x+13+labelW,levelY,w-26-labelW,23,'#9eece8',700,17);
+   }else catalogExportWrap(c,r.detail,x+13,detailY,w-26,2,15,'#c7dce1',400,16);
+   catalogExportText(c,r.price,x+13,priceY,w-26,25,r.preview?'#c2d8de':'#ffe6a2',700,15);
    let px=x+12;
-   for(const b of r.mutations){px+=catalogExportPill(c,b,px,y+289,x+w-12-px)+5}
-   if(r.notes&&!r.mutations.length)catalogExportText(c,r.notes,x+13,y+301,w-26,13,'#c1d5d9',400,10);
+   for(const b of r.mutations){px+=catalogExportPill(c,b,px,mutationY,x+w-12-px,14,27,18)+7}
+   if(r.notes&&!r.mutations.length)catalogExportText(c,r.notes,x+13,mutationY+13,w-26,14,'#c1d5d9',400,10);
   }
  }
  const fy=l.height-l.footer;catalogExportBox(c,l.margin,fy,l.width-l.margin*2,43,9,'#292b2c','#a67350');
