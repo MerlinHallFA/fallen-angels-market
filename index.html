@@ -739,6 +739,12 @@ footer{border-top-color:#49372e}
  #products:has(>.product-dino),#featured .featured-grid:has(>.product-dino){grid-auto-rows:1fr}
  #products>.product-dino,#featured .featured-grid>.product-dino{align-self:stretch}
 }
+/* Udostępnianie sklepu bezpośrednio ze strony głównej. */
+#home .hero-copy .actions{column-gap:27px;row-gap:15px}
+.shop-copy-link{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;max-width:100%;padding:10px 15px;border:1px solid #6e9a9f;background:#152b34;color:#d0f0ef;border-radius:8px;font-size:14px;font-weight:700;line-height:1.35;text-align:center}
+.shop-copy-link>span{font-size:20px;line-height:1;color:#9eece8}
+.shop-copy-link:hover:not(:disabled),.shop-copy-link:focus-visible{border-color:#9eece8;color:#f0ffff;background:#203d46;box-shadow:0 0 12px #9eece82c}
+@media(max-width:500px){#home .hero-copy .actions{flex-direction:column;gap:15px}.shop-copy-link{width:auto}}
 </style>
 </head>
 <body>
@@ -750,7 +756,7 @@ footer{border-top-color:#49372e}
 <main class="wrap">
 <div class="statusbar"><i id="dot" class="dot"></i><span id="connection">Łączenie z bazą produktów…</span></div>
 <section id="home" class="page">
-<div class="hero"><div class="hero-art"><img id="heroBanner" alt="Fallen Angels Market — Relikty Mroku" width="1536" height="1024"></div><div class="hero-copy"><div><h1 class="hero-title">Relikty Mroku</h1><p id="heroDescription">Dinozaury, linie hodowlane, blueprinty i uzbrojenie Fallen Angels — plemienia obecnego na serwerze niemal od samego początku. Wybierz dostępne warianty i złóż zamówienie.</p></div><div class="actions"><span class="fire-button-frame"><canvas id="heroFire" class="hero-fire" width="240" height="100" aria-hidden="true"></canvas><button data-scroll-departments class="gold hero-cta">Przeglądaj ofertę</button></span></div></div></div>
+<div class="hero"><div class="hero-art"><img id="heroBanner" alt="Fallen Angels Market — Relikty Mroku" width="1536" height="1024"></div><div class="hero-copy"><div><h1 class="hero-title">Relikty Mroku</h1><p id="heroDescription">Dinozaury, linie hodowlane, blueprinty i uzbrojenie Fallen Angels — plemienia obecnego na serwerze niemal od samego początku. Wybierz dostępne warianty i złóż zamówienie.</p></div><div class="actions"><span class="fire-button-frame"><canvas id="heroFire" class="hero-fire" width="240" height="100" aria-hidden="true"></canvas><button data-scroll-departments class="gold hero-cta">Przeglądaj ofertę</button></span><button type="button" id="copyShopLink" class="ghost shop-copy-link"><span aria-hidden="true">⧉</span> Kopiuj link do sklepu</button></div></div></div>
 <div class="sectionhead"><h2>Wybierz relikt</h2><span class="muted">Waluta: Dodolce (DD)</span></div>
 <div id="homeCategories" class="grid"></div>
 <div class="sectionhead"><h2>Najnowsza oferta</h2><button class="ghost tiny" data-scroll-departments>Wybierz relikt</button></div><div id="featured" class="featured-departments"></div>
@@ -1127,6 +1133,34 @@ const pricesFor=id=>state.prices.filter(p=>p.variant_id===id&&p.active);
 const option=(value,label,selected=false)=>'<option value="'+esc(value)+'"'+(selected?' selected':'')+'>'+esc(label)+'</option>';
 const checked=b=>b?' checked':'';
 function showToast(message,error=false){const t=$('toast');t.textContent=message;t.className='toast'+(error?' error':'');t.hidden=false;clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>{t.hidden=true},5500)}
+// Udostępnia publiczny adres sklepu, bez parametrów sesji, zaproszeń i śledzenia.
+function publicShopUrl(href){
+ try{
+  const url=new URL(href);
+  if(!['https:','http:'].includes(url.protocol))return '';
+  url.username='';url.password='';url.search='';url.hash='';
+  url.pathname=url.pathname.replace(/\/index\.html?$/i,'/');
+  return url.href;
+ }catch{return ''}
+}
+async function copyShopPublicLink(){
+ const link=publicShopUrl(location.href);
+ if(!link){showToast('Link do sklepu będzie dostępny po opublikowaniu strony.',true);return}
+ try{
+  await navigator.clipboard.writeText(link);
+  showToast('Skopiowano link do sklepu!');return;
+ }catch{/* Niektóre przeglądarki blokują dostęp do schowka. */}
+ let input=null,copied=false;
+ try{
+  input=document.createElement('textarea');input.value=link;input.readOnly=true;
+  input.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+  document.body.appendChild(input);input.select();input.setSelectionRange(0,link.length);
+  copied=!!document.execCommand?.('copy');
+ }catch{}finally{input?.remove();$('copyShopLink').focus?.()}
+ if(copied){showToast('Skopiowano link do sklepu!');return}
+ window.prompt('Skopiuj link do sklepu:',link);
+}
+$('copyShopLink').onclick=copyShopPublicLink;
 function fail(e){console.error(e);showToast(String(e?.message||e).replace(/\bMAX\s+255\b/g,'Mutacje 255'),true)}
 $('copyContactDiscordId').onclick=async()=>{
  const id='478949516570263563';
