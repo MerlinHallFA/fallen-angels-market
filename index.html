@@ -721,6 +721,24 @@ footer{border-top-color:#49372e}
 .seller-product-dates .product-date,.dino-roster .product-date{font-size:11px;line-height:1.35;color:#b9c9d4;overflow-wrap:anywhere}
 
 .catalog-export-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.catalog-export-button{border-color:#d29c71;color:#ffcf9a;white-space:normal}.catalog-export-button:hover:not(:disabled){background:#553a2e;color:#ffe4c5}.catalog-export-button[hidden]{display:none!important}
+/* Kompaktowe karty dinozaurów: docelowy rozmiar dolnego rzędu, nie najwyższej karty. */
+#products>.product-dino,#featured .featured-grid>.product-dino{align-self:start;min-width:0}
+#products .product-dino .product-body,#featured .product-dino .product-body{padding:10px 12px;gap:4px}
+.product-dino .base-level{margin:0}
+.product-dino .product-tag-row{gap:4px}
+.product-dino .mutation-upcoming-label{padding:3px 6px;max-width:100%;box-sizing:border-box;line-height:1.25;overflow-wrap:anywhere}
+.product-dino .bottom:has(.base-available){gap:2px 6px}
+.product-dino .base-available.available-mutations{line-height:1.3}
+.product-dino .product-body h3{line-height:1.2;overflow-wrap:anywhere}
+.product-dino .product-category-tag,.product-dino .creature-dlc-tag{padding:3px 6px}
+.product-dino .price{line-height:1.25}
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){
+ #products>.product-dino,#featured .featured-grid>.product-dino{height:316px;min-height:min-content}
+}
+@media (max-width:999px),(hover:none),(pointer:coarse){
+ #products:has(>.product-dino),#featured .featured-grid:has(>.product-dino){grid-auto-rows:1fr}
+ #products>.product-dino,#featured .featured-grid>.product-dino{align-self:stretch}
+}
 </style>
 </head>
 <body>
@@ -1358,6 +1376,27 @@ function mutationCardLabels(p){
  }
  return [...(whole.length?['Mutacje '+whole.join(' i ')+' — wkrótce']:[]),...partial];
 }
+function compactMutationCardMarkup(p){
+ const labels=mutationCardLabels(p);
+ if(!labels.length)return '';
+ let visible=labels[0];
+ if(labels.length>1||visible.length>38){
+  const groups=new Map(),parts=[];
+  for(const label of labels){
+   const match=label.match(/^(.+) \+(98|255) — wkrótce$/);
+   if(!match){parts.push(label.replace(/ — wkrótce$/,''));continue}
+   const names=match[1].split(', '),key=names.map(name=>{
+    const stat=dinoStatMeta.find(([,label])=>label===name);return stat?statShortNames[stat[0]]:name;
+   }).join(', ');
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push('+'+match[2]);
+  }
+  for(const [names,tiers] of groups)parts.push(names+' '+tiers.join('/'));
+  visible=parts.join(' · ')+' — wkrótce';
+ }
+ const full=labels.join(' · ');
+ return '<span class="mutation-upcoming-label" title="'+esc(full)+'" aria-label="'+esc(full)+'">'+esc(visible)+'</span>';
+}
 const SADDLE_MAX_PRICE=Object.freeze({price_own:530,price_shop:730});
 const STANDARD_SADDLE_ARMOR=352.7;
 const PLAYER_GEAR_DAMAGE_MAX=755.3;
@@ -1460,14 +1499,14 @@ function card(p,upcomingView=false,filter=''){
  if(upcoming)badges+=categoryBadge('Wkrótce');
  else if(preview)badges+=categoryBadge('Wkrótce',false,'Mutacje wkrótce');
  badges+='</div>';
- if(!upcoming&&pending.length)badges+=mutationCardLabels(p).map(label=>'<span class="mutation-upcoming-label">'+esc(label)+'</span>').join('');
+ if(!upcoming&&pending.length)badges+=compactMutationCardMarkup(p);
  let bottom=upcoming||preview?'<span class="upcoming-price">Zapowiedź</span>'+(clickable?'<span class="muted preview-link">Zobacz szczegóły</span>':'<button class="tiny" disabled>Wkrótce</button>'):'<span class="price">'+(amount===null?'Brak ceny':'od '+dd(amount))+'</span>';
  if(!upcoming&&p.product_type==='dino')bottom+=saleAvailabilityLabel(p);
  if(!upcoming&&serviceOnly)bottom=serviceCardPrice(service,p);
  const itemVariants=variantsFor(p.id),qualities=[...new Set(itemVariants.map(v=>v.quality).filter(Boolean))];
  const specs=!serviceOnly&&['blueprint','item'].includes(publicDepartment(p.product_type))?(qualities.length?'<div class="item-card-quality">'+esc(qualities.join(' · '))+'</div>':'')+itemStatSummary(itemVariants):'';
  const details='<h3>'+esc(p.name)+'</h3>'+(levelText?'<div class="base-level"><span>Poziom bazowy:</span> <strong>'+esc(levelText)+'</strong></div>':'')+specs+'<p class="desc">'+esc(p.description||'')+'</p>';
- return '<article class="product'+(upcoming?' product-upcoming':'')+(clickable?' product-interactive':'')+'" data-product-category="'+esc(productAccentName(p,filter))+'" style="--product-category-color:'+categoryStyle(productAccentName(p,filter)).color+'"><div class="product-media"><div class="product-picture">'+picture+'</div>'+equipmentMiniatureMarkup(productEquipmentMiniatures(p),img)+'</div><div class="product-body">'+badges+(!upcoming&&!pending.length?'<div class="product-mid">'+details+'</div>':details)+'<div class="bottom">'+bottom+'</div></div>'+action+'</article>';
+ return '<article class="product'+(upcoming?' product-upcoming':'')+(clickable?' product-interactive':'')+(p.product_type==='dino'?' product-dino':'')+'"'+(!upcoming&&pending.length?' title="'+esc(mutationCardLabels(p).join(' · '))+'"':'')+' data-product-category="'+esc(productAccentName(p,filter))+'" style="--product-category-color:'+categoryStyle(productAccentName(p,filter)).color+'"><div class="product-media"><div class="product-picture">'+picture+'</div>'+equipmentMiniatureMarkup(productEquipmentMiniatures(p),img)+'</div><div class="product-body">'+badges+(!upcoming&&!pending.length?'<div class="product-mid">'+details+'</div>':details)+'<div class="bottom">'+bottom+'</div></div>'+action+'</article>';
 }
 function renderHome(){
  $('homeCategories').innerHTML=publicDepartments.map(([k,n])=>{const sty=categoryStyle(n);return '<button class="category-card" style="--cat-color:'+sty.color+'" data-page="catalog" data-filter="type:'+k+'"><span class="type-icon" aria-hidden="true">'+esc(sty.icon)+'</span><span>'+esc(n)+' →</span></button>'}).join('');
