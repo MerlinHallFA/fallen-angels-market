@@ -2186,22 +2186,80 @@ function buildDinoPriceExcel(list){
  const col=i=>String.fromCharCode(65+i);
  const cell=(value,row,i,style)=>{const a=col(i)+row,st=' s="'+style+'"';if(value==null)return '<c r="'+a+'"'+st+'/>';if(typeof value==='number'&&Number.isFinite(value))return '<c r="'+a+'"'+st+'><v>'+value+'</v></c>';return '<c r="'+a+'"'+st+' t="inlineStr"><is><t xml:space="preserve">'+clean(value)+'</t></is></c>';};
  const row=(n,values,styles,height)=>'<row r="'+n+'" ht="'+height+'" customHeight="1">'+values.map((v,i)=>cell(v,n,i,Array.isArray(styles)?styles[i]:styles)).join('')+'</row>';
- const headers=['Dinozaur','Wariant','Poziom bazowy','Mutacje','Liczba statystyk','Dostępne statystyki','Kastrowany (DD)','Niekastrowany (DD)','Uwagi'];
- const rows=[row(1,['FALLEN ANGELS MARKET | CENNIK DINOZAURÓW'],1,30),row(2,['Stan na: '+list.date+' (czas polski) • '+list.productCount+' stworzeń'],2,23),row(3,['Ceny za 1 sztukę w Dodolcach (DD). Puste pole = konfiguracja niedostępna. Wartość 0 = oferta darmowa.'],2,23),row(4,headers,3,33)];
+ const S={base:0,title:1,meta:2,header:3,body:4,moneyInt:5,moneyDec:6,creature:7,variant:8,note:9,missing:10,moneyIntAlt:11,moneyDecAlt:12,bodyAlt:13,name:14,nameAlt:15,groupName:16,groupNameAlt:17,groupBody:18,groupBodyAlt:19,groupMoneyInt:20,groupMoneyDec:21,groupMoneyIntAlt:22,groupMoneyDecAlt:23};
+ const mergedRow=(n,text,style,height,count)=>row(n,[text,...Array(count-1).fill(null)],style,height);
+ const merge=(n,last)=>'A'+n+':'+last+n;
+ const title='FALLEN ANGELS MARKET | CENNIK DINOZAURÓW',date='Stan na: '+list.date+' (czas polski) • '+list.productCount+' stworzeń';
+ const money=(price,alt=false,first=false)=>{
+  if(price==null)return first?(alt?S.groupBodyAlt:S.groupBody):(alt?S.bodyAlt:S.body);
+  return first?(alt?(Number.isInteger(price)?S.groupMoneyIntAlt:S.groupMoneyDecAlt):(Number.isInteger(price)?S.groupMoneyInt:S.groupMoneyDec)):(alt?(Number.isInteger(price)?S.moneyIntAlt:S.moneyDecAlt):(Number.isInteger(price)?S.moneyInt:S.moneyDec));
+ };
+ const sheetXml=(rows,lastRow,widths,merges,{filter=false,print=false}={})=>{
+  const last=col(widths.length-1),active=filter?'bottomRight':'bottomLeft',top=filter?'B5':'A5';
+  const panes='<pane '+(filter?'xSplit="1" ':'')+'ySplit="4" topLeftCell="'+top+'" activePane="'+active+'" state="frozen"/><selection pane="'+active+'" activeCell="'+top+'" sqref="'+top+'"/>';
+  return xml+'<worksheet xmlns="'+ns+'">'+(print?'<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>':'')+'<dimension ref="A1:'+last+lastRow+'"/><sheetViews><sheetView workbookViewId="0" showGridLines="0" zoomScale="'+(filter?90:100)+'">'+panes+'</sheetView></sheetViews><sheetFormatPr defaultRowHeight="19"/><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+rows.join('')+'</sheetData>'+(filter?'<autoFilter ref="A4:'+last+lastRow+'"/>':'')+'<mergeCells count="'+merges.length+'">'+merges.map(m=>'<mergeCell ref="'+m+'"/>').join('')+'</mergeCells>'+(print?'<pageMargins left="0.35" right="0.35" top="0.45" bottom="0.45" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>':'')+'</worksheet>';
+ };
+ // First tab: a reference pricelist. Each creature has its own prominent name band,
+ // variant subheading, and a compact price block. The repeated names are kept in the second tab only.
+ const compactWidths=[36,28,21,23],compactMerges=['A1:D1','A2:D2','A3:D3'];
+ const compactRows=[
+  mergedRow(1,title,S.title,31,4),
+  mergedRow(2,date,S.meta,23,4),
+  mergedRow(3,'Ceny za 1 sztukę w DD • — = niedostępne • 0 = darmowe. Drugi arkusz: filtrowanie i sortowanie.',S.meta,32,4),
+  row(4,['Konfiguracja','Dostępne statystyki','Kastrowany (DD)','Niekastrowany (DD)'],S.header,29)
+ ];
  let n=4;
- for(const entry of list.entries)for(const v of entry.variants)for(const t of v.tiers)for(const r of t.rows){
-  const note=entry.femaleOnly?'Tylko samica. '+LUMINA_GENDER_NOTE:'';
-  const moneyStyle=price=>price==null?4:Number.isInteger(price)?5:6;
-  rows.push(row(++n,[entry.name,v.showLabel?v.label:'',v.level,mutationTierName(t.tier),r.count,t.stats.join(', '),r.cast,r.uncast,note],[4,4,4,4,4,4,moneyStyle(r.cast),moneyStyle(r.uncast),4],note?45:19));
+ const tierLabel=(tier,count)=>tier===0?'Bez mutacji':mutationTierName(tier)+' · '+count+(count===1?' statystyka':count<=4?' statystyki':' statystyk');
+ for(const [idx,entry] of list.entries.entries()){
+  if(idx)compactRows.push(row(++n,[null,null,null,null],S.base,9));
+  compactRows.push(mergedRow(++n,entry.name,S.creature,entry.name.length>70?46:32,4));compactMerges.push(merge(n,'D'));
+  if(entry.femaleOnly){compactRows.push(mergedRow(++n,'♀ Tylko samica. '+LUMINA_GENDER_NOTE,S.note,39,4));compactMerges.push(merge(n,'D'));}
+  for(const v of entry.variants){
+   const variant=(v.showLabel?'Wariant: '+v.label+'  •  ':'')+'Poziom bazowy: '+v.level;
+   compactRows.push(mergedRow(++n,variant,S.variant,variant.length>75?39:25,4));compactMerges.push(merge(n,'D'));
+   for(const t of v.tiers)for(const r of t.rows){
+    const alt=t.tier===98;
+    compactRows.push(row(++n,[tierLabel(t.tier,r.count),t.stats.join(', '),r.cast==null?'—':r.cast,r.uncast==null?'—':r.uncast],[alt?S.bodyAlt:S.body,alt?S.bodyAlt:S.body,r.cast==null?S.missing:money(r.cast,alt),r.uncast==null?S.missing:money(r.uncast,alt)],23));
+   }
+  }
  }
- const widths=[30,25,15,19,17,26,20,22,65];
- const sheet=xml+'<worksheet xmlns="'+ns+'"><dimension ref="A1:I'+n+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A5" sqref="A5"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="19"/><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+rows.join('')+'</sheetData><autoFilter ref="A4:I'+n+'"/><mergeCells count="3"><mergeCell ref="A1:I1"/><mergeCell ref="A2:I2"/><mergeCell ref="A3:I3"/></mergeCells></worksheet>';
- const styles=xml+'<styleSheet xmlns="'+ns+'"><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="18"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF314C5A"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF24432E"/><name val="Calibri"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF173643"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE5F0F1"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF5F9F8"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFD7E1E4"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="3" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="3" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="4" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
- const types=xml+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+ const sheet1=sheetXml(compactRows,n,compactWidths,compactMerges,{print:true});
+ // Second tab: filterable flat data, continuous rows and numeric price cells.
+ const headers=['Dinozaur','Wariant','Poziom bazowy','Mutacje','Liczba statystyk','Dostępne statystyki','Kastrowany (DD)','Niekastrowany (DD)','Uwagi'];
+ const tableRows=[mergedRow(1,title,S.title,30,9),mergedRow(2,date,S.meta,23,9),mergedRow(3,'Ceny za 1 sztukę w DD. Puste pole = konfiguracja niedostępna. Wartość 0 = oferta darmowa.',S.meta,26,9),row(4,headers,S.header,35)];
+ let m=4;
+ for(const [idx,entry] of list.entries.entries()){
+  const alt=idx%2===1;let first=true;
+  const note=entry.femaleOnly?'Tylko samica. '+LUMINA_GENDER_NOTE:'';
+  for(const v of entry.variants)for(const t of v.tiers)for(const r of t.rows){
+   const nameStyle=first?(alt?S.groupNameAlt:S.groupName):(alt?S.nameAlt:S.name),body=first?(alt?S.groupBodyAlt:S.groupBody):(alt?S.bodyAlt:S.body);
+   tableRows.push(row(++m,[entry.name,v.showLabel?v.label:'',v.level,mutationTierName(t.tier),r.count,t.stats.join(', '),r.cast,r.uncast,note],[nameStyle,body,body,body,body,body,money(r.cast,alt,first),money(r.uncast,alt,first),body],note?45:22));
+   first=false;
+  }
+ }
+ const sheet2=sheetXml(tableRows,m,[32,25,15,19,17,26,20,22,65],['A1:I1','A2:I2','A3:I3'],{filter:true});
+ const font=(size,color,bold=false)=>'<font>'+(bold?'<b/>':'')+'<sz val="'+size+'"/><color rgb="FF'+color+'"/><name val="Calibri"/></font>';
+ const fonts=[font(11,'20333C'),font(18,'FFFFFF',true),font(11,'314C5A'),font(11,'FFFFFF',true),font(12,'24432E',true),font(16,'FFFFFF',true),font(11,'16444D',true),font(11,'8A4B1D'),font(11,'71828B'),font(11,'16444D',true),font(12,'16444D',true)];
+ const solid=hex=>'<fill><patternFill patternType="solid"><fgColor rgb="FF'+hex+'"/><bgColor indexed="64"/></patternFill></fill>';
+ const fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>',...['173643','E5F0F1','F5F9F8','25636D','D8E9E9','FFF1D8','EFF6F7','E3F0ED','F5FAF8'].map(solid)];
+ const line=(side,style,color)=>'<'+side+' style="'+style+'"><color rgb="FF'+color+'"/></'+side+'>';
+ const borders=['<border><left/><right/><top/><bottom/><diagonal/></border>','<border><left/><right/><top/>'+line('bottom','thin','D7E1E4')+'<diagonal/></border>','<border><left/><right/>'+line('top','medium','67939A')+line('bottom','thin','D7E1E4')+'<diagonal/></border>'];
+ const xf=(f,b,edge,num=0,wrap=true,h='left',indent=1)=>'<xf numFmtId="'+num+'" fontId="'+f+'" fillId="'+b+'" borderId="'+edge+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="'+h+'" vertical="center" '+(wrap?'wrapText="1" ':'')+'indent="'+indent+'"/></xf>';
+ const xfs=[
+  xf(0,0,0),xf(1,2,0),xf(2,3,0),xf(3,2,0),
+  xf(0,0,1),xf(4,4,1,3,false,'right'),xf(4,4,1,4,false,'right'),
+  xf(5,5,0),xf(6,6,0),xf(7,7,0),xf(8,10,1,0,false,'right'),
+  xf(4,9,1,3,false,'right'),xf(4,9,1,4,false,'right'),xf(0,8,1),
+  xf(9,0,1),xf(9,8,1),xf(10,6,2),xf(10,9,2),xf(0,0,2),xf(0,8,2),
+  xf(4,4,2,3,false,'right'),xf(4,4,2,4,false,'right'),xf(4,9,2,3,false,'right'),xf(4,9,2,4,false,'right')
+ ];
+ const section=(name,arr)=>'<'+name+' count="'+arr.length+'">'+arr.join('')+'</'+name+'>';
+ const styles=xml+'<styleSheet xmlns="'+ns+'">'+section('fonts',fonts)+section('fills',fills)+section('borders',borders)+'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+section('cellXfs',xfs)+'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ const types=xml+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
  const root=xml+'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>';
- const wb=xml+'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><bookViews><workbookView/></bookViews><sheets><sheet name="Cennik dinozaurów" sheetId="1" r:id="rId1"/></sheets></workbook>';
- const wbRels=xml+'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>';
- return new Blob(dinoPriceZip([['[Content_Types].xml',types],['_rels/.rels',root],['xl/workbook.xml',wb],['xl/_rels/workbook.xml.rels',wbRels],['xl/styles.xml',styles],['xl/worksheets/sheet1.xml',sheet]]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ const wb=xml+'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><bookViews><workbookView activeTab="0"/></bookViews><sheets><sheet name="Cennik dinozaurów" sheetId="1" r:id="rId1"/><sheet name="Tabela (filtry)" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">\'Cennik dinozaurów\'!$1:$4</definedName></definedNames></workbook>';
+ const wbRels=xml+'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+rel+'/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>';
+ return new Blob(dinoPriceZip([['[Content_Types].xml',types],['_rels/.rels',root],['xl/workbook.xml',wb],['xl/_rels/workbook.xml.rels',wbRels],['xl/styles.xml',styles],['xl/worksheets/sheet1.xml',sheet1],['xl/worksheets/sheet2.xml',sheet2]]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 async function downloadDinoPriceExcel(){
  if(!isSeller()||!state.db||dinoPriceListBusy||!dinoPriceListData?.productCount||dinoPriceListOwner!==state.session?.user?.id||!$('dinoPriceListDialog').open)return;
