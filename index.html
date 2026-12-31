@@ -955,7 +955,15 @@ function dlcBadgeMarkup(p,dlc=productDlc(p)){
 
 // The catalog clock measures first public release, not creation of a hidden draft.
 function offerDate(p){const published=Date.parse(p?.fam_published_at);return Number.isFinite(published)?published:Date.parse(p?.created_at)}
-const newProduct=p=>{const time=offerDate(p);return Number.isFinite(time)&&time>=Date.now()-14*24*60*60*1000};
+// Launch-week grace period: existing public offers stay new until 8 January 2027, Warsaw time.
+const SHOP_OPENING_AT=Date.parse('2027-01-01T00:00:00+01:00');
+const NEW_OFFER_DURATION=7*24*60*60*1000;
+const newProduct=p=>{
+ if(!p?.active||p.fam_replaced_by||isUpcoming(p))return false;
+ const time=offerDate(p),now=Date.now();
+ if(!Number.isFinite(time)||time<=SHOP_OPENING_AT)return now<SHOP_OPENING_AT+NEW_OFFER_DURATION;
+ return time<=now&&now<time+NEW_OFFER_DURATION;
+};
 const productDateFormat=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 function formatProductDate(value){const time=Date.parse(value);return Number.isFinite(time)?productDateFormat.format(time):'Brak daty'}
 function productCreatedText(p){return 'Utworzono: '+formatProductDate(p?.created_at)}
