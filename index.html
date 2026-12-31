@@ -742,16 +742,17 @@ footer{border-top-color:#49372e}
 }
 /* Krótkie wejście do sklepu. Bez blokowania strony, bez dodatkowych zasobów. */
 #welcomeSplash[hidden]{display:none!important}
-#welcomeSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 80%,#522718a8,transparent 58%),radial-gradient(ellipse at 50% 37%,#163845 0%,#101920 55%,#080d12 94%);animation:market-welcome 1.65s ease both}
-.market-welcome-content{position:relative;text-align:center;padding:35px 20px;width:min(92vw,780px);color:#eaf7f9;animation:market-welcome-title 1.65s ease both}
+#welcomeSplash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 80%,#522718a8,transparent 58%),radial-gradient(ellipse at 50% 37%,#163845 0%,#101920 55%,#080d12 94%);animation:market-welcome 3.1s ease both}
+.market-welcome-content{position:relative;text-align:center;padding:35px 20px;width:min(92vw,780px);color:#eaf7f9;animation:market-welcome-title 3.1s ease both}
 .market-welcome-ring{position:absolute;inset:-72% 5% -72%;border:1px solid #6fccd52c;border-radius:50%;box-shadow:0 0 55px #4bd8ee18,inset 0 0 54px #ef723013;transform:rotate(-12deg);z-index:-1}
 .market-welcome-ring::after{content:'';position:absolute;inset:12%;border-radius:50%;border:1px solid #d9844139;box-shadow:0 0 33px #ec762c33}
 .market-welcome-content strong{display:block;font-weight:900;font-size:clamp(28px,6.6vw,82px);letter-spacing:.11em;line-height:1.04;text-shadow:0 0 20px #5eebff57,0 2px 6px #000b}
 .market-welcome-content small{display:block;color:#a6e6e9;letter-spacing:.32em;font-size:clamp(12px,2.4vw,25px);font-weight:750;margin:12px 0 20px}
 .market-welcome-content .market-welcome-name{font-family:Georgia,serif;color:#ffcc97;letter-spacing:.12em;font-size:clamp(17px,3vw,31px);text-shadow:0 0 18px #ee792b8c}
+.market-welcome-subtitle{display:block;color:#bce9ee;font-size:clamp(16px,2.7vw,25px);font-weight:650;letter-spacing:.065em;margin-top:22px;text-shadow:0 0 16px #47c9e64c}
 .market-welcome-content::after{content:'';display:block;margin:23px auto 0;width:min(65%,360px);height:2px;background:linear-gradient(90deg,transparent,#50d4e5,#fba768,transparent);box-shadow:0 0 18px #f4a36577}
-@keyframes market-welcome{0%{opacity:1}72%{opacity:1}100%{opacity:0;visibility:hidden}}
-@keyframes market-welcome-title{0%{opacity:0;transform:scale(.97) translateY(7px)}22%,72%{opacity:1;transform:scale(1) translateY(0)}100%{opacity:0;transform:scale(1.015)}}
+@keyframes market-welcome{0%{opacity:1}83%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes market-welcome-title{0%{opacity:0;transform:scale(.97) translateY(7px)}12%,83%{opacity:1;transform:scale(1) translateY(0)}100%{opacity:0;transform:scale(1.015)}}
 @media(prefers-reduced-motion:reduce){#welcomeSplash{display:none!important}}
 /* Udostępnianie sklepu bezpośrednio ze strony głównej. */
 #home .hero-copy .actions{column-gap:34px;row-gap:34px}
@@ -764,7 +765,7 @@ footer{border-top-color:#49372e}
 </style>
 </head>
 <body>
-<div id="welcomeSplash" aria-hidden="true" hidden><div class="market-welcome-content"><div class="market-welcome-ring"></div><strong>FALLEN ANGELS</strong><small>MARKET</small><span class="market-welcome-name">Relikty Mroku</span></div></div>
+<div id="welcomeSplash" aria-hidden="true" hidden><div class="market-welcome-content"><div class="market-welcome-ring"></div><strong>FALLEN ANGELS</strong><small>MARKET</small><span class="market-welcome-name">Relikty Mroku</span><span class="market-welcome-subtitle">Interaktywny sklep</span></div></div>
 <header><div class="staff-strip"><button id="sellerNav" data-page="seller" hidden>Panel plemienia</button><button id="authNav">Panel plemienia</button></div><div class="header">
 <button class="brand" data-page="home"><b>FALLEN ANGELS</b><small>MARKET • RELIKTY MROKU</small></button>
 <nav class="nav" aria-label="Menu główne"><button data-page="home">Strona główna</button><div class="offer-menu" id="offerMenu"><button type="button" id="offerToggle" aria-expanded="false" aria-controls="offerLinks">Oferta <span class="offer-chevron" aria-hidden="true">▾</span></button><div class="offer-links" id="offerLinks" hidden></div></div><button data-page="contact">Kontakt</button></nav>
@@ -4398,7 +4399,7 @@ function showWelcomeSplash(){
  try{if(sessionStorage.getItem('fam-welcome-seen-v1'))return false;sessionStorage.setItem('fam-welcome-seen-v1','1')}catch{}
  splash.hidden=false;
  const finish=()=>{splash.hidden=true;document.removeEventListener?.('pointerdown',finish);document.removeEventListener?.('keydown',finish);};
- splash.addEventListener('animationend',e=>{if(e.target===splash)finish()});document.addEventListener('pointerdown',finish,{once:true});document.addEventListener('keydown',finish,{once:true});setTimeout(finish,1800);return true;
+ splash.addEventListener('animationend',e=>{if(e.target===splash)finish()});document.addEventListener('pointerdown',finish,{once:true});document.addEventListener('keydown',finish,{once:true});setTimeout(finish,3300);return true;
 }
 async function init(){
  cleanChatGptSource();restoreBrowsingView();showWelcomeSplash();initHeroFire();initHeroFire('shopLinkFire',true);
