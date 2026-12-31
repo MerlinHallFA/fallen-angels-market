@@ -762,6 +762,33 @@ footer{border-top-color:#49372e}
 .shop-copy-link:hover:not(:disabled),.shop-copy-link:focus-visible{border-color:#dbfaff;background:linear-gradient(125deg,#e1faff,#85e4ff 57%,#67c4ff);color:#102d40;box-shadow:0 0 27px #4dabffa0,0 3px 12px #080b0f95}
 .hero-fire-blue{filter:drop-shadow(0 0 5px #199aff99)}
 @media(max-width:500px){#home .hero-copy .actions{flex-direction:column;gap:40px;padding-top:30px}.shop-copy-link{width:auto}}
+
+/* Cennik plemienia: aktualne dane sprzedaży bez zdjęć. */
+#dinoPriceListDialog{width:min(920px,94vw);max-height:90vh;box-sizing:border-box;padding:0;overflow:hidden}
+#dinoPriceListDialog[open]{display:flex;flex-direction:column}
+.dino-price-toolbar{padding:18px 22px 12px;border-bottom:1px solid #536775;flex:none}
+.dino-price-toolbar .dialog-header{align-items:center;margin-bottom:12px}
+.dino-price-toolbar h2{margin:0;font-size:clamp(20px,4vw,27px)}
+.dino-price-controls{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.dino-price-controls>div{flex:1;min-width:160px}
+.dino-price-controls input{width:100%;box-sizing:border-box}
+#dinoPriceListStatus{margin:10px 0 0;font-size:13px}
+#dinoPriceListBody{overflow:auto;overscroll-behavior:contain;padding:16px 22px 22px;min-height:0;display:grid;gap:14px;align-content:start}
+.dino-price-entry{background:#192c38;border:1px solid #526b79;border-radius:12px;padding:12px;min-width:0}
+.dino-price-entry h3{margin:0;color:#eaf4f5;overflow-wrap:anywhere;font-size:19px}
+.dino-price-variant{margin-top:10px}
+.dino-price-variant-title{font-size:14px;color:#a6e6e9;margin:8px 0;overflow-wrap:anywhere}
+.dino-price-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.dino-price-table th,.dino-price-table td{padding:6px 8px;border-bottom:1px solid #405662;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.dino-price-table thead th{color:#baccd4;font-weight:650;font-size:12px}
+.dino-price-table tr>:first-child{text-align:left;width:42%}
+.dino-price-table td{color:#ffdc94;font-weight:750}
+.dino-price-table td.no-price{color:#8eabb7;font-weight:400}
+.dino-price-table tbody th{font-weight:550;color:#d9e8ec}
+.dino-price-table .dino-price-tier th{text-align:left;color:#a6e6e9;background:#203947;padding-top:8px;font-size:13px}
+.dino-price-table .dino-price-tier small{color:#c3d4d9;font-weight:400}
+.dino-price-table tr:last-child>*{border-bottom:0}
+@media(max-width:500px){.dino-price-toolbar{padding:12px}.dino-price-toolbar .dialog-header{gap:7px}.dino-price-toolbar .dialog-header button{padding:7px 10px}.dino-price-controls{gap:8px}.dino-price-controls>div{min-width:110px}#dinoPriceListBody{padding:12px}.dino-price-entry{padding:10px}.dino-price-table th,.dino-price-table td{font-size:12px;padding:6px 3px}.dino-price-table thead th{font-size:11px}}
 </style>
 </head>
 <body>
@@ -801,7 +828,7 @@ footer{border-top-color:#49372e}
 <section id="orders" class="page" hidden><div class="sectionhead"><h2>Moje zamówienia</h2><div class="row"><button class="ghost tiny" id="manageDiscordOrders">Powiadomienia Discord</button><button class="ghost tiny" id="refreshOrders">Odśwież</button></div></div><div class="panel stack" style="margin-bottom:20px"><form id="recoverOrderForm" class="stack"><div><label for="recoverOrderCode">Odzyskaj zamówienie z innego urządzenia</label><input id="recoverOrderCode" maxlength="100" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Prywatny kod dostępu" required></div><div><button id="recoverOrderBtn" type="submit" class="primary">Odzyskaj zamówienie</button></div><small class="muted">Kod daje dostęp do zamówienia. Zachowaj go dla siebie.</small></form></div><div id="orderList"></div></section>
 <section id="seller" class="page" hidden><div class="sectionhead"><div><div class="eyebrow">Fallen Angels</div><h2>Panel plemienia</h2></div><span id="roleLabel" class="role"></span></div><div class="filters seller-tabs"><button id="tabProducts" class="filter selected">Produkty i warianty</button><button id="tabSaddles" class="filter">Siodła i pancerze</button><button id="tabGear" class="filter">Broń, narzędzia i zbroje</button><button id="tabOrders" class="filter">Zamówienia klientów</button><button id="tabRoles" class="filter" hidden>Uprawnienia</button><button id="tabAppearance" class="filter" hidden>Wygląd sklepu</button></div>
 <div id="sellerProducts" class="seller-editor">
-<div class="panel stack"><h3>Produkty</h3>
+<div class="panel stack"><div class="sectionhead" style="flex-wrap:wrap;gap:10px"><h3>Produkty</h3><button type="button" class="ghost" id="openDinoPriceList" title="Aktualny cennik całej oferty dinozaurów, niezależnie od filtrów" disabled>Cennik dinozaurów</button></div>
 <div id="sellerProductDepartments" class="seller-department-tabs category-filters" aria-label="Dział produktów"></div>
 <div class="seller-picker-filters">
  <div><label for="sellerProductCategory">Podkategoria</label><select id="sellerProductCategory"></select></div>
@@ -902,6 +929,16 @@ footer{border-top-color:#49372e}
 <button id="sellerStatusAbort" class="ghost tiny" type="button">Anuluj zmianę</button>
 </div></dialog>
 <dialog id="discordProfileDialog" aria-labelledby="discordProfileTitle" style="width:min(590px,94vw)"><div class="dialog-header"><h2 id="discordProfileTitle">Powiadomienia Discord</h2><button class="ghost" data-close="discordProfileDialog" aria-label="Zamknij">✕</button></div><div class="stack"><p id="discordProfileInfo">Discord niepołączony</p><p class="muted">Tylko statusy zamówień, które wybierzesz. Bez reklam i informacji o nowych produktach.</p><p id="discordProfileFeedback" class="notice" role="status" hidden></p><button id="discordConnectBtn" type="button" class="primary">Połącz konto Discord</button><form id="discordProfileRecoverForm" class="stack"><div><label for="discordProfileRecoveryInput">Masz kod powiadomień z innego urządzenia?</label><input id="discordProfileRecoveryInput" placeholder="Prywatny kod powiadomień" maxlength="150" autocomplete="off" spellcheck="false" required></div><button id="discordProfileRecoverBtn" type="submit" class="ghost">Odzyskaj połączenie</button></form><div id="discordVerifiedControls" class="stack" hidden><div id="discordProfileCodeBox" class="stack" hidden><p>Zapisz prywatny kod powiadomień. Dzięki niemu nie musisz ponownie autoryzować Discorda na innym urządzeniu.</p><input id="discordProfileCode" aria-label="Prywatny kod powiadomień" readonly autocomplete="off" spellcheck="false"><button id="copyDiscordProfileCode" type="button" class="gold">Kopiuj kod powiadomień</button></div><button id="rotateDiscordProfileCode" type="button" class="ghost">Wygeneruj nowy kod powiadomień</button><small class="muted">Nowy kod unieważni poprzedni.</small><button id="disconnectDiscordProfile" type="button" class="danger">Wyłącz wszystkie powiadomienia i odłącz Discord</button><small class="muted">Odłączenie unieważni kod oraz połączenia na innych urządzeniach.</small></div></div></dialog>
+
+<dialog id="dinoPriceListDialog" aria-labelledby="dinoPriceListTitle">
+ <div class="dino-price-toolbar">
+  <div class="dialog-header"><h2 id="dinoPriceListTitle">Cennik dinozaurów</h2><button class="ghost" type="button" data-close="dinoPriceListDialog" aria-label="Zamknij cennik">✕</button></div>
+  <div class="dino-price-controls"><div><label for="dinoPriceListSearch">Szukaj dinozaura</label><input id="dinoPriceListSearch" type="search" autocomplete="off" placeholder="Wpisz nazwę…" disabled></div><button id="refreshDinoPriceList" type="button" class="ghost tiny" disabled>Odśwież ceny</button></div>
+  <p class="muted" style="margin:9px 0 0;font-size:12px">Ceny za 1 sztukę (DD). Tylko aktualnie dostępne konfiguracje; „—” oznacza brak oferty.</p>
+  <p id="dinoPriceListStatus" class="muted" role="status" aria-live="polite"></p>
+ </div>
+ <div id="dinoPriceListBody" aria-label="Aktualne ceny dinozaurów"></div>
+</dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
@@ -2021,6 +2058,98 @@ async function downloadCatalogPNG(){
 }
 $('catalogExportPNG').addEventListener('click',downloadCatalogPNG);
 
+// Read-only price list for the tribe. No editor drafts, images, customer data or order data.
+let dinoPriceListBusy=false,dinoPriceListData=null,dinoPriceListGeneration=0,dinoPriceListOwner=null;
+const priceListText=value=>String(value??'').replace(/[\x00-\x1f\x7f]+/g,' ').trim();
+function buildDinoPriceList({products,variants,prices,categories,links},date=new Date()){
+ const upcomingCategories=new Set(categories.filter(c=>c.name==='Wkrótce').map(c=>c.id));
+ const upcomingProducts=new Set(links.filter(l=>upcomingCategories.has(l.category_id)).map(l=>l.product_id));
+ const variantsByProduct=new Map(),pricesByVariant=new Map();
+ for(const v of variants){
+  const stages=v.available_life_stages||[];
+  if(!v.active||!v.configurable||!(Number(v.base_level)>0)||!(stages.includes('egg')||stages.includes('adult')&&dinoAvailableGenders(v).length))continue;
+  if(!variantsByProduct.has(v.product_id))variantsByProduct.set(v.product_id,[]);
+  variantsByProduct.get(v.product_id).push(v);
+ }
+ for(const r of prices){
+  if(!r.active||![0,98,255].includes(r.mutation_tier)||typeof r.neutered!=='boolean'||(r.mutation_tier===255&&!r.neutered)||
+   !Number.isInteger(r.mutated_stats_count)||(r.mutation_tier===0?r.mutated_stats_count!==0:r.mutated_stats_count<1)||minCatalogPrice([r.price_dd])===null)continue;
+  if(!pricesByVariant.has(r.variant_id))pricesByVariant.set(r.variant_id,[]);
+  pricesByVariant.get(r.variant_id).push(r);
+ }
+ const sorted=sortCatalogItems(products.filter(p=>p.product_type==='dino'&&p.active&&!p.fam_replaced_by&&!upcomingProducts.has(p.id)).map(p=>({p,price:null})),'az');
+ const entries=[];let variantCount=0,priceCount=0;
+ for(const {p} of sorted){
+  const vv=(variantsByProduct.get(p.id)||[]).filter(v=>(pricesByVariant.get(v.id)||[]).some(r=>priceRowCanSell(v,r))).sort((a,b)=>catalogNameCollator.compare(String(a.variant_name||''),String(b.variant_name||''))||Number(a.base_level)-Number(b.base_level)||String(a.id).localeCompare(String(b.id)));
+  if(!vv.length)continue;
+  const name=priceListText(canonicalDinoLabel(p.name)),entry={name,variants:[]};
+  for(const v of vv){
+   const label=priceListText(canonicalDinoLabel(v.variant_name||p.name)),variant={label,showLabel:vv.length>1||label!==name,level:Number(v.base_level),tiers:[]};variantCount++;
+   const valid=(pricesByVariant.get(v.id)||[]).filter(r=>priceRowCanSell(v,r));
+   for(const tier of [0,98,255]){
+    const rows=valid.filter(r=>r.mutation_tier===tier);if(!rows.length)continue;
+    const counts=[...new Set(rows.map(r=>r.mutated_stats_count))].sort((a,b)=>a-b);
+    const pending=new Set(pendingMutationStats(v,tier));
+    const stats=tier?dinoStatMeta.map(([k])=>k).filter(k=>(v.available_mutation_stats||[]).includes(k)&&!pending.has(k)).map(k=>statShortNames[k]):[];
+    const group={tier,stats,rows:[]};
+    for(const n of counts){
+     const matches=rows.filter(r=>r.mutated_stats_count===n),cast=matches.find(r=>r.neutered),uncast=matches.find(r=>!r.neutered);
+     group.rows.push({count:n,cast:cast?Number(cast.price_dd):null,uncast:uncast?Number(uncast.price_dd):null});priceCount+=Number(!!cast)+Number(!!uncast);
+    }
+    variant.tiers.push(group);
+   }
+   entry.variants.push(variant);
+  }
+  entries.push(entry);
+ }
+ return {entries,productCount:entries.length,variantCount,priceCount,date:productDateFormat.format(date)};
+}
+function syncDinoPriceListButton(){
+ const b=$('openDinoPriceList');b.disabled=dinoPriceListBusy||!isSeller()||!state.db||productSaveBusy;
+}
+function renderDinoPriceList(){
+ if(!dinoPriceListData||!isSeller()||dinoPriceListOwner!==state.session?.user?.id||!$('dinoPriceListDialog').open)return;
+ const list=dinoPriceListData,words=normalizeCatalogText($('dinoPriceListSearch').value).trim().split(/\s+/).filter(Boolean);
+ const entries=list.entries.filter(e=>words.every(w=>normalizeCatalogText([e.name,...e.variants.map(v=>v.label)].join(' ')).includes(w)));
+ $('dinoPriceListStatus').textContent='Stan na: '+list.date+' • '+entries.length+' z '+list.productCount+' stworzeń';
+ const price=value=>value===null?'<td class="no-price">—</td>':'<td>'+esc(dd(value))+'</td>';
+ $('dinoPriceListBody').innerHTML=entries.length?entries.map(e=>'<article class="dino-price-entry"><h3>'+esc(e.name)+'</h3>'+e.variants.map(v=>'<section class="dino-price-variant"><div class="dino-price-variant-title">'+(v.showLabel?'<strong>'+esc(v.label)+'</strong> • ':'')+'Poziom bazowy: <strong>'+esc(v.level)+'</strong></div><table class="dino-price-table" aria-label="Ceny '+esc(v.label)+'"><thead><tr><th scope="col">Konfiguracja</th><th scope="col">Kastrowany</th><th scope="col">Niekastrowany</th></tr></thead><tbody>'+v.tiers.map(t=>(t.tier?'<tr class="dino-price-tier"><th colspan="3">'+esc(mutationTierName(t.tier))+(t.stats.length?' <small>('+esc(t.stats.join(', '))+')</small>':'')+'</th></tr>':'')+t.rows.map(r=>'<tr><th scope="row">'+(t.tier?r.count+(r.count===1?' statystyka':r.count<5?' statystyki':' statystyk'):'Bez mutacji')+'</th>'+price(r.cast)+price(r.uncast)+'</tr>').join('')).join('')+'</tbody></table></section>').join('')+'</article>').join(''):'<div class="empty">'+(list.productCount?'Nie znaleziono dinozaurów o tej nazwie.':'Brak aktywnych dinozaurów z cenami sprzedaży.')+'</div>';
+}
+function resetDinoPriceList(){
+ dinoPriceListGeneration++;dinoPriceListBusy=false;dinoPriceListData=null;dinoPriceListOwner=null;
+ $('dinoPriceListBody').textContent='';$('dinoPriceListStatus').textContent='';$('dinoPriceListSearch').value='';$('dinoPriceListSearch').disabled=true;$('refreshDinoPriceList').disabled=true;
+ syncDinoPriceListButton();
+}
+async function refreshDinoPriceList(){
+ if(dinoPriceListBusy||!isSeller()||!state.db||!$('dinoPriceListDialog').open)return;
+ const savePending=()=>productSaveBusy||document.querySelector?.('#variantForm button[type="submit"]:disabled');
+ if(savePending()){$('dinoPriceListStatus').textContent='Poczekaj na zapis cen, a następnie odśwież cennik.';return;}
+ const db=state.db,owner=state.session.user.id,generation=++dinoPriceListGeneration,owns=()=>generation===dinoPriceListGeneration&&isSeller()&&state.session?.user?.id===owner&&state.db===db&&$('dinoPriceListDialog').open;
+ dinoPriceListOwner=owner;dinoPriceListBusy=true;dinoPriceListData=null;syncDinoPriceListButton();
+ $('dinoPriceListSearch').disabled=true;$('refreshDinoPriceList').disabled=true;$('dinoPriceListStatus').textContent='Wczytywanie aktualnych cen…';$('dinoPriceListBody').textContent='';
+ try{
+  const [products,variants,prices,categories,links]=await Promise.all([
+   loadCatalogPages(()=>db.from('products').select('*').eq('product_type','dino').eq('active',true).order('id'),'products'),
+   loadCatalogPages(()=>db.from('product_variants').select('*').eq('active',true).order('id'),'product_variants'),
+   loadCatalogPages(()=>db.from('dino_prices').select('*').eq('active',true).order('variant_id').order('mutation_tier').order('mutated_stats_count').order('neutered'),'dino_prices'),
+   loadCatalogPages(()=>db.from('categories').select('*').order('id'),'categories'),
+   loadCatalogPages(()=>db.from('product_categories').select('*').order('product_id').order('category_id'),'product_categories')
+  ]);
+  if(!owns())return;
+  if(savePending())throw Error('Poczekaj na zapis cen i odśwież cennik.');
+  dinoPriceListData=buildDinoPriceList({products,variants,prices,categories,links});renderDinoPriceList();$('dinoPriceListSearch').disabled=false;
+ }catch(err){if(owns()){console.error(err);$('dinoPriceListStatus').textContent='Nie udało się wczytać cennika. '+(err?.message||'Spróbuj ponownie.');$('dinoPriceListBody').textContent='';}}
+ finally{if(generation===dinoPriceListGeneration){dinoPriceListBusy=false;syncDinoPriceListButton();$('refreshDinoPriceList').disabled=!owns();}}
+}
+async function openDinoPriceList(){
+ if(!isSeller()||!state.db||productSaveBusy||dinoPriceListBusy||$('dinoPriceListDialog').open)return;
+ resetDinoPriceList();$('dinoPriceListDialog').showModal();$('refreshDinoPriceList').disabled=false;await refreshDinoPriceList();
+}
+$('openDinoPriceList').addEventListener('click',openDinoPriceList);
+$('refreshDinoPriceList').addEventListener('click',refreshDinoPriceList);
+$('dinoPriceListSearch').addEventListener('input',renderDinoPriceList);
+$('dinoPriceListDialog').addEventListener('close',()=>{if(!$('dinoPriceListDialog').open)resetDinoPriceList()});
+
 function renderCatalog(){
  if(/^(type|new|upcoming|facet|service):crafting(?::|$)/.test(state.filter))state.filter=validSavedFilter(state.filter);
  let dept=departmentFor(state.filter);
@@ -2682,11 +2811,12 @@ $('authNav').onclick=openAuth;
 let authGeneration=0;
 async function syncAuth(session){
  const generation=++authGeneration,oldId=state.session?.user?.id||null,nextId=session?.user?.id||null,sameUser=oldId===nextId&&!!nextId,oldRole=state.role;
- if(!sameUser){homeEditorOwner=null;homeEditorReady=false;homeEditorGeneration++;$('homeAppearanceSave').disabled=true;if(state.editOrder)finishOrderEdit(true);state.myOrders=[];state.sellerOrders=[];if($('sellerStatusDialog').open)$('sellerStatusDialog').close();discordProfile={connected:false};discordProfileOwner=nextId;discordCodeMemory='';discordProfileRevision++;renderDiscordProfile();}
+ if(!sameUser){if($('dinoPriceListDialog').open)$('dinoPriceListDialog').close();resetDinoPriceList();homeEditorOwner=null;homeEditorReady=false;homeEditorGeneration++;$('homeAppearanceSave').disabled=true;if(state.editOrder)finishOrderEdit(true);state.myOrders=[];state.sellerOrders=[];if($('sellerStatusDialog').open)$('sellerStatusDialog').close();discordProfile={connected:false};discordProfileOwner=nextId;discordCodeMemory='';discordProfileRevision++;renderDiscordProfile();}
  state.session=session;
  if(!sameUser){state.role='buyer';setupDraftOwner(nextId);}
  if(session&&!session.user.is_anonymous){try{const role=unpack(await state.db.from('user_roles').select('role').eq('user_id',session.user.id).maybeSingle());if(generation!==authGeneration)return;state.role=role?.role||'buyer'}catch(e){fail(e);state.role='buyer'}}
  if(generation!==authGeneration)return;
+ if(!isSeller()&&$('dinoPriceListDialog').open){$('dinoPriceListDialog').close();resetDinoPriceList();}syncDinoPriceListButton();
  $('authNav').textContent=session&&!session.user.is_anonymous?'Moje konto':'Panel plemienia';$('sellerNav').hidden=!isSeller();$('ordersNav').hidden=false;
  if(state.page==='seller'&&!isSeller())setPage('home');
  // Powrót do karty/odświeżenie tokenu nie powinny przebudowywać edytora.
@@ -3173,6 +3303,7 @@ function alignSellerPickerWithProduct(p){
  if(!sellerProductSearchMatches(p,sellerPicker.search))sellerPicker.search='';
 }
 function syncSellerPickerLock(){
+ syncDinoPriceListButton();
  const busy=productSaveBusy;
  for(const id of ['sellerProductCategory','sellerProductStatus','sellerProductSearch','sellerNewProduct'])$(id).disabled=busy;
  for(const id of ['dinoRosterSearch','gearProductRosterSearch'])$(id).disabled=busy;
