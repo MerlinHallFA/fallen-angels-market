@@ -1641,6 +1641,13 @@ function compareCatalogItems(a,b,mode){
  }
  return nameOrder();
 }
+function catalogFamilyKey(p){
+ // Daeodon and S-Daeodon are one presentation family. The shared key does
+ // not affect stock, prices, stats or category membership of either product.
+ // It also tolerates different/legacy family labels saved by the editors.
+ if(p.product_type==='dino'&&['daeodon','s-daeodon'].includes(dinoRosterKey(p.name)))return 'daeodon';
+ return (String(p.fam_catalog_family||'').trim()||String(p.name||'').trim()).normalize('NFC').toLocaleLowerCase('pl');
+}
 function sortCatalogItems(items,mode){
  const sorted=[...items].sort((a,b)=>compareCatalogItems(a,b,mode));
  if(mode!=='az'&&mode!=='za')return sorted;
@@ -1649,7 +1656,7 @@ function sortCatalogItems(items,mode){
  // Sorting the members first also preserves alphabetic order inside each family.
  const families=new Map();
  for(const row of sorted){
-  const key=(String(row.p.fam_catalog_family||'').trim()||String(row.p.name||'').trim()).normalize('NFC').toLocaleLowerCase('pl');
+  const key=catalogFamilyKey(row.p);
   if(!families.has(key))families.set(key,[]);
   families.get(key).push(row);
  }
