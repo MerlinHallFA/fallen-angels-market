@@ -2037,10 +2037,28 @@ $('clearCatalogSearch').addEventListener('click',()=>{$('search').value='';updat
 $('clearCatalogPrice').addEventListener('click',()=>{clearCatalogBudget();updateCatalogFilters();$('catalogPriceMin').focus?.()});
 $('catalogSort').addEventListener('change',e=>{if(catalogSortModes.includes(e.target.value)){state.catalogSort=e.target.value;updateCatalogFilters()}});
 document.addEventListener('click',e=>{const f=e.target.closest('[data-filter-select]');if(f){state.filter=f.dataset.filterSelect;updateCatalogFilters();[...$('filters').querySelectorAll('[data-filter-select]')].find(b=>b.dataset.filterSelect===state.filter)?.focus()}const saddle=e.target.closest('[data-saddle-key]');if(saddle){openSaddleGroup(saddle.dataset.saddleKey);return}const p=e.target.closest('[data-product]');if(p)openProduct(p.dataset.product,p.dataset.productPreview==='true',p.dataset.productService==='true')});
+// The REST API can return only the first page even when select('*') succeeds.
+// Fetch every active price, with deterministic ordering over the unique price key.
+async function loadCatalogPages(query,table){
+ const size=500,rows=[];let offset=0;
+ for(;;){
+  const page=unpack(await query().range(offset,offset+size-1));
+  if(!Array.isArray(page))throw Error('Nie udało się odczytać całej tabeli '+table+'.');
+  if(!page.length)return rows;
+  rows.push(...page);offset+=page.length;
+ }
+}
 async function loadData(){
  if(!state.db)return;const db=state.db;
- const results=await Promise.all([db.from('products').select('*').order('created_at',{ascending:false}),db.from('product_variants').select('*'),db.from('dino_prices').select('*'),db.from('categories').select('*').order('name'),db.from('product_categories').select('*')]);
- [state.products,state.variants,state.prices,state.categories,state.links]=results.map(unpack);
+ const results=await Promise.all([
+  loadCatalogPages(()=>db.from('products').select('*').order('created_at',{ascending:false}).order('id'),'products'),
+  loadCatalogPages(()=>db.from('product_variants').select('*').order('id'),'product_variants'),
+  loadCatalogPages(()=>db.from('dino_prices').select('*').eq('active',true).order('variant_id').order('mutation_tier').order('mutated_stats_count').order('neutered'),'dino_prices'),
+  loadCatalogPages(()=>db.from('categories').select('*').order('name').order('id'),'categories'),
+  loadCatalogPages(()=>db.from('product_categories').select('*').order('product_id').order('category_id'),'product_categories')
+ ]);
+ if(state.db!==db)return;
+ [state.products,state.variants,state.prices,state.categories,state.links]=results;
  // Normalize the display of the old abbreviation without rewriting order history.
  for(const p of state.products)if(p.product_type==='dino')p.name=canonicalDinoLabel(p.name);
  const ankIds=new Set(state.products.filter(p=>p.product_type==='dino'&&p.name==='S-Ankylosaurus').map(p=>p.id));
@@ -4150,8 +4168,13 @@ function readLinkedDinoPlan(p){
  }
  return targets;
 }
+function dinoPriceKey(r){return [Number(r.mutation_tier),Number(r.mutated_stats_count),!!r.neutered].join(':');}
+function verifyDinoPriceRows(id,expected){
+ const actual=new Map(pricesFor(id).map(r=>[dinoPriceKey(r),Number(r.price_dd)]));
+ return expected.every(r=>r.active?actual.has(dinoPriceKey(r))&&actual.get(dinoPriceKey(r))===Number(r.price_dd):!actual.has(dinoPriceKey(r)));
+}
 async function syncLinkedDinoVariants(db,plan,payload,prices,owns,mutationFlags={},active=payload.active){
- const updated=[],failed=[];
+ const updated=[],failed=[],priceTargets=[];
  for(const {q,target,row,mode,auto} of plan){
   if(!owns())break;
   try{
@@ -4190,10 +4213,11 @@ async function syncLinkedDinoVariants(db,plan,payload,prices,owns,mutationFlags=
     const from='variant:'+q.id+':'+target,to='variant:'+q.id+':'+id;
     const local=drafts.forms[from];if(local){const privateData=drakelingPrivateFields(local,q);delete drafts.forms[from];if(Object.keys(privateData).length)drafts.forms[to]=privateData;persistDrafts();}
    }
+   if(mode==='stats-prices')priceTargets.push({id,name:q.name});
    updated.push(q.name+(target==='new'?(mode==='stats-prices'?' (wspólny wariant)':' (ukryty wariant)'):''));
   }catch(error){failed.push(q.name+': '+(error?.message||String(error)));}
  }
- return {updated,failed};
+ return {updated,failed,priceTargets};
 }
 
 function renderVariantForm(){ const p=productBy(state.editingProduct),area=$('variantArea');if(!p){area.innerHTML='Najpierw zapisz lub wybierz produkt.';return}if(p.fam_replaced_by){area.textContent='Archiwalna wersja — warianty i ceny zachowane w bazie.';return}if($('pType').value&&$('pType').value!==p.product_type){area.textContent='Najpierw zapisz zmianę rodzaju produktu.';return}
@@ -4212,7 +4236,7 @@ function renderVariantForm(){ const p=productBy(state.editingProduct),area=$('va
   html+=linkedDinoPanel(p,v,prefill);
   html+='<div class="full"><label for="vBase">Poziom bazowy bez mutacji *</label><input id="vBase" type="number" min="1" max="2000000" required value="'+esc(baseView?.base_level??'')+'"></div><div class="full"><label>Dostępne mutowane statystyki (także planowane)</label><div class="checks">'+Object.entries(statNames).map(([k,n])=>'<label class="check"><input type="checkbox" class="statCheck" value="'+k+'"'+checked(baseView?(baseView.available_mutation_stats||[]).includes(k):['health','weight','stamina','melee_damage'].includes(k))+'>'+n+'</label>').join('')+'</div></div><div class="full"><label>Dostępne płcie</label><div class="checks">'+Object.entries(genders).map(([k,n])=>'<label class="check"><input type="checkbox" class="genderCheck" value="'+k+'"'+checked(optionView?(optionView.available_genders||[]).includes(k):true)+'>'+n+'</label>').join('')+'</div></div><div class="full"><label>Formy odbioru</label><div class="checks">'+Object.entries(stages).map(([k,n])=>'<label class="check"><input type="checkbox" class="stageCheck" value="'+k+'"'+checked(optionView?(optionView.available_life_stages||[]).includes(k):true)+'>'+n+'</label>').join('')+'</div><small class="muted">Przy wykluciu sprzedawca wykluwa stworzenie w obecności kupującego, który je przejmuje i wykonuje imprint. Nie sprzedajemy jaj. Ta forma może dotyczyć również kastrata (w tym Mutacje 255); kastrację należy uzgodnić przy odbiorze i potwierdzić przed zakończeniem transakcji. Bez dopłaty za płeć lub formę odbioru.</small></div><div class="full form-section price-section"><h3>Cennik sprzedaży (DD)</h3><p>Wpisz pełną cenę za jedną sztukę wybranej konfiguracji — nie samą dopłatę.</p><div class="notice">Puste pole = konfiguracja niedostępna. Wpisane 0 = darmowa oferta.</div><div class="pricing-group"><h4>Bez mutacji (0 punktów)</h4><div class="base-prices">';
   const allPrices=state.prices.filter(r=>r.variant_id===pricingView?.id);
-  function priceField(t,n,b){const r=allPrices.find(r=>r.mutation_tier===t&&r.mutated_stats_count===n&&r.neutered===b);const label=t===0?'Bez mutacji':t===255?'Mutacje 255':'Mutacje 98';return '<div class="money-field"><input class="priceInput" type="number" min="0" max="9999999999.99" step="0.01" inputmode="decimal" placeholder="Brak ceny" data-tier="'+t+'" data-count="'+n+'" data-cast="'+b+'" value="'+esc(r?.active?r.price_dd:'')+'" aria-label="'+label+', '+n+' stat., '+(b?'kastrowany':'niekastrowany')+'"><span class="dd-label">DD</span></div>'}
+  function priceField(t,n,b){const r=allPrices.find(r=>Number(r.mutation_tier)===t&&Number(r.mutated_stats_count)===n&&r.neutered===b);const label=t===0?'Bez mutacji':t===255?'Mutacje 255':'Mutacje 98';return '<div class="money-field"><input class="priceInput" type="number" min="0" max="9999999999.99" step="0.01" inputmode="decimal" placeholder="Brak ceny" data-tier="'+t+'" data-count="'+n+'" data-cast="'+b+'" value="'+esc(r?.active?r.price_dd:'')+'" aria-label="'+label+', '+n+' stat., '+(b?'kastrowany':'niekastrowany')+'"><span class="dd-label">DD</span></div>'}
   html+='<div class="base-price"><label>Kastrowany</label>'+priceField(0,0,true)+'</div><div class="base-price"><label>Niekastrowany</label>'+priceField(0,0,false)+'</div></div></div><div class="pricing-group"><h4>Dinozaury z mutacjami</h4>' +mutationPublishOptions(optionView)+'<div id="priceAvailable"></div><table class="pricing-table"><thead><tr><th>Liczba statystyk</th><th>Mutacje 98<span>Kastrowany</span></th><th>Mutacje 98<span>Niekastrowany</span></th><th class="max-head">Mutacje 255<span>Tylko kastrowany</span></th></tr></thead><tbody>';
   for(let i=1;i<=6;i++){const statLabel=i===1?'1 statystyka':i<=4?i+' statystyki':i+' statystyk';html+='<tr data-pricing-row="'+i+'"><td><div class="count-label">'+statLabel+'</div><div class="level-label" data-price-level></div><span class="price-row-warning" hidden>Poza liczbą wybranych statystyk — usuń ceny lub zwiększ dostępność.</span></td><td><span class="mobile-price-label">98 • Kastrowany</span>'+priceField(98,i,true)+'</td><td><span class="mobile-price-label">98 • Niekastrowany</span>'+priceField(98,i,false)+'</td><td><span class="mobile-price-label">Mutacje 255 • Kastrowany</span>'+priceField(255,i,true)+'</td></tr>'}
   html+='</tbody></table></div></div>'+renderSellerBaseStats(baseView);
@@ -4276,9 +4300,18 @@ async function saveVariant(e){e.preventDefault();const current=productBy(state.e
  if(id){unpack(await db.from('product_variants').update(payload).eq('id',id).select('id').single())}else{id=unpack(await db.from('product_variants').insert(payload).select('id').single()).id;state.editingVariant=id;moveDraft(draftKey,variantDraftKey());rememberEditorSelection()}
  if(dino)unpack(await db.from('dino_prices').upsert(prices.map(r=>({...r,variant_id:id})),{onConflict:'variant_id,mutation_tier,mutated_stats_count,neutered'}));
  unpack(await db.from('product_variants').update({active,...(mutationFlags||{})}).eq('id',id).select('id').single());
- const sync=linkedPlan.length?await syncLinkedDinoVariants(db,linkedPlan,payload,prices,owns,mutationFlags,active):{updated:[],failed:[]};
+ const sync=linkedPlan.length?await syncLinkedDinoVariants(db,linkedPlan,payload,prices,owns,mutationFlags,active):{updated:[],failed:[],priceTargets:[]};
  if(!owns())return;
- clearDraft(draftKey,variantDraftKey(),...(sharedDrakeling&&!sync.failed.length?[linkedSharedKey(p)]:[]));await loadData();if(!owns())return;state.editingVariant=id;rememberEditorSelection();renderVariantForm();
+ await loadData();if(!owns())return;
+ if(dino&&linkedDinoMode(p)==='stats-prices'){
+  const checks=[{id,name:p.name},...sync.priceTargets];
+  for(const target of checks)if(!verifyDinoPriceRows(target.id,prices))sync.failed.push(target.name+': nie potwierdzono wszystkich cen w odczycie katalogu');
+  if(sync.failed.length&&sharedDrakeling)setDrakelingSharedDraft(p,drakelingDraftFromWrite(payload,prices,mutationFlags,active));
+ }
+ if(!sync.failed.length)clearDraft(draftKey,variantDraftKey(),...(sharedDrakeling?[linkedSharedKey(p)]:[]));
+ else if(sharedDrakeling&&linkedDinoMode(p)!=='stats-prices')clearDraft(draftKey,variantDraftKey());
+ else if(sharedDrakeling){const rest=drakelingPrivateFields(drafts.forms[variantDraftKey()],p);if(Object.keys(rest).length)drafts.forms[variantDraftKey()]=rest;else delete drafts.forms[variantDraftKey()];persistDrafts();}
+ state.editingVariant=id;rememberEditorSelection();renderVariantForm();
  const note='Zapisano wariant i cennik.'+(sync.updated.length?' Powiązane dane zapisano: '+sync.updated.join(', ')+'.':'')+(sync.failed.length?' Nie udało się dokończyć synchronizacji: '+sync.failed.join('; ')+'. Sprawdź te warianty przed publikacją.':'');
  if(linkedPlan.length&&$('vLinkedStatus')){$('vLinkedStatus').textContent=note;$('vLinkedStatus').hidden=false;$('vLinkedStatus').className=sync.failed.length?'bad':'good';}
  showToast(note,!!sync.failed.length);
