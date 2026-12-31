@@ -1406,7 +1406,7 @@ function mutationCardLabels(p){
   if(variants.some(v=>fullTierUpcoming(v,t))){whole.push(t);continue}
   const keys=new Set(variants.flatMap(v=>pendingMutationStats(v,t)));
   const names=dinoStatMeta.filter(([k])=>keys.has(k)).map(([,name])=>name);
-  if(names.length)partial.push(names.join(', ')+' +'+t+' — wkrótce');
+  if(names.length)partial.push(names.join(', ')+' '+t+' — wkrótce');
  }
  return [...(whole.length?['Mutacje '+whole.join(' i ')+' — wkrótce']:[]),...partial];
 }
@@ -1417,15 +1417,15 @@ function compactMutationCardMarkup(p){
  if(labels.length>1||visible.length>38){
   const groups=new Map(),parts=[];
   for(const label of labels){
-   const match=label.match(/^(.+) \+(98|255) — wkrótce$/);
+   const match=label.match(/^(.+) (98|255) — wkrótce$/);
    if(!match){parts.push(label.replace(/ — wkrótce$/,''));continue}
    const names=match[1].split(', '),key=names.map(name=>{
     const stat=dinoStatMeta.find(([,label])=>label===name);return stat?statShortNames[stat[0]]:name;
    }).join(', ');
    if(!groups.has(key))groups.set(key,[]);
-   groups.get(key).push('+'+match[2]);
+   groups.get(key).push(match[2]);
   }
-  for(const [names,tiers] of groups)parts.push(names+' '+tiers.join('/'));
+  for(const [names,tiers] of groups)parts.push(names+' '+tiers.join(' i '));
   visible=parts.join(' · ')+' — wkrótce';
  }
  const full=labels.join(' · ');
