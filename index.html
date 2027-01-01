@@ -387,7 +387,8 @@ input:not([type=checkbox]),select,textarea{background:#0b141c;border-color:#3a4c
 @media(max-width:480px){.material-editor-grid{grid-template-columns:1fr}}
 
 .product-body .bottom:has(.service-card-price){flex-wrap:wrap;min-width:0;gap:4px 9px}
-.product-picture:has(>img[src^="data:image/webp;base64,"]){background:#081b22}
+/* Miniatury blueprintów i gotowych przedmiotów mają to samo tło niezależnie od źródła obrazu. */
+.product[data-product-type="blueprint"] .product-picture,.product[data-product-type="item"] .product-picture,.product-picture:has(>img[src^="data:image/webp;base64,"]){background:#081b22}
 .service-card-price{flex:1 1 100%;width:100%;min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .service-card-price .price,.service-card-price .service-card-note{display:block;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
 .service-card-note{color:#a1d9cb;font-size:12px;line-height:1.4}
@@ -1772,7 +1773,7 @@ function card(p,upcomingView=false,filter=''){
  const specs=!serviceOnly&&['blueprint','item'].includes(publicDepartment(p.product_type))?(qualities.length?'<div class="item-card-quality">'+esc(qualities.join(' · '))+'</div>':'')+itemStatSummary(itemVariants):'';
  if(!upcoming&&p.product_type==='blueprint'&&!itemVariants.length&&variantsFor(p.id).length)bottom='<span class="muted">Wyprzedane</span>';
  const details='<h3>'+esc(displayName)+'</h3>'+luminaGenderNotice(p,true)+(p.product_type==='blueprint'&&itemVariants.length?'<span class="bp-card-stock">'+esc(blueprintStockLabel(p))+'</span>':'')+(levelText?'<div class="base-level"><span>Poziom bazowy:</span> <strong>'+esc(levelText)+'</strong></div>':'')+specs+'<p class="desc">'+esc(p.description||'')+'</p>';
- return '<article class="product'+(upcoming?' product-upcoming':'')+(clickable?' product-interactive':'')+(p.product_type==='dino'?' product-dino':'')+'"'+(!upcoming&&pending.length?' title="'+esc(mutationCardLabels(p).join(' · '))+'"':'')+' data-product-category="'+esc(productAccentName(p,filter))+'" style="--product-category-color:'+categoryStyle(productAccentName(p,filter)).color+'"><div class="product-media"><div class="product-picture">'+picture+'</div>'+equipmentMiniatureMarkup(productEquipmentMiniatures(p),img)+'</div><div class="product-body">'+badges+(!upcoming&&!pending.length?'<div class="product-mid">'+details+'</div>':details)+'<div class="bottom">'+bottom+'</div></div>'+action+'</article>';
+ return '<article class="product'+(upcoming?' product-upcoming':'')+(clickable?' product-interactive':'')+(p.product_type==='dino'?' product-dino':'')+'"'+(!upcoming&&pending.length?' title="'+esc(mutationCardLabels(p).join(' · '))+'"':'')+' data-product-type="'+esc(p.product_type)+'" data-product-category="'+esc(productAccentName(p,filter))+'" style="--product-category-color:'+categoryStyle(productAccentName(p,filter)).color+'"><div class="product-media"><div class="product-picture">'+picture+'</div>'+equipmentMiniatureMarkup(productEquipmentMiniatures(p),img)+'</div><div class="product-body">'+badges+(!upcoming&&!pending.length?'<div class="product-mid">'+details+'</div>':details)+'<div class="bottom">'+bottom+'</div></div>'+action+'</article>';
 }
 function renderHome(){
  $('homeCategories').innerHTML=publicDepartments.map(([k,n])=>{const sty=categoryStyle(n);return '<button class="category-card" style="--cat-color:'+sty.color+'" data-page="catalog" data-filter="type:'+k+'"><span class="type-icon" aria-hidden="true">'+esc(sty.icon)+'</span><span>'+esc(n)+' →</span></button>'}).join('');
