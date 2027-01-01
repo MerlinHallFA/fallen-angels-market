@@ -1304,6 +1304,7 @@ function loadCart(){try{const data=JSON.parse(localStorage.getItem('fam-cart')||
 function priceLookup(variantId,o){return pricesFor(variantId).find(p=>p.mutation_tier===o.mutation_tier&&p.mutated_stats_count===o.stats.length&&p.neutered===o.neutered)}
 function availableStock(v){return Number(v.stock||0)+Number(state.editOrder?.reserved?.[v.id]||0)}
 function limited(p,v){return p.product_type==='blueprint'||(p.product_type!=='dino'&&!v.unlimited_stock&&!v.made_to_order)}
+function purchaseLimit(p,v){return p.product_type==='blueprint'?Math.min(1,Math.max(0,availableStock(v))):limited(p,v)?Math.max(0,Math.min(availableStock(v),100)):100}
 function lineInfo(line){
  const v=variantBy(line.variant_id),p=v&&productBy(v.product_id),o=line.options||{};
  if(!p||!v||!p.active||!v.active)return {name:line.name||'Produkt',valid:false,price:Number(line.expected_unit_price_dd)||0,reason:'Produkt niedostępny'};
@@ -1317,7 +1318,7 @@ function lineInfo(line){
   price=match?Number(match.price_dd):Number(line.expected_unit_price_dd)||0;
   if(luminaFemaleOnly(p)&&o.life_stage!=='egg'&&!dinoGenderAllowed(v,o.gender,p))reason='Lumina jest dostępna wyłącznie jako samica. Zmień konfigurację pozycji.';
   desc=[v.variant_name,'Poziom '+(Number(v.base_level)+tier*stats.length),tier===0?'Bez mutacji':mutationTierName(tier)+' · '+stats.map(x=>statNames[x]||x).join(', '),o.neutered?'Kastrat':'Niekastrat',stages[o.life_stage],luminaFemaleOnly(p)&&o.life_stage==='egg'?'Samica':dinoGenderLabel(o.gender,o.life_stage)].filter(Boolean).join(' • ');
- }else{desc=[v.variant_name,itemQuality(p,v),v.armor!=null?'Pancerz '+v.armor:null,v.weapon_damage!=null?'DMG '+v.weapon_damage:null,p.product_type==='blueprint'&&v.durability!=null?'Wytrzymałość '+v.durability:null].filter(Boolean).join(' • ')||'Standardowy';if(limited(p,v)&&availableStock(v)<line.quantity){valid=false;reason='Za mało egzemplarzy';}}
+ }else{desc=[v.variant_name,itemQuality(p,v),v.armor!=null?'Pancerz '+v.armor:null,v.weapon_damage!=null?'DMG '+v.weapon_damage:null,p.product_type==='blueprint'&&v.durability!=null?'Wytrzymałość '+v.durability:null].filter(Boolean).join(' • ')||'Standardowy';if(p.product_type==='blueprint'&&line.quantity!==1){valid=false;reason='Każdy blueprint zamawiasz pojedynczo. Zmień konfigurację pozycji.';}else if(limited(p,v)&&availableStock(v)<line.quantity){valid=false;reason='Za mało egzemplarzy';}}
  return {name:p.name,desc,valid:valid&&!preview,preview,previewPrice:preview&&valid,price,reason:wholeUpcoming?'Produkt zapowiedziany — będzie dostępny wkrótce':tierUpcoming?'Wybrane mutacje są w przygotowaniu — możesz obejrzeć konfigurację, ale jeszcze nie zamówić.':reason||(valid?'':'Konfiguracja niedostępna'),v,p};
 }
 const playerOrderNumber=o=>o.player_order_number??o.order_number;
@@ -2601,10 +2602,10 @@ function renderConfig(){
  }else{
   html+=(craftService(p)&&c.editIndex==null?serviceModeButtons(false):'')+(p.product_type==='blueprint'?blueprintVariantPicker(p,v,vs):'<div><label for="cfgVariant">Wybierz wariant przedmiotu</label><select id="cfgVariant">'+vs.map(x=>option(x.id,variantItemLabel(x,p),x.id===v.id)).join('')+'</select></div>')+itemDetailsPanel(p,v)+'<p class="'+(limited(p,v)&&availableStock(v)<1?'bad':'good')+'">'+(limited(p,v)?'Dostępnych: '+availableStock(v):v.made_to_order?'Na zamówienie':'Nieograniczona dostępność')+'</p>';
  }
- const limit=limited(p,v)?Math.max(0,Math.min(availableStock(v),100)):100;
- c.quantity=Math.max(1,Math.min(c.quantity,limit||1));
+ const limit=purchaseLimit(p,v);
+ c.quantity=p.product_type==='blueprint'?1:Math.max(1,Math.min(c.quantity,limit||1));
  const line={variant_id:v.id,quantity:c.quantity,options:isDino?cfgOptions(c):{}},info=lineInfo(line);
- const qty='<div><label for="cfgQty">Liczba sztuk</label><input id="cfgQty" type="number" min="1" max="'+Math.max(1,limit)+'" value="'+c.quantity+'"></div>';
+ const qty=p.product_type==='blueprint'?'<div class="muted">Liczba sztuk: <strong>1</strong> (wybrany egzemplarz)</div>':'<div><label for="cfgQty">Liczba sztuk</label><input id="cfgQty" type="number" min="1" max="'+Math.max(1,limit)+'" value="'+c.quantity+'"></div>';
  const unit=info.valid||info.previewPrice?dd(info.price):info.preview?'Jeszcze nieustalona':'Niedostępna';
  const total=info.valid||info.previewPrice?dd(info.price*c.quantity):'—';
  const unitLabel=info.preview?'Planowana cena za sztukę':'Cena za sztukę';
@@ -2645,6 +2646,7 @@ $('configBody').addEventListener('change',e=>{
  else if(field==='cfgStage'){if((v.available_life_stages||[]).includes(t.value))c.stage=t.value}
  else if(field==='cfgGender'){if(!luminaFemaleOnly(p)&&c.stage!=='egg'&&dinoAvailableGenders(v,p).includes(t.value)){if(t.checked)c.gender=t.value;else if(c.gender===t.value)c.gender=null}}
  else if(field==='cfgQty'){
+  if(p.product_type==='blueprint'){c.quantity=1;return;}
   if(p.product_type==='dino'&&t.type==='number'){
    const value=syncDinoConfigQuantity(t,c,v,p);t.value=String(value);return;
   }
@@ -2660,13 +2662,14 @@ $('configBody').addEventListener('click',e=>{
  if(e.target.id==='clearMutations'&&state.config?.tier){state.config.stats=[];renderConfig();$('configBody').querySelector?.('.dino-stat-check')?.focus?.();return}
  if(e.target.id!=='addCart'||!state.config||state.busy)return;
  const c=state.config,p=productBy(c.product_id),v=variantBy(c.variant_id);
- const next={variant_id:v.id,quantity:c.quantity,options:p.product_type==='dino'?cfgOptions(c):{},name:p.name};
+ const next={variant_id:v.id,quantity:p.product_type==='blueprint'?1:c.quantity,options:p.product_type==='dino'?cfgOptions(c):{},name:p.name};
  const info=lineInfo(next);if(!info.valid)return showToast(info.reason,true);
  next.expected_unit_price_dd=info.price;
  const editIndex=c.editIndex;
  if(editIndex!=null&&!state.cart[editIndex])return showToast('Pozycja nie jest już dostępna w koszyku.',true);
  const old=editIndex==null?state.cart.find(l=>l.variant_id===next.variant_id&&JSON.stringify(l.options)===JSON.stringify(next.options)):null;
  const totalVariant=state.cart.reduce((sum,l,i)=>sum+(i!==editIndex&&l.variant_id===v.id?l.quantity:0),0);
+ if(p.product_type==='blueprint'&&totalVariant>0)return showToast('Ten egzemplarz blueprintu jest już w koszyku.',true);
  if(limited(p,v)&&totalVariant+next.quantity>availableStock(v))return showToast('W koszyku jest już maksymalna dostępna liczba egzemplarzy.',true);
  if(old&&old.quantity+next.quantity>100)return showToast('Maksymalnie 100 sztuk jednej pozycji.',true);
  if(editIndex==null&&!old&&state.cart.length>=50)return showToast('Limit 50 pozycji w koszyku.',true);
@@ -2865,7 +2868,7 @@ function beginOrderEdit(order){
 $('discardOrderEdit').onclick=()=>{if(!state.editOrder||state.busy||!confirm('Porzucić niezapisane zmiany? Zamówienie pozostanie bez zmian.'))return;finishOrderEdit();setPage('orders')};
 function cartStockValid(){
  const totals=new Map();for(const line of state.cart)totals.set(line.variant_id,(totals.get(line.variant_id)||0)+line.quantity);
- for(const [id,q] of totals){const v=variantBy(id),p=v&&productBy(v.product_id);if(v&&p&&limited(p,v)&&q>availableStock(v))return false}
+ for(const [id,q] of totals){const v=variantBy(id),p=v&&productBy(v.product_id);if(v&&p&&(p.product_type==='blueprint'&&q!==1||limited(p,v)&&q>availableStock(v)))return false}
  return true;
 }
 
@@ -2874,7 +2877,7 @@ function renderCart(){
  $('discordCheckoutBox').hidden=!!editing;
  $('cartTitle').textContent=editing?'Edycja zamówienia '+editing.label:'Twój koszyk';$('orderEditNotice').hidden=!editing;$('discardOrderEdit').hidden=!editing;$('discardOrderEdit').disabled=state.busy;
  const entries=state.cart.map(lineInfo);let total=0;let valid=state.loaded&&state.cart.length>0&&cartStockValid();
- $('cartLines').innerHTML=state.cart.length?state.cart.map((l,i)=>{const a=entries[i];total+=a.price*l.quantity;valid=valid&&a.valid;return '<article class="line"><div style="flex:1"><h3>'+esc(a.name)+'</h3><p class="muted" style="font-size:12px">'+esc(a.desc||a.reason)+'</p>'+(!a.valid?'<p class="bad">'+esc(a.reason)+'</p>':'')+'<span class="price">'+dd(a.price)+' / szt.</span>'+(a.v&&a.p?'<div style="margin-top:8px"><button type="button" class="ghost tiny" data-edit-line="'+i+'">Zmień konfigurację</button></div>':'')+'</div><div class="qty"><input type="number" min="1" max="100" value="'+l.quantity+'" data-quantity="'+i+'" aria-label="Liczba sztuk"><button class="tiny danger" data-remove="'+i+'" aria-label="Usuń">×</button></div><strong class="price">'+dd(a.price*l.quantity)+'</strong></article>'}).join(''):'<div class="empty">Twój koszyk jest pusty.</div>';
+ $('cartLines').innerHTML=state.cart.length?state.cart.map((l,i)=>{const a=entries[i];total+=a.price*l.quantity;valid=valid&&a.valid;return '<article class="line"><div style="flex:1"><h3>'+esc(a.name)+'</h3><p class="muted" style="font-size:12px">'+esc(a.desc||a.reason)+'</p>'+(!a.valid?'<p class="bad">'+esc(a.reason)+'</p>':'')+'<span class="price">'+dd(a.price)+' / szt.</span>'+(a.v&&a.p?'<div style="margin-top:8px"><button type="button" class="ghost tiny" data-edit-line="'+i+'">Zmień konfigurację</button></div>':'')+'</div><div class="qty">'+(productBy(variantBy(l.variant_id)?.product_id)?.product_type==='blueprint'?'<span class="muted" aria-label="Liczba sztuk">'+esc(l.quantity)+' szt.</span>':'<input type="number" min="1" max="100" value="'+l.quantity+'" data-quantity="'+i+'" aria-label="Liczba sztuk">')+'<button class="tiny danger" data-remove="'+i+'" aria-label="Usuń">×</button></div><strong class="price">'+dd(a.price*l.quantity)+'</strong></article>'}).join(''):'<div class="empty">Twój koszyk jest pusty.</div>';
  $('cartTotal').textContent=dd(total);
  $('checkoutBtn').disabled=!valid||state.busy;
  $('checkoutBtn').textContent=editing?'Zapisz zmiany zamówienia':'Złóż zamówienie';
@@ -2882,7 +2885,7 @@ function renderCart(){
  updateCartHeader();
 }
 $('cartLines').addEventListener('click',e=>{if(state.busy)return;const edit=e.target.closest('[data-edit-line]');if(edit){openCartLine(Number(edit.dataset.editLine));return}if(e.target.dataset.remove!=null){state.cart.splice(Number(e.target.dataset.remove),1);storeCart();renderCart()}});
-$('cartLines').addEventListener('change',e=>{if(state.busy)return;if(e.target.dataset.quantity!=null){const l=state.cart[Number(e.target.dataset.quantity)];l.quantity=Math.max(1,Math.min(100,Math.floor(Number(e.target.value))||1));storeCart();renderCart()}});
+$('cartLines').addEventListener('change',e=>{if(state.busy)return;if(e.target.dataset.quantity!=null){const l=state.cart[Number(e.target.dataset.quantity)];if(!l)return;const v=variantBy(l.variant_id),p=v&&productBy(v.product_id);if(p?.product_type==='blueprint'){renderCart();return;}l.quantity=Math.max(1,Math.min(100,Math.floor(Number(e.target.value))||1));storeCart();renderCart()}});
 // Publiczny klucz widgetu. Sekret Turnstile pozostaje wyłącznie w konfiguracji Supabase.
 const TURNSTILE_SITE_KEY='0x4AAAAAAG1HGhO2Rza1e1_R';
 let turnstileLoading=null,captchaActive=false,authBusy=false;
@@ -4620,7 +4623,8 @@ function renderVariantForm(){ const p=productBy(state.editingProduct),area=$('va
   for(let i=1;i<=6;i++){const statLabel=i===1?'1 statystyka':i<=4?i+' statystyki':i+' statystyk';html+='<tr data-pricing-row="'+i+'"><td><div class="count-label">'+statLabel+'</div><div class="level-label" data-price-level></div><span class="price-row-warning" hidden>Poza liczbą wybranych statystyk — usuń ceny lub zwiększ dostępność.</span></td><td><span class="mobile-price-label">98 • Kastrowany</span>'+priceField(98,i,true)+'</td><td><span class="mobile-price-label">98 • Niekastrowany</span>'+priceField(98,i,false)+'</td><td><span class="mobile-price-label">Mutacje 255 • Kastrowany</span>'+priceField(255,i,true)+'</td></tr>'}
   html+='</tbody></table></div></div>'+renderSellerBaseStats(baseView);
  }else{
- html+='<div><label for="vQuality">Jakość</label><input id="vQuality" value="'+esc(isBP?BLUEPRINT_QUALITY:v?.quality||'')+'"'+(isBP?' readonly disabled':' placeholder="Ascendant…"')+'>'+(isBP&&v&&!blueprintQualityAllowed(v)?'<small class="warn">W bazie: '+esc(v.quality)+'. Ten BP nie jest oferowany. Potwierdź zmianę tylko wtedy, gdy rzeczywiście ma jakość Ascendant.</small>':'')+'</div><div><label for="vPrice">Cena DD *</label><input id="vPrice" required type="number" min="0" max="9999999999.99" step="0.01" value="'+esc(v?.price_dd??'')+'"></div><div><label for="vArmor">Armor (pancerz)</label><input id="vArmor" type="number" min="0" step="any" value="'+esc(v?.armor??'')+'"></div><div><label for="vDamage">Damage (%)</label><input id="vDamage" type="number" min="0" step="any" value="'+esc(v?.weapon_damage??'')+'"></div><div><label for="vDurability">Durability (wytrzymałość)</label><input id="vDurability" type="number" min="0" step="any" value="'+esc(v?.durability??'')+'"></div><div><label for="vStock">Dostępna liczba sztuk *</label><input id="vStock" required type="number" min="0" max="2000000000" value="'+esc(v?.stock??1)+'"></div>';
+ html+='<div><label for="vQuality">Jakość</label><input id="vQuality" value="'+esc(isBP?BLUEPRINT_QUALITY:v?.quality||'')+'"'+(isBP?' readonly disabled':' placeholder="Ascendant…"')+'>'+(isBP&&v&&!blueprintQualityAllowed(v)?'<small class="warn">W bazie: '+esc(v.quality)+'. Ten BP nie jest oferowany. Potwierdź zmianę tylko wtedy, gdy rzeczywiście ma jakość Ascendant.</small>':'')+'</div><div><label for="vPrice">Cena DD *</label><input id="vPrice" required type="number" min="0" max="9999999999.99" step="0.01" value="'+esc(v?.price_dd??'')+'"></div><div><label for="vArmor">Armor (pancerz)</label><input id="vArmor" type="number" min="0" step="any" value="'+esc(v?.armor??'')+'"></div><div><label for="vDamage">Damage (%)</label><input id="vDamage" type="number" min="0" step="any" value="'+esc(v?.weapon_damage??'')+'"></div><div><label for="vDurability">Durability (wytrzymałość)</label><input id="vDurability" type="number" min="0" step="any" value="'+esc(v?.durability??'')+'"></div>';
+ if(isBP){const stock=v?Number(v.stock||0):1;html+='<div><label>Stan egzemplarza</label><div class="'+(stock>0?'good':'muted')+'"><strong>'+ (stock>0?esc(stock)+' szt.':'Niedostępny — zarezerwowany lub sprzedany')+'</strong></div>'+(stock>1?'<small class="warn">Poprzednio zapisano więcej niż 1 szt. Nowe blueprinty są dodawane pojedynczo.</small>':'')+'<small class="muted">'+(v?'Stan zmienia się automatycznie przy zamówieniu. Sprzedaż poza sklepem: odznacz aktywność BP.':'Nowy blueprint to zawsze 1 egzemplarz.')+'</small></div>';}else html+='<div><label for="vStock">Dostępna liczba sztuk *</label><input id="vStock" required type="number" min="0" max="2000000000" value="'+esc(v?.stock??1)+'"></div>';
  if(p.product_type==='blueprint')html+=renderBlueprintMaterialEditor(v);
  if(p.product_type!=='blueprint'){html+='<label class="check full"><input id="vUnlimited" type="checkbox"'+checked(v?.unlimited_stock??false)+'> Nieograniczona dostępność</label>';if(!service||v?.made_to_order)html+='<label class="check full"><input id="vCrafting" type="checkbox"'+checked(v?.made_to_order??p.product_type==='crafting')+'> Wykonywany na zamówienie (stała cena w koszyku)</label>';}
  }
@@ -4672,7 +4676,7 @@ async function saveVariant(e){e.preventDefault();const current=productBy(state.e
   payload[part]=[...new Set([...(variantBy(id)?.[part]||[]),...chosen])].filter(k=>stats.includes(k));
  }
  if(active&&!prices.some(x=>x.active)&&![98,255].some(t=>mutationFlags['fam_mutation_'+t+'_upcoming']||mutationFlags['fam_mutation_'+t+'_upcoming_stats'].length)&&!isUpcoming(p))throw new Error('Ustaw co najmniej jedną cenę aktywnego wariantu.');
- }else{const rawPrice=$('vPrice').value,price=Number(rawPrice);if(String(rawPrice).trim()===''||!Number.isFinite(price)||price<0||price>9999999999.99||Math.abs(price*100-Math.round(price*100))>0.001)throw new Error('Dla gotowego wariantu wpisz prawidłową cenę. Usługa wykonania nie wymaga wariantu.');payload={...payload,configurable:false,price_dd:price,quality:p.product_type==='blueprint'?BLUEPRINT_QUALITY:$('vQuality').value.trim()||null,armor:numOrNull('vArmor'),weapon_damage:numOrNull('vDamage'),durability:numOrNull('vDurability'),stock:Number($('vStock').value),unlimited_stock:p.product_type==='blueprint'?false:!!$('vUnlimited')?.checked,made_to_order:p.product_type==='blueprint'||craftService(p)&&!variantBy(id)?.made_to_order?false:!!$('vCrafting')?.checked};if(p.product_type==='blueprint'){if(!Number.isSafeInteger(payload.stock)||payload.stock<0||payload.stock>2000000000||String($('vStock').value).trim()==='')throw Error('Podaj prawidłową liczbę egzemplarzy.');const old=variantBy(id);if(old&&!blueprintQualityAllowed(old)){if(!active)payload.quality=old.quality;else if(!confirm('Ten blueprint ma w bazie jakość '+old.quality+'. Czy potwierdzasz, że w rzeczywistości jest to Ascendant?'))return;}if((!old||payload.variant_name!==old.variant_name)&&variantsFor(p.id,false).some(x=>x.id!==id&&String(x.variant_name||'').trim().toLocaleLowerCase('pl')===payload.variant_name.toLocaleLowerCase('pl')))throw Error('Ta nazwa blueprintu jest już używana. Wybierz inną nazwę egzemplarza.');syncBlueprintMaterialEditor(e.target);payload.crafting_materials=parseMaterialText($('vMaterials').value);}}
+ }else{const rawPrice=$('vPrice').value,price=Number(rawPrice);if(String(rawPrice).trim()===''||!Number.isFinite(price)||price<0||price>9999999999.99||Math.abs(price*100-Math.round(price*100))>0.001)throw new Error('Dla gotowego wariantu wpisz prawidłową cenę. Usługa wykonania nie wymaga wariantu.');payload={...payload,configurable:false,price_dd:price,quality:p.product_type==='blueprint'?BLUEPRINT_QUALITY:$('vQuality').value.trim()||null,armor:numOrNull('vArmor'),weapon_damage:numOrNull('vDamage'),durability:numOrNull('vDurability'),...(p.product_type==='blueprint'?(id?{}:{stock:1}):{stock:Number($('vStock').value)}),unlimited_stock:p.product_type==='blueprint'?false:!!$('vUnlimited')?.checked,made_to_order:p.product_type==='blueprint'||craftService(p)&&!variantBy(id)?.made_to_order?false:!!$('vCrafting')?.checked};if(p.product_type==='blueprint'){const old=variantBy(id);if(old&&!blueprintQualityAllowed(old)){if(!active)payload.quality=old.quality;else if(!confirm('Ten blueprint ma w bazie jakość '+old.quality+'. Czy potwierdzasz, że w rzeczywistości jest to Ascendant?'))return;}if((!old||payload.variant_name!==old.variant_name)&&variantsFor(p.id,false).some(x=>x.id!==id&&String(x.variant_name||'').trim().toLocaleLowerCase('pl')===payload.variant_name.toLocaleLowerCase('pl')))throw Error('Ta nazwa blueprintu jest już używana. Wybierz inną nazwę egzemplarza.');syncBlueprintMaterialEditor(e.target);payload.crafting_materials=parseMaterialText($('vMaterials').value);}}
  const db=state.db,owns=()=>isSeller()&&state.session?.user?.id===owner&&state.db===db;
  if(sharedDrakeling)setDrakelingSharedDraft(p,drakelingDraftFromWrite(payload,prices,mutationFlags,active));
  if(linkedPlan.length||sharedDrakeling||p.product_type==='blueprint'){linkedLock=true;productSaveBusy=true;$('productForm').inert=true;$('sellerVariantPanel').inert=true;syncProductVisibilityControls();}
