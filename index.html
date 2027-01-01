@@ -1708,13 +1708,20 @@ function itemDetailsPanel(p,v){
  const materials=p.product_type==='blueprint'?'<div class="item-materials"><h3>Surowce do wykonania 1 szt.</h3>'+(rows.length?'<dl>'+rows.map(([name,amount])=>'<div><dt>'+materialIconMarkup(name)+'<span>'+esc(name)+'</span></dt><dd>'+esc(itemNumber(amount))+'</dd></div>').join('')+'</dl>':'<p class="muted">Nie podano listy surowców.</p>')+'</div>':'';
  return '<section class="item-spec-panel">'+(quality?'<div class="item-quality"><span>Jakość</span><strong>'+esc(quality)+'</strong></div>':'')+(stats?'<div class="item-stat-details">'+stats+'</div>':'')+materials+'</section>';
 }
+function catalogCardName(p){
+ const name=String(p?.name||'').trim();
+ if(p?.product_type!=='blueprint')return name;
+ // The product-type badge already identifies the blueprint on the card.
+ return name.replace(/^(?:(?:blueprint|bp|schemat)(?:\s*[:–—-]\s*|\s+))+/i,'').trim()||name;
+}
 function card(p,upcomingView=false,filter=''){
+ const displayName=catalogCardName(p);
  const upcoming=isUpcoming(p),pending=productUpcomingTiers(p),amount=fromPrice(p),img=catalogProductPicture(p,filter);
  const preview=p.product_type==='dino'&&(upcoming||upcomingView===true&&pending.length>0),clickable=!upcoming||p.product_type==='dino',service=craftService(p),serviceOnly=!!service&&(filter==='service:item'||variantsFor(p.id).length===0);
  const levels=p.product_type==='dino'?[...new Set(variantsFor(p.id).map(v=>v.base_level).filter(n=>Number.isFinite(n)&&n>0))].sort((a,b)=>a-b):[];
  const levelText=levels.length?(levels.length===1?String(levels[0]):levels[0]+'–'+levels[levels.length-1]):'';
- const picture=img?'<img loading="lazy" src="'+img+'" alt="'+esc(p.name)+'">':'<div class="image-empty" aria-hidden="true">'+esc(typeIcons[p.product_type]||'✦')+'</div>';
- const action=clickable?'<button type="button" class="product-hit" data-product="'+esc(p.id)+'"'+(preview?' data-product-preview="true"':'')+(serviceOnly?' data-product-service="true"':'')+' aria-label="'+(preview?'Podgląd: ':'Otwórz konfigurację: ')+esc(p.name)+'"></button>':'';
+ const picture=img?'<img loading="lazy" src="'+img+'" alt="'+esc(displayName)+'">':'<div class="image-empty" aria-hidden="true">'+esc(typeIcons[p.product_type]||'✦')+'</div>';
+ const action=clickable?'<button type="button" class="product-hit" data-product="'+esc(p.id)+'"'+(preview?' data-product-preview="true"':'')+(serviceOnly?' data-product-service="true"':'')+' aria-label="'+(preview?'Podgląd: ':'Otwórz konfigurację: ')+esc(displayName)+'"></button>':'';
  let badges='<div class="product-tag-row">'+categoryBadge(publicTypeName(p.product_type));
  const primary=primaryProductCategory(p,filter);
  if(primary!==publicTypeName(p.product_type))badges+=categoryBadge(primary,true);
@@ -1730,7 +1737,7 @@ function card(p,upcomingView=false,filter=''){
  const itemVariants=p.product_type==='blueprint'?blueprintStockVariants(p):variantsFor(p.id),qualities=[...new Set(itemVariants.map(v=>itemQuality(p,v)).filter(Boolean))];
  const specs=!serviceOnly&&['blueprint','item'].includes(publicDepartment(p.product_type))?(qualities.length?'<div class="item-card-quality">'+esc(qualities.join(' · '))+'</div>':'')+itemStatSummary(itemVariants):'';
  if(!upcoming&&p.product_type==='blueprint'&&!itemVariants.length&&variantsFor(p.id).length)bottom='<span class="muted">Wyprzedane</span>';
- const details='<h3>'+esc(p.name)+'</h3>'+luminaGenderNotice(p,true)+(p.product_type==='blueprint'&&itemVariants.length?'<span class="bp-card-stock">'+esc(blueprintStockLabel(p))+'</span>':'')+(levelText?'<div class="base-level"><span>Poziom bazowy:</span> <strong>'+esc(levelText)+'</strong></div>':'')+specs+'<p class="desc">'+esc(p.description||'')+'</p>';
+ const details='<h3>'+esc(displayName)+'</h3>'+luminaGenderNotice(p,true)+(p.product_type==='blueprint'&&itemVariants.length?'<span class="bp-card-stock">'+esc(blueprintStockLabel(p))+'</span>':'')+(levelText?'<div class="base-level"><span>Poziom bazowy:</span> <strong>'+esc(levelText)+'</strong></div>':'')+specs+'<p class="desc">'+esc(p.description||'')+'</p>';
  return '<article class="product'+(upcoming?' product-upcoming':'')+(clickable?' product-interactive':'')+(p.product_type==='dino'?' product-dino':'')+'"'+(!upcoming&&pending.length?' title="'+esc(mutationCardLabels(p).join(' · '))+'"':'')+' data-product-category="'+esc(productAccentName(p,filter))+'" style="--product-category-color:'+categoryStyle(productAccentName(p,filter)).color+'"><div class="product-media"><div class="product-picture">'+picture+'</div>'+equipmentMiniatureMarkup(productEquipmentMiniatures(p),img)+'</div><div class="product-body">'+badges+(!upcoming&&!pending.length?'<div class="product-mid">'+details+'</div>':details)+'<div class="bottom">'+bottom+'</div></div>'+action+'</article>';
 }
 function renderHome(){
@@ -1782,8 +1789,15 @@ function syncCatalogBudget(dept,preview){
  return {min:lo.value,max:hi.value,error};
 }
 const catalogNameCollator=new Intl.Collator('pl',{sensitivity:'base',numeric:true});
+// Gear may have a legacy bare name or a label identifying its product type
+// and quality. Those labels are not part of the item's alphabetical name.
+function catalogSortName(p){
+ const raw=String(p?.name||'').trim();
+ if(!['blueprint','item'].includes(p?.product_type))return raw;
+ return raw.replace(/^(?:(?:blueprint|bp|schemat|gotowy przedmiot|primitive|ramshackle|apprentice|journeyman|mastercraft|ascendant)(?:\s*[:–—-]\s*|\s+))+/i,'').trim()||raw;
+}
 function compareCatalogItems(a,b,mode){
- const nameOrder=()=>catalogNameCollator.compare(String(a.p.name||''),String(b.p.name||''))||String(a.p.id).localeCompare(String(b.p.id));
+ const nameOrder=()=>catalogNameCollator.compare(catalogSortName(a.p),catalogSortName(b.p))||catalogNameCollator.compare(String(a.p.name||''),String(b.p.name||''))||String(a.p.id).localeCompare(String(b.p.id));
  if(mode==='za'||mode==='az')return mode==='za'?-nameOrder():nameOrder();
  if(mode==='newest')return (offerDate(b.p)||0)-(offerDate(a.p)||0)||nameOrder();
  if(mode==='priceAsc'||mode==='priceDesc'){
